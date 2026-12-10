@@ -208,6 +208,7 @@ func _aplicar_customizacao_visual() -> void:
 	var sprite := get_node_or_null("Sprite2D") as Sprite2D
 	if sprite == null:
 		return
+	_aplicar_style_lock_b_texture(sprite)
 	if not PlayerData.character_colors.has("roupa") and PlayerData.character_appearance.is_empty():
 		return
 	var shader := load("res://assets/shaders/character_color_customizer.gdshader") as Shader
@@ -236,6 +237,34 @@ func _aplicar_customizacao_visual() -> void:
 	mat.set_shader_parameter("use_pants_color", true)
 	mat.set_shader_parameter("use_skin_tint", true)
 	sprite.material = mat
+
+
+func _aplicar_style_lock_b_texture(sprite: Sprite2D) -> void:
+	## Usa sheet Style Lock B quando existir; variantes por hair_id/shirt_id do creator.
+	var hair_id := ""
+	var shirt_id := ""
+	if not PlayerData.character_appearance.is_empty():
+		hair_id = str(PlayerData.character_appearance.get("hair_id", ""))
+		shirt_id = str(PlayerData.character_appearance.get("shirt_id", ""))
+	var candidates: Array[String] = []
+	if not hair_id.is_empty():
+		candidates.append("res://assets/sprites/characters/player_lock_b_%s.png" % hair_id)
+	if not shirt_id.is_empty():
+		candidates.append("res://assets/sprites/characters/player_lock_b_%s.png" % shirt_id)
+	candidates.append("res://assets/sprites/characters/player_lock_b.png")
+	for path in candidates:
+		if not ResourceLoader.exists(path):
+			continue
+		var tex := load(path) as Texture2D
+		if tex == null:
+			continue
+		sprite.texture = tex
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		# Lock B sheet 6x6 (384x384) ou legado 6x10
+		if tex.get_width() % 64 == 0 and tex.get_height() % 64 == 0:
+			sprite.hframes = maxi(1, tex.get_width() / 64)
+			sprite.vframes = maxi(1, tex.get_height() / 64)
+		return
 
 
 

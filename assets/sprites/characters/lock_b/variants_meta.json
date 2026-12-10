@@ -1,0 +1,20 @@
+[
+  {
+    "key": "hair_killua_01",
+    "id": "33a90210-c257-48f0-aade-85d9fcbc71c8",
+    "result": "status: completed\nid: 33a90210-c257-48f0-aade-85d9fcbc71c8\nname: lock_b_hair_killua_01\nstate_name: Idle\ndirections: 4 (south, east, north, west)\nsize: 92x92px\nview: low top-down\nstyle: basic shading, single color black outline, medium detail\ndescription: young assassin-like hunter, messy silver-white spiky hair, pale skin, blue tank top, dark shorts, purple boots, medium-detail chibi top-down RPG sprite, crisp black outline, expressive small eyes, game sprite\ntags: none\ngroup: 824521de-bf72-417a",
+    "sheet": "/agent/repos/hunteronline/assets/sprites/characters/lock_b/variants/hair_killua_01_sheet.png"
+  },
+  {
+    "key": "hair_kurapika_01",
+    "id": "1a08a15d-1980-43ce-82dc-f7442b72baa3",
+    "result": "status: completed\nid: 1a08a15d-1980-43ce-82dc-f7442b72baa3\nname: lock_b_hair_kurapika_01\nstate_name: Idle\ndirections: 4 (south, east, north, west)\nsize: 92x92px\nview: low top-down\nstyle: basic shading, single color black outline, medium detail\ndescription: young blond hunter, neat medium blond hair, scarlet eyes hint, blue ceremonial tabard top, white pants, blue boots, medium-detail chibi top-down RPG sprite, crisp black outline, game sprite\ntags: none\ngroup: 5b41ff60-33f5-4299-af02-1b9e6a1288e",
+    "sheet": "/agent/repos/hunteronline/assets/sprites/characters/lock_b/variants/hair_kurapika_01_sheet.png"
+  },
+  {
+    "key": "shirt_tank_01",
+    "id": "ddcde757-a008-4067-81f1-cea3f9a6d0d5",
+    "result": "status: completed\nid: ddcde757-a008-4067-81f1-cea3f9a6d0d5\nname: lock_b_shirt_tank_01\nstate_name: Idle\ndirections: 4 (south, east, north, west)\nsize: 92x92px\nview: low top-down\nstyle: basic shading, single color black outline, medium detail\ndescription: young hunter with short black hair, blue sleeveless tank top, dark combat shorts, boots, medium-detail chibi top-down RPG sprite, crisp black outline, game sprite\ntags: none\ngroup: 4c33ddfb-e95b-4722-87cd-7537639593e7 (1 state)\n\nrotations:\n  sout",
+    "sheet": "/agent/repos/hunteronline/assets/sprites/characters/lock_b/variants/shirt_tank_01_sheet.png"
+  }
+]

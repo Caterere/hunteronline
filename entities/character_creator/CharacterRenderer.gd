@@ -177,6 +177,8 @@ func atualizar_aparencia_completa() -> void:
 	if body_sprite == null:
 		return
 
+	_aplicar_variante_base_lock_b()
+
 	# Overlay de peças reais (Style Lock B) quando existirem
 	_aplicar_part_overlay("HairBack", appearance.hair_id, "hair_back")
 	_aplicar_part_overlay("HairFront", appearance.hair_id, "hair")
@@ -202,6 +204,33 @@ func atualizar_aparencia_completa() -> void:
 	_atualizar_frames_todas_camadas()
 
 
+func _aplicar_variante_base_lock_b() -> void:
+	## Prefere sheet gerada por hair_id / shirt_id (variantes completas Lock B).
+	if appearance == null or body_sprite == null:
+		return
+	var candidates: Array[String] = [
+		"res://assets/sprites/characters/player_lock_b_%s.png" % appearance.hair_id,
+		"res://assets/sprites/characters/player_lock_b_%s.png" % appearance.shirt_id,
+		TEXTURE_LOCK_B_PLAYER,
+		TEXTURE_BASE_PLAYER,
+	]
+	var chosen := ""
+	for path in candidates:
+		if ResourceLoader.exists(path):
+			chosen = path
+			break
+	if chosen.is_empty():
+		return
+	var tex := load(chosen) as Texture2D
+	if tex == null:
+		return
+	_inferir_grid(tex)
+	body_sprite.texture = tex
+	body_sprite.hframes = _hframes
+	body_sprite.vframes = _vframes
+	body_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
 func _aplicar_part_overlay(layer_name: String, part_id: String, prefix: String) -> void:
 	if not layers.has(layer_name):
 		return
@@ -219,10 +248,17 @@ func _aplicar_part_overlay(layer_name: String, part_id: String, prefix: String) 
 		tex = load(alt) as Texture2D
 	if tex != null:
 		sp.texture = tex
-		sp.hframes = _hframes
-		sp.vframes = _vframes
+		# Overlay 64x64 (1 frame) ou sheet multi-frame
+		if tex.get_width() <= 64 and tex.get_height() <= 64:
+			sp.hframes = 1
+			sp.vframes = 1
+			sp.frame = 0
+		else:
+			sp.hframes = _hframes
+			sp.vframes = _vframes
 		sp.visible = true
 		sp.modulate = Color.WHITE
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	else:
 		# Sem sheet modular: não empilhar modulates no sprite base
 		sp.visible = false
