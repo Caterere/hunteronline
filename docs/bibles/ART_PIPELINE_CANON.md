@@ -25,8 +25,8 @@ Quando houver dúvida ou sobreposição, seguir nesta ordem:
 
 | Tema | SSOT (autoridade) | Docs de apoio (não contradizer o SSOT) |
 |---|---|---|
-| **Style lock de personagem** (48×48, escala, rosto, paleta, gate) | [`PIXEL_ART_STYLE_BIBLE.md`](PIXEL_ART_STYLE_BIBLE.md) | Production Bible §§5–12, 41–42, 49; Prompt Library §§2–14 |
-| **Hierarquia visual mundo vs personagem** (mundo rico, char simples) | [`PIXEL_ART_PRODUCTION_BIBLE.md`](PIXEL_ART_PRODUCTION_BIBLE.md) | Prompt Library §2; VISUAL_BIBLE (render/Y-sort) |
+| **Style lock de personagem** (**Lock B**: 64×64, medium detail) | [`PIXEL_ART_STYLE_BIBLE.md`](PIXEL_ART_STYLE_BIBLE.md) | Production Bible §§5–12, 41–42, 49; Prompt Library §§2–14 |
+| **Hierarquia visual mundo vs personagem** (mundo rico; char Lock B detalhado controlado) | [`PIXEL_ART_PRODUCTION_BIBLE.md`](PIXEL_ART_PRODUCTION_BIBLE.md) | Prompt Library §2; VISUAL_BIBLE (render/Y-sort) |
 | **Pipeline de produção / fases / quality gates de mapa** | [`PIXEL_ART_PRODUCTION_BIBLE.md`](PIXEL_ART_PRODUCTION_BIBLE.md) | Prompt Library §§94–97; World Production Guide (legado) |
 | **Prompts e chamadas PixelLab por categoria** | [`../guides/PIXELLAB_PROMPT_LIBRARY.md`](../guides/PIXELLAB_PROMPT_LIBRARY.md) | Fill-in copy-paste: [`../guides/PIXELLAB_PROMPT_TEMPLATE.md`](../guides/PIXELLAB_PROMPT_TEMPLATE.md); PIXELLAB_MCP.md; scripts em `scripts/tools/pixellab_*.py` |
 | **Registro de assets gerados** | [`../systems/ASSET_REGISTRY.md`](../systems/ASSET_REGISTRY.md) | Production Bible §74 |
@@ -42,27 +42,27 @@ Dumps antigos também em [`docs/archive/root-dumps/`](../archive/root-dumps/).
 
 ## 3. UNIÃO DAS REGRAS (o que fica válido)
 
-### 3.1 Personagens — herda Style Lock antigo (inalterado)
+### 3.1 Personagens — Style Lock B (ativo)
 
-Mantém-se tudo definido em `PIXEL_ART_STYLE_BIBLE.md`:
+Autoridade: `PIXEL_ART_STYLE_BIBLE.md` (**Lock B / detailed_topdown_v1**):
 
-- Frame **48×48**; personagem ~**20–22 px**; pés em **Y≈42**
-- Olhos 1×2 sem esclera; sem nariz/boca no idle
-- Flat/basic shading; ≤14 cores/frame; ≤22 na folha
-- Âncora: `assets/sprites/characters/player.png` / `assets/reference/player(3).png`
-- Rejeitar 68×68 / high detail / photographic
+- Frame **64×64**; personagem ~**36–42 px**; pés em **Y≈56**
+- Olhos 2×2–3×3 (highlight/esclera mínima ok); detalhe de identidade permitido
+- Basic→medium shading (2–3 tons/material); ≤32 cores/frame; ≤56 na folha
+- PixelLab: `size: 64`, `detail: medium detail`
+- Lock A (48×48 / ~20 px) = **legado** até regeneração
 
-A Production Bible **não substitui** esses números — ela só reforça que o
-personagem fica **simples** relativo ao mundo.
+A Production Bible continua mandando o **mundo** rico; personagens agora
+podem (e devem) carregar **mais identidade visual** sem virar ilustração.
 
 **Pipeline híbrido para NPCs únicos (obrigatório):**
 
 1. `create_image_pixen` — identidade única (south)
-2. fit geométrico ~20px / pés Y≈42 (`pixellab_regen_main_npcs_hybrid_stylelock.py`)
+2. fit geométrico ~**38–42 px** / pés **Y≈56** (scripts Lock B)
 3. `create_character` mode=`v3` + `reference_image` = south fitted → 8 direções
 
-Não usar `v3` + referência do **player** para NPCs únicos (clona o player).
-Não usar `standard`/`v3` sem fit (sai ~34–44px e quebra o Style Lock).
+Não usar `v3` + referência do **player Lock A** para NPCs únicos (clona o
+estilo antigo). Não usar `high detail` fotoreal / frame 128 de gameplay.
 
 ### 3.2 Mundo — herda Production Bible nova + referência visual
 
@@ -70,7 +70,7 @@ Mantém-se a hierarquia da Production Bible:
 
 - Terreno / vegetação / landmarks = **média–alta** riqueza
 - Props = média
-- Personagens = baixa–média (Style Lock)
+- Personagens = **média** (Style Lock B — detalhe controlado)
 
 Referência oficial de densidade ambiental:
 
@@ -97,7 +97,8 @@ Referência oficial de densidade ambiental:
 | Conflito aparente | Decisão canônica |
 |---|---|
 | VISUAL_BIBLE: “player com maior densidade que o fundo” vs Production: “mundo mais rico que o char” | **Silhueta/contraste/legibilidade** do player vencem no combate; **riqueza de tile/prop** do mundo vence na exploração. Não é detalhe facial no player. |
-| Style Bible “simplicidade = qualidade” vs Production “mundo detalhado” | Simplicidade aplica-se a **personagens**. Mundo usa detalhe **controlado** (variantes, transições, composição) — não micro-noise. |
+| Style Bible Lock B “personagem detalhado” vs Production “mundo detalhado” | Ambos ricos, em **densidades diferentes**: personagem = identidade/silhueta/tons; mundo = terreno/props/landmarks. Sem micro-noise nem fotoreal. |
+| Style Lock A (legado) vs Lock B | **Lock B vence** para arte nova. Assets A só permanecem até batch de regen. |
 | World Production Guide (guides/) vs Production Bible | Production Bible é SSOT de pipeline visual. O guide antigo fica como histórico/contexto; em conflito, preferir Production Bible. |
 | `.agent/docs/bibles/16_PIXEL_ART_STYLE_BIBLE.md` vs `docs/bibles/PIXEL_ART_STYLE_BIBLE.md` | Preferir **`docs/bibles/`**. A cópia `.agent/` deve espelhar ou apontar para docs. |
 

@@ -20,10 +20,10 @@ OUT_OBJS = ROOT / "assets" / "sprites" / "objects"
 OUT_META = OUT_TILES / "director_jobs.json"
 
 CHAR_STYLE = (
-    "retro 16-bit 48x48 rpg sprite, tiny low detail character, chibi 2.5 heads proportion, "
-    "20 pixels tall character centered inside 48x48 transparent frame, simple chunky shapes, "
-    "dot eyes no sclera, flat shading, basic outline, 2 colors per material, game sprite, "
-    "NOT photorealistic, NOT high detail, NOT anime portrait"
+    "retro 16-bit 64x64 top-down rpg sprite, medium detail chibi character, "
+    "about 38-42 pixels tall centered inside 64x64 transparent frame, "
+    "readable hair silhouette, expressive small eyes, 2-3 shade tones per material, "
+    "crisp black outline, game sprite NOT illustration NOT photorealistic"
 )
 
 TILESETS = [

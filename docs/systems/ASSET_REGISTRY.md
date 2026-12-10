@@ -953,3 +953,21 @@ Convertidos para TileSet Godot (corner-match, 2 terrenos) por `scratch/build_top
 - **Ruínas de Zaban** — id `76e7b45f-3a38-4832-9095-9e5c89bfcb81` — grama ↔ pedra ancestral com runas.
   - PNG: `assets/sprites/tilesets/pixellab/zaban_ruinas/zaban_ruinas_tileset.png` · TileSet: `world/tilesets/zaban_ruinas_tileset.tres`
 - Piso da Arena Celestial (Registro 75) agora é PINTADO em jogo por `ArenaCelestialMap._pintar_piso_arena()` (TileMapLayer z=-50).
+
+### Registro 79: Player Style Lock B (âncora detalhada)
+- **Asset:** `assets/sprites/characters/player_lock_b.png` (folha 384×384, 6×6 frames de 64×64)
+- **Tipo:** Character / Player (Style Lock B)
+- **PixelLab ID:** `9d263645-de31-48b7-9f4e-59da9c0f988d`
+- **Modo:** create_character standard, size 64, medium detail, basic shading, 4 dirs, chibi
+- **Fit:** autocrop + pés Y=56, altura ~40px — **APROVADO** em `tools/validate_sprite_style.gd` (Lock B)
+- **Rotations:** `assets/sprites/characters/lock_b/player_{south,east,north,west}.png`
+- **Bind:** `CharacterRenderer` + `Player._aplicar_style_lock_b_texture()`
+
+### Registro 80: Variantes Creator Lock B (Killua / Kurapika / Tank)
+- **Assets:**
+  - `player_lock_b_hair_killua_01.png` — PixelLab `33a90210-c257-48f0-aade-85d9fcbc71c8`
+  - `player_lock_b_hair_kurapika_01.png` — PixelLab `1a08a15d-1980-43ce-82dc-f7442b72baa3`
+  - `player_lock_b_shirt_tank_01.png` — PixelLab `ddcde757-a008-4067-81f1-cea3f9a6d0d5`
+- **Tipo:** Character variants for Character Creator piece switching
+- **Fontes:** `assets/sprites/characters/lock_b/variants/`
+- **Nota:** paperdoll `character_equipment` exige tier 1+; variantes completas são o pack inicial de “peças”.

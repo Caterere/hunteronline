@@ -254,8 +254,13 @@ var is_character_ready: bool = false
 
 var character_colors: Dictionary = {
 	"cabelo": Color(0.15, 0.15, 0.15, 1.0),
-	"roupa": Color(0.2, 0.6, 0.3, 1.0)
+	"roupa": Color(0.2, 0.6, 0.3, 1.0),
+	"calca": Color(0.15, 0.45, 0.2, 1.0),
+	"pele": Color(1.0, 0.88, 0.76, 1.0),
 }
+
+## Aparência modular serializada (CharacterAppearance.to_dict). Style Lock B.
+var character_appearance: Dictionary = {}
 
 func gerar_novo_character_id() -> String:
 	var chars = "abcdef0123456789"

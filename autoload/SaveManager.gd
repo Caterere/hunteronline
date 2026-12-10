@@ -202,9 +202,22 @@ func salvar_jogo(slot: int = -1) -> bool:
 		"character_colors": {
 			"cabelo": col_cab,
 			"roupa": col_roup,
+			"calca": [
+				PlayerData.character_colors.get("calca", Color(0.15, 0.45, 0.2, 1.0)).r,
+				PlayerData.character_colors.get("calca", Color(0.15, 0.45, 0.2, 1.0)).g,
+				PlayerData.character_colors.get("calca", Color(0.15, 0.45, 0.2, 1.0)).b,
+				PlayerData.character_colors.get("calca", Color(0.15, 0.45, 0.2, 1.0)).a
+			],
+			"pele": [
+				PlayerData.character_colors.get("pele", Color(1.0, 0.88, 0.76, 1.0)).r,
+				PlayerData.character_colors.get("pele", Color(1.0, 0.88, 0.76, 1.0)).g,
+				PlayerData.character_colors.get("pele", Color(1.0, 0.88, 0.76, 1.0)).b,
+				PlayerData.character_colors.get("pele", Color(1.0, 0.88, 0.76, 1.0)).a
+			],
 			"cabelo_html": PlayerData.character_colors["cabelo"].to_html() if PlayerData.character_colors.has("cabelo") else "262626",
 			"roupa_html": PlayerData.character_colors["roupa"].to_html() if PlayerData.character_colors.has("roupa") else "33994c"
 		},
+		"character_appearance": PlayerData.character_appearance.duplicate(true) if typeof(PlayerData.get("character_appearance")) == TYPE_DICTIONARY else {},
 		"attributes": PlayerData.attributes.duplicate(),
 		"inventory": PlayerData.inventory.duplicate(),
 		"equipped": PlayerData.equipped.duplicate(),
@@ -480,6 +493,18 @@ func carregar_jogo(slot: int = -1) -> bool:
 				PlayerData.character_colors["roupa"] = Color.html(r)
 		elif colors.has("roupa_html"):
 			PlayerData.character_colors["roupa"] = Color.html(colors["roupa_html"])
+
+		if colors.has("calca"):
+			var cal = colors["calca"]
+			if cal is Array and cal.size() >= 4:
+				PlayerData.character_colors["calca"] = Color(cal[0], cal[1], cal[2], cal[3])
+		if colors.has("pele"):
+			var pe = colors["pele"]
+			if pe is Array and pe.size() >= 4:
+				PlayerData.character_colors["pele"] = Color(pe[0], pe[1], pe[2], pe[3])
+
+	if data.has("character_appearance") and data["character_appearance"] is Dictionary:
+		PlayerData.character_appearance = (data["character_appearance"] as Dictionary).duplicate(true)
 
 	# Atributos com sanitização e defaults seguros
 	var attrs_padrao: Dictionary = {
