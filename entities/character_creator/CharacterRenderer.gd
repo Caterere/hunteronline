@@ -4,25 +4,9 @@ extends Node2D
 const CharacterAppearance = preload("res://entities/character_creator/CharacterAppearance.gd")
 const CharacterAssetDatabase = preload("res://entities/character_creator/CharacterAssetDatabase.gd")
 
-
 # ============================================================
-# HUNTER ONLINE - MODULAR CHARACTER RENDERER (12 CAMADAS)
-# ============================================================
-#
-# Renderizador multi-camada com sincronização frame-a-frame de:
-# 1. Shadow (Sombra)
-# 2. HairBack (Cabelo longo atrás)
-# 3. BaseSkin (Corpo e Tom de Pele)
-# 4. Eyes (Olhos e Cor)
-# 5. Pants (Calças / Shorts)
-# 6. Shoes (Calçados / Botas)
-# 7. Shirt (Camisas / Regatas)
-# 8. Jacket (Jaquetas / Coletes)
-# 9. HairFront (Franja / Cabelo Frontal)
-# 10. Accessory (Óculos / Licença Hunter / Bandanas)
-# 11. Weapon (Armas / Varas de Pesca)
-# 12. EffectAura (Aura de Nen / Efeitos)
-#
+# HUNTER ONLINE - MODULAR CHARACTER RENDERER
+# Style Lock B ready: sheet base + shader + optional part overlays
 # ============================================================
 
 signal animacao_finalizada(nome_anim: String)
@@ -36,18 +20,25 @@ enum Direction {
 
 @export var current_direction: Direction = Direction.DOWN
 @export var current_animation: String = "idle"
-@export var animation_speed: float = 8.0 # Frames por segundo
+@export var animation_speed: float = 8.0
+@export var preview_scale: float = 1.0
 
-# Referência de dados de aparência
+## Lock A sheet (gameplay atual). Trocar para player_lock_b.png quando aprovado.
+const TEXTURE_BASE_PLAYER = "res://assets/sprites/characters/player.png"
+const TEXTURE_LOCK_B_PLAYER = "res://assets/sprites/characters/player_lock_b.png"
+const PARTS_DIR = "res://assets/sprites/characters/parts/"
+const SHADER_PATH = "res://assets/shaders/character_color_customizer.gdshader"
+
 var appearance: CharacterAppearance = null
-
-# Nós das camadas de renderização
 var layers: Dictionary = {}
+var body_sprite: Sprite2D = null
 var frame_timer: float = 0.0
 var current_frame_index: int = 0
 var max_frames_for_anim: int = 6
+var _color_material: ShaderMaterial = null
+var _hframes: int = 6
+var _vframes: int = 10
 
-const TEXTURE_BASE_PLAYER = "res://assets/sprites/characters/player.png"
 
 func _ready() -> void:
 	_construir_camadas_renderizacao()
@@ -57,11 +48,21 @@ func _ready() -> void:
 
 
 func _construir_camadas_renderizacao() -> void:
-	# Limpar camadas anteriores se existirem
 	for child in get_children():
 		child.queue_free()
 	layers.clear()
-	
+	body_sprite = null
+
+	var base_path := TEXTURE_BASE_PLAYER
+	if ResourceLoader.exists(TEXTURE_LOCK_B_PLAYER):
+		base_path = TEXTURE_LOCK_B_PLAYER
+	var base_tex = load(base_path) as Texture2D
+	if base_tex == null:
+		push_warning("[CharacterRenderer] Textura base ausente: %s" % base_path)
+		return
+
+	_inferir_grid(base_tex)
+
 	var nomes_camadas = [
 		"Shadow",
 		"HairBack",
@@ -76,20 +77,46 @@ func _construir_camadas_renderizacao() -> void:
 		"Weapon",
 		"EffectAura"
 	]
-	
-	var base_tex = load(TEXTURE_BASE_PLAYER) as Texture2D
-	
+
 	for i in range(nomes_camadas.size()):
-		var nome = nomes_camadas[i]
-		var sp = Sprite2D.new()
+		var nome: String = nomes_camadas[i]
+		var sp := Sprite2D.new()
 		sp.name = nome
 		sp.z_index = i
-		sp.position = Vector2(-0.5, -17) # Alinhamento canônico do Player.tscn
+		sp.position = Vector2(-0.5, -17)
 		sp.texture = base_tex
-		sp.hframes = 6
-		sp.vframes = 10
+		sp.hframes = _hframes
+		sp.vframes = _vframes
+		sp.visible = false
 		add_child(sp)
 		layers[nome] = sp
+
+	# Camada principal visível: BaseSkin com shader de recolor
+	body_sprite = layers["BaseSkin"]
+	body_sprite.visible = true
+	body_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	scale = Vector2(preview_scale, preview_scale)
+
+	var shader := load(SHADER_PATH) as Shader
+	if shader != null:
+		_color_material = ShaderMaterial.new()
+		_color_material.shader = shader
+		body_sprite.material = _color_material
+
+
+func _inferir_grid(tex: Texture2D) -> void:
+	# Lock A: 288x480 → 6x10 de 48. Lock B alvo: 384x640 → 6x10 de 64.
+	var w := tex.get_width()
+	var h := tex.get_height()
+	if w % 64 == 0 and h % 64 == 0 and (w / 64) >= 4:
+		_hframes = maxi(1, w / 64)
+		_vframes = maxi(1, h / 64)
+	elif w % 48 == 0 and h % 48 == 0:
+		_hframes = maxi(1, w / 48)
+		_vframes = maxi(1, h / 48)
+	else:
+		_hframes = 6
+		_vframes = 10
 
 
 func _process(delta: float) -> void:
@@ -106,41 +133,36 @@ func _processar_sincronizacao_frames(delta: float) -> void:
 
 func _atualizar_frames_todas_camadas() -> void:
 	var base_row: int = 0
-	
-	# Mapeamento de linhas na spritesheet canônica (hframes=6, vframes=10)
 	match current_animation:
 		"idle":
 			match current_direction:
 				Direction.DOWN: base_row = 0
 				Direction.RIGHT: base_row = 1
 				Direction.UP: base_row = 2
-				Direction.LEFT: base_row = 1 # Flip H
+				Direction.LEFT: base_row = 1
 		"walk", "run":
 			match current_direction:
-				Direction.DOWN: base_row = 3
-				Direction.RIGHT: base_row = 4
-				Direction.UP: base_row = 5
-				Direction.LEFT: base_row = 4 # Flip H
+				Direction.DOWN: base_row = mini(3, _vframes - 1)
+				Direction.RIGHT: base_row = mini(4, _vframes - 1)
+				Direction.UP: base_row = mini(5, _vframes - 1)
+				Direction.LEFT: base_row = mini(4, _vframes - 1)
 		"attack":
 			match current_direction:
-				Direction.DOWN: base_row = 6
-				Direction.RIGHT: base_row = 7
-				Direction.UP: base_row = 8
-				Direction.LEFT: base_row = 7
-				
-	var target_frame = base_row * 6 + (current_frame_index % 6)
+				Direction.DOWN: base_row = mini(6, _vframes - 1)
+				Direction.RIGHT: base_row = mini(7, _vframes - 1)
+				Direction.UP: base_row = mini(8, _vframes - 1)
+				Direction.LEFT: base_row = mini(7, _vframes - 1)
+
+	var cols := maxi(1, _hframes)
+	var target_frame = base_row * cols + (current_frame_index % mini(max_frames_for_anim, cols))
 	var deve_flip = (current_direction == Direction.LEFT)
-	
+
 	for nome in layers.keys():
 		var sp: Sprite2D = layers[nome]
-		if sp != null and is_instance_valid(sp):
-			sp.frame = target_frame
+		if sp != null and is_instance_valid(sp) and sp.visible:
+			sp.frame = clampi(target_frame, 0, cols * _vframes - 1)
 			sp.flip_h = deve_flip
 
-
-# ============================================================
-# API DE CONTROLE DE APARÊNCIA
-# ============================================================
 
 func set_appearance(nova_aparencia: CharacterAppearance) -> void:
 	appearance = nova_aparencia
@@ -150,40 +172,60 @@ func set_appearance(nova_aparencia: CharacterAppearance) -> void:
 func atualizar_aparencia_completa() -> void:
 	if appearance == null:
 		return
-		
-	# 1. Tom de Pele
-	if layers.has("BaseSkin"):
-		layers["BaseSkin"].modulate = appearance.skin_tone
-		
-	# 2. Cor do Cabelo
-	if layers.has("HairFront"):
-		layers["HairFront"].modulate = appearance.hair_color
-	if layers.has("HairBack"):
-		layers["HairBack"].modulate = appearance.hair_color * 0.85 # Sombra sutil atrás
-		
-	# 3. Cor da Camisa
-	if layers.has("Shirt"):
-		layers["Shirt"].modulate = appearance.shirt_color
-		
-	# 4. Cor das Calças
-	if layers.has("Pants"):
-		layers["Pants"].modulate = appearance.pants_color
-		
-	# 5. Cor dos Calçados
-	if layers.has("Shoes"):
-		layers["Shoes"].modulate = appearance.shoes_color
-		
-	# 6. Acessório
-	if layers.has("Accessory"):
-		layers["Accessory"].visible = (appearance.accessory_id != "none")
-		layers["Accessory"].modulate = appearance.accessory_color
-		
-	# 7. Aura de Nen
+	if body_sprite == null:
+		_construir_camadas_renderizacao()
+	if body_sprite == null:
+		return
+
+	# Overlay de peças reais (Style Lock B) quando existirem
+	_aplicar_part_overlay("HairBack", appearance.hair_id, "hair_back")
+	_aplicar_part_overlay("HairFront", appearance.hair_id, "hair")
+	_aplicar_part_overlay("Shirt", appearance.shirt_id, "shirt")
+	_aplicar_part_overlay("Pants", appearance.pants_id, "pants")
+	_aplicar_part_overlay("Shoes", appearance.shoes_id, "shoes")
+	_aplicar_part_overlay("Jacket", appearance.jacket_id, "jacket")
+	_aplicar_part_overlay("Accessory", appearance.accessory_id, "accessory")
+	_aplicar_part_overlay("Weapon", appearance.weapon_id, "weapon")
+
 	if layers.has("EffectAura"):
-		layers["EffectAura"].visible = (appearance.effect_id != "none")
+		layers["EffectAura"].visible = (appearance.effect_id != "none" and not str(appearance.effect_id).is_empty())
 		layers["EffectAura"].modulate = appearance.effect_color
 
+	if _color_material != null:
+		_color_material.set_shader_parameter("hair_custom_color", appearance.hair_color)
+		_color_material.set_shader_parameter("clothes_custom_color", appearance.shirt_color)
+		_color_material.set_shader_parameter("skin_custom_color", appearance.skin_tone)
+		_color_material.set_shader_parameter("pants_custom_color", appearance.pants_color)
+		_color_material.set_shader_parameter("use_pants_color", true)
+		_color_material.set_shader_parameter("use_skin_tint", true)
+
 	_atualizar_frames_todas_camadas()
+
+
+func _aplicar_part_overlay(layer_name: String, part_id: String, prefix: String) -> void:
+	if not layers.has(layer_name):
+		return
+	var sp: Sprite2D = layers[layer_name]
+	if part_id.is_empty() or part_id == "none" or part_id.ends_with("_none"):
+		sp.visible = false
+		return
+	var path := PARTS_DIR + "%s_%s.png" % [prefix, part_id]
+	# Também aceita id cru: hair_gon_01.png
+	var alt := PARTS_DIR + "%s.png" % part_id
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	elif ResourceLoader.exists(alt):
+		tex = load(alt) as Texture2D
+	if tex != null:
+		sp.texture = tex
+		sp.hframes = _hframes
+		sp.vframes = _vframes
+		sp.visible = true
+		sp.modulate = Color.WHITE
+	else:
+		# Sem sheet modular: não empilhar modulates no sprite base
+		sp.visible = false
 
 
 func definir_visual_aura(tecnica_ou_tipo: String, cor: Color = Color.TRANSPARENT, intensidade: float = 1.0) -> void:
@@ -213,17 +255,27 @@ func definir_visual_aura(tecnica_ou_tipo: String, cor: Color = Color.TRANSPARENT
 
 
 func sincronizar_com_player_data() -> void:
-	if PlayerData == null:
+	var pd = Engine.get_main_loop().root.get_node_or_null("/root/PlayerData") if Engine.get_main_loop() else null
+	if pd == null:
 		return
-
 	if appearance == null:
 		appearance = CharacterAppearance.new()
 
-	if PlayerData.character_colors.has("cabelo"):
-		appearance.hair_color = PlayerData.character_colors["cabelo"]
-	if PlayerData.character_colors.has("roupa"):
-		appearance.shirt_color = PlayerData.character_colors["roupa"]
-		appearance.pants_color = PlayerData.character_colors["roupa"].darkened(0.2)
+	if typeof(pd.get("character_appearance")) == TYPE_DICTIONARY:
+		var d: Dictionary = pd.character_appearance
+		if not d.is_empty():
+			appearance = CharacterAppearance.from_dict(d)
+
+	if pd.character_colors.has("cabelo"):
+		appearance.hair_color = pd.character_colors["cabelo"]
+	if pd.character_colors.has("roupa"):
+		appearance.shirt_color = pd.character_colors["roupa"]
+		if not pd.character_colors.has("calca"):
+			appearance.pants_color = pd.character_colors["roupa"].darkened(0.15)
+	if pd.character_colors.has("calca"):
+		appearance.pants_color = pd.character_colors["calca"]
+	if pd.character_colors.has("pele"):
+		appearance.skin_tone = pd.character_colors["pele"]
 
 	atualizar_aparencia_completa()
 
@@ -248,9 +300,10 @@ func play_animation(nome_anim: String) -> void:
 		_atualizar_frames_todas_camadas()
 
 
-func set_direction(dir: Direction) -> void:
-	if current_direction != dir:
-		current_direction = dir
+func set_direction(dir) -> void:
+	var nova: Direction = dir as Direction
+	if current_direction != nova:
+		current_direction = nova
 		_atualizar_frames_todas_camadas()
 
 
@@ -266,3 +319,8 @@ func set_direction_vector(vetor: Vector2) -> void:
 		elif vetor.y < 0:
 			set_direction(Direction.UP)
 
+
+func obter_resumo_visual() -> String:
+	if appearance == null:
+		return "—"
+	return "%s | %s | %s" % [appearance.hair_id, appearance.shirt_id, appearance.pants_id]

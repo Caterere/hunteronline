@@ -1,0 +1,24 @@
+{
+  "style_lock": "B",
+  "frame": "64x64",
+  "detail": "medium detail",
+  "shading": "basic shading",
+  "pilots": [
+    {
+      "name": "player_lock_b_south",
+      "description": "retro 16-bit 64x64 top-down rpg sprite, medium detail chibi character about 38-42 pixels tall centered inside 64x64 transparent frame, readable hair silhouette, expressive small eyes, 2-3 shade tones per material, crisp black outline, game sprite NOT illustration NOT photorealistic, young hunter green outfit spiky dark hair staff",
+      "size": 64
+    },
+    {
+      "name": "hair_gon_01_preview",
+      "description": "retro 16-bit 64x64 top-down rpg sprite, medium detail chibi character about 38-42 pixels tall centered inside 64x64 transparent frame, readable hair silhouette, expressive small eyes, 2-3 shade tones per material, crisp black outline, game sprite NOT illustration NOT photorealistic, focus on spiky hunter hair silhouette green clothes",
+      "size": 64
+    },
+    {
+      "name": "npc_merchant_lock_b",
+      "description": "retro 16-bit 64x64 top-down rpg sprite, medium detail chibi character about 38-42 pixels tall centered inside 64x64 transparent frame, readable hair silhouette, expressive small eyes, 2-3 shade tones per material, crisp black outline, game sprite NOT illustration NOT photorealistic, traveling merchant coat satchel warm colors",
+      "size": 64
+    }
+  ],
+  "out_dir": "/agent/repos/hunteronline/assets/sprites/characters/lock_b"
+}

@@ -97,16 +97,17 @@ Create production-ready 2D top-down pixel art for Hunter Online.
 
 The project has two complementary visual levels:
 
-CHARACTERS:
-small, readable, low-to-medium detail, 48x48 character frames,
-simple silhouettes, simplified faces, grouped pixels, limited palette.
+CHARACTERS (Style Lock B):
+readable medium-detail top-down RPG characters, 64x64 frames,
+chibi ~38-42px tall, expressive small eyes, 2-3 shade tones per
+material, crisp outlines, identity-forward silhouettes.
 
 WORLD:
 richer environmental detail, varied terrain, layered vegetation,
 rocks, ground details, props, transitions, landmarks and readable
 environmental storytelling.
 
-The world may be substantially richer than the characters.
+World stays environmentally rich; characters are no longer ultra-flat.
 
 STYLE:
 - crisp pixel clusters
@@ -139,32 +140,26 @@ Para personagens, usar `player(3).png` como **character/style anchor**
 quando a ferramenta aceitar referência.
 
 ``` text
-CHARACTER STYLE ANCHOR
+CHARACTER STYLE ANCHOR — STYLE LOCK B
 
-Use the provided Hunter Online player sprite as the primary visual
-reference for character pixel density, scale, silhouette complexity,
-face simplicity, hair treatment, clothing simplification, shading
-and overall sprite language.
+Target Style Lock B (detailed_topdown_v1), NOT the legacy 48x48 flat lock.
 
-The reference defines the visual language, NOT the identity of the
-new character.
-
-Create a NEW character identity.
+Create a NEW character identity for Hunter Online.
 
 Preserve:
-- small RPG character scale
-- 48x48 frame target
-- consistent feet/baseline
-- consistent pivot
-- simple face
-- grouped pixel clusters
-- limited palette
-- simple hair masses
-- simple clothing masses
-- readable silhouette
+- 64x64 transparent frame
+- character height about 38-42 pixels
+- feet baseline near Y=56
+- medium detail chibi (about 2.8-3.2 heads)
+- readable hair silhouette with 2-3 tones
+- small expressive eyes (2x2 to 3x3, optional 1px highlight)
+- 2-3 shade tones per material, block shading
+- crisp single-pixel outline, binary alpha
+- game sprite language (not illustration, not photoreal)
 
-Do not copy the original character's hair, face or outfit unless
+Do not copy another character's hair, face or outfit unless
 explicitly requested.
+Do not use legacy Lock A constraints (20px tall / low detail only).
 
 Do not add realistic anatomy or excessive micro-detail.
 ```

@@ -6,9 +6,9 @@
 **Primary visual target:** 2D top-down anime RPG/MMORPG\
 **Primary generation pipeline:** PixelLab + existing project assets +
 AI-assisted production\
-**Character frame standard:** 48×48 px\
+**Character frame standard:** 64×64 px (Style Lock B) — legacy 48×48 until regen\
 **World target:** Rich environmental pixel art with readable, relatively
-small characters
+small-to-medium characters
 
 > **Escopo SSOT:** hierarquia visual, pipeline de produção de **mundo**, phases,
 > quality gates de mapa/tile/prop.

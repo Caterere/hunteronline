@@ -206,17 +206,36 @@ func _garantir_indicador_desmaio() -> void:
 
 func _aplicar_customizacao_visual() -> void:
 	var sprite := get_node_or_null("Sprite2D") as Sprite2D
-	if sprite != null and PlayerData.character_colors.has("roupa"):
-		# Aplicar Shader de troca de paleta de cor
-		var shader := load("res://assets/shaders/character_color_customizer.gdshader") as Shader
-		if shader != null:
-			var mat := ShaderMaterial.new()
-			mat.shader = shader
-			var cor_cabelo: Color = PlayerData.character_colors.get("cabelo", Color.BLACK)
-			var cor_roupa: Color = PlayerData.character_colors.get("roupa", Color.GREEN)
-			mat.set_shader_parameter("hair_custom_color", cor_cabelo)
-			mat.set_shader_parameter("clothes_custom_color", cor_roupa)
-			sprite.material = mat
+	if sprite == null:
+		return
+	if not PlayerData.character_colors.has("roupa") and PlayerData.character_appearance.is_empty():
+		return
+	var shader := load("res://assets/shaders/character_color_customizer.gdshader") as Shader
+	if shader == null:
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	var cor_cabelo: Color = PlayerData.character_colors.get("cabelo", Color.BLACK)
+	var cor_roupa: Color = PlayerData.character_colors.get("roupa", Color.GREEN)
+	var cor_calca: Color = PlayerData.character_colors.get("calca", cor_roupa.darkened(0.15))
+	var cor_pele: Color = PlayerData.character_colors.get("pele", Color(1.0, 0.88, 0.76, 1.0))
+	if not PlayerData.character_appearance.is_empty():
+		var app: Dictionary = PlayerData.character_appearance
+		if app.has("hair_color"):
+			cor_cabelo = Color.from_string(str(app["hair_color"]), cor_cabelo)
+		if app.has("shirt_color"):
+			cor_roupa = Color.from_string(str(app["shirt_color"]), cor_roupa)
+		if app.has("pants_color"):
+			cor_calca = Color.from_string(str(app["pants_color"]), cor_calca)
+		if app.has("skin_tone"):
+			cor_pele = Color.from_string(str(app["skin_tone"]), cor_pele)
+	mat.set_shader_parameter("hair_custom_color", cor_cabelo)
+	mat.set_shader_parameter("clothes_custom_color", cor_roupa)
+	mat.set_shader_parameter("pants_custom_color", cor_calca)
+	mat.set_shader_parameter("skin_custom_color", cor_pele)
+	mat.set_shader_parameter("use_pants_color", true)
+	mat.set_shader_parameter("use_skin_tint", true)
+	sprite.material = mat
 
 
 

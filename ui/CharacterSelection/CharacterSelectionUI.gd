@@ -3,14 +3,18 @@ extends Control
 
 signal personagem_selecionado
 
-const NenPersonalityQuizUIScene = preload("res://ui/CharacterSelection/NenPersonalityQuizUI.tscn")
+const CharacterRendererScript = preload("res://entities/character_creator/CharacterRenderer.gd")
+const CharacterAssetDatabase = preload("res://entities/character_creator/CharacterAssetDatabase.gd")
+const CharacterAppearance = preload("res://entities/character_creator/CharacterAppearance.gd")
+const NEN_QUIZ_SCENE_PATH := "res://ui/CharacterSelection/NenPersonalityQuizUI.tscn"
 
 # ============================================================
 # HUNTER ONLINE - CHARACTER SELECTION & CREATION UI (3 SLOTS)
 # ============================================================
 #
 # Menu inicial de seleção de personagem (3 slots de save).
-# Criação: nome + cores → questionário de personalidade (seed secreta).
+# Criação visual Style Lock B: preview animado + peças + cores
+# → questionário de personalidade (seed secreta).
 # Afinidade natal só é revelada no Teste da Água (Wing).
 #
 # ============================================================
@@ -24,9 +28,24 @@ var slot_criacao_atual: int = 1
 var line_edit_nome: LineEdit
 var picker_cabelo: ColorPickerButton
 var picker_roupa: ColorPickerButton
+var picker_pele: ColorPickerButton
 var lbl_afinidade_nome: Label
 var lbl_afinidade_desc: Label
+var lbl_peca_cabelo: Label
+var lbl_peca_camisa: Label
+var lbl_peca_calca: Label
+var lbl_peca_acessorio: Label
+var lbl_preview_hint: Label
 var quiz_overlay = null
+var preview_host: SubViewportContainer
+var preview_viewport: SubViewport
+var preview_renderer: Node2D = null
+var draft_appearance: CharacterAppearance = null
+var idx_hair: int = 0
+var idx_shirt: int = 0
+var idx_pants: int = 0
+var idx_acc: int = 0
+var idx_skin: int = 0
 
 var _ja_carregando: bool = false
 var _quiz_scores: Dictionary = {}
@@ -114,83 +133,173 @@ func _construir_ui() -> void:
 
 func _construir_painel_criacao() -> void:
 	panel_criacao = PanelContainer.new()
-	panel_criacao.custom_minimum_size = Vector2(230, 150)
+	panel_criacao.custom_minimum_size = Vector2(500, 210)
 	panel_criacao.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel_criacao.visible = false
 	panel_criacao.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_principal(HunterUIStyle.COLOR_AURA_CYAN, 4))
 	add_child(panel_criacao)
-	
+
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 6)
-	margin.add_theme_constant_override("margin_top", 4)
-	margin.add_theme_constant_override("margin_right", 6)
-	margin.add_theme_constant_override("margin_bottom", 4)
+	margin.add_theme_constant_override("margin_left", 8)
+	margin.add_theme_constant_override("margin_top", 6)
+	margin.add_theme_constant_override("margin_right", 8)
+	margin.add_theme_constant_override("margin_bottom", 6)
 	panel_criacao.add_child(margin)
-	
+
+	var root_hbox := HBoxContainer.new()
+	root_hbox.add_theme_constant_override("separation", 10)
+	margin.add_child(root_hbox)
+
+	# --- Preview animado (esquerda) ---
+	var preview_col := VBoxContainer.new()
+	preview_col.custom_minimum_size = Vector2(160, 0)
+	preview_col.add_theme_constant_override("separation", 4)
+	root_hbox.add_child(preview_col)
+
+	var lbl_preview_title := Label.new()
+	lbl_preview_title.text = "PREVIEW"
+	lbl_preview_title.add_theme_font_size_override("font_size", 6)
+	lbl_preview_title.add_theme_color_override("font_color", Color(0.85, 0.95, 1.0, 1))
+	lbl_preview_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_col.add_child(lbl_preview_title)
+
+	var preview_frame := PanelContainer.new()
+	preview_frame.custom_minimum_size = Vector2(120, 120)
+	preview_frame.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_interno(HunterUIStyle.COLOR_BORDER_SUBTLE, 3))
+	preview_col.add_child(preview_frame)
+
+	preview_host = SubViewportContainer.new()
+	preview_host.stretch = true
+	preview_host.custom_minimum_size = Vector2(112, 112)
+	preview_frame.add_child(preview_host)
+
+	preview_viewport = SubViewport.new()
+	preview_viewport.size = Vector2i(112, 112)
+	preview_viewport.transparent_bg = true
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	preview_host.add_child(preview_viewport)
+
+	var preview_bg := ColorRect.new()
+	preview_bg.color = Color(0.08, 0.12, 0.18, 1.0)
+	preview_bg.size = Vector2(112, 112)
+	preview_viewport.add_child(preview_bg)
+
+	preview_renderer = CharacterRendererScript.new()
+	preview_renderer.name = "CreatorPreviewRenderer"
+	preview_renderer.position = Vector2(56, 78)
+	preview_renderer.preview_scale = 2.5
+	preview_viewport.add_child(preview_renderer)
+
+	lbl_preview_hint = Label.new()
+	lbl_preview_hint.text = "Style Lock B · preview 3×"
+	lbl_preview_hint.add_theme_font_size_override("font_size", 4)
+	lbl_preview_hint.add_theme_color_override("font_color", Color(0.55, 0.7, 0.85, 1))
+	lbl_preview_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_col.add_child(lbl_preview_hint)
+
+	var preview_btns := HBoxContainer.new()
+	preview_btns.alignment = BoxContainer.ALIGNMENT_CENTER
+	preview_col.add_child(preview_btns)
+
+	var btn_girar := Button.new()
+	btn_girar.text = "Girar"
+	btn_girar.add_theme_font_size_override("font_size", 5)
+	btn_girar.pressed.connect(_preview_girar)
+	preview_btns.add_child(btn_girar)
+
+	var btn_anim := Button.new()
+	btn_anim.text = "Andar/Idle"
+	btn_anim.add_theme_font_size_override("font_size", 5)
+	btn_anim.pressed.connect(_preview_toggle_anim)
+	preview_btns.add_child(btn_anim)
+
+	# --- Controles (direita) ---
 	var vbox := VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vbox.add_theme_constant_override("separation", 3)
-	margin.add_child(vbox)
-	
+	root_hbox.add_child(vbox)
+
 	var lbl_cria_title := Label.new()
-	lbl_cria_title.text = "CRIAR NOVO PERSONAGEM"
+	lbl_cria_title.text = "CRIAR PERSONAGEM — VISUAL"
 	lbl_cria_title.add_theme_font_size_override("font_size", 7)
 	lbl_cria_title.add_theme_color_override("font_color", Color(0.3, 0.8, 1, 1))
 	lbl_cria_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(lbl_cria_title)
-	
+
 	line_edit_nome = LineEdit.new()
 	line_edit_nome.placeholder_text = "Digite seu Nome Hunter..."
 	line_edit_nome.add_theme_font_size_override("font_size", 5)
 	line_edit_nome.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(line_edit_nome)
-	
-	# Perfil secreto — afinidade só no Wing
+
 	lbl_afinidade_nome = Label.new()
-	lbl_afinidade_nome.text = "🧪 Natureza de Nen: Selada"
-	lbl_afinidade_nome.add_theme_font_size_override("font_size", 6)
+	lbl_afinidade_nome.text = "Natureza de Nen: Selada"
+	lbl_afinidade_nome.add_theme_font_size_override("font_size", 5)
 	lbl_afinidade_nome.add_theme_color_override("font_color", Color(1, 0.85, 0.2, 1))
 	lbl_afinidade_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(lbl_afinidade_nome)
-	
+
 	lbl_afinidade_desc = Label.new()
-	lbl_afinidade_desc.text = "Depois do nome e das cores, um breve perfil de personalidade será registrado. Sua afinidade natal permanece em segredo até o Teste da Água com o Mestre Wing."
+	lbl_afinidade_desc.text = "Escolha peças e cores. O perfil de personalidade vem em seguida; a afinidade natal só revela no Teste da Água (Wing)."
 	lbl_afinidade_desc.add_theme_font_size_override("font_size", 4)
 	lbl_afinidade_desc.autowrap_mode = TextServer.AUTOWRAP_WORD
 	lbl_afinidade_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(lbl_afinidade_desc)
-	
-	# Personalização de Cores (Cabelo e Roupa)
+
+	lbl_peca_cabelo = _criar_linha_ciclo(vbox, "Cabelo", func(): _ciclo_peca("hair", -1), func(): _ciclo_peca("hair", 1))
+	lbl_peca_camisa = _criar_linha_ciclo(vbox, "Camisa", func(): _ciclo_peca("shirt", -1), func(): _ciclo_peca("shirt", 1))
+	lbl_peca_calca = _criar_linha_ciclo(vbox, "Calça", func(): _ciclo_peca("pants", -1), func(): _ciclo_peca("pants", 1))
+	lbl_peca_acessorio = _criar_linha_ciclo(vbox, "Acessório", func(): _ciclo_peca("acc", -1), func(): _ciclo_peca("acc", 1))
+
 	var hbox_custom := HBoxContainer.new()
 	hbox_custom.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox_custom.add_theme_constant_override("separation", 6)
 	vbox.add_child(hbox_custom)
 
+	var lbl_pele := Label.new()
+	lbl_pele.text = "Pele"
+	lbl_pele.add_theme_font_size_override("font_size", 5)
+	hbox_custom.add_child(lbl_pele)
+	picker_pele = ColorPickerButton.new()
+	picker_pele.custom_minimum_size = Vector2(22, 14)
+	picker_pele.color = Color(1.0, 0.88, 0.76, 1.0)
+	picker_pele.color_changed.connect(_on_cor_preview_changed)
+	hbox_custom.add_child(picker_pele)
+
 	var lbl_cab := Label.new()
-	lbl_cab.text = "Cabelo:"
+	lbl_cab.text = "Cabelo"
 	lbl_cab.add_theme_font_size_override("font_size", 5)
 	hbox_custom.add_child(lbl_cab)
-
 	picker_cabelo = ColorPickerButton.new()
-	picker_cabelo.custom_minimum_size = Vector2(24, 14)
-	picker_cabelo.color = Color(0.15, 0.15, 0.15, 1.0) # Preto
+	picker_cabelo.custom_minimum_size = Vector2(22, 14)
+	picker_cabelo.color = Color(0.15, 0.15, 0.15, 1.0)
+	picker_cabelo.color_changed.connect(_on_cor_preview_changed)
 	hbox_custom.add_child(picker_cabelo)
 
-	var spacer_c := Control.new()
-	spacer_c.custom_minimum_size = Vector2(12, 0)
-	hbox_custom.add_child(spacer_c)
-
 	var lbl_rop := Label.new()
-	lbl_rop.text = "Roupa:"
+	lbl_rop.text = "Roupa"
 	lbl_rop.add_theme_font_size_override("font_size", 5)
 	hbox_custom.add_child(lbl_rop)
-
 	picker_roupa = ColorPickerButton.new()
-	picker_roupa.custom_minimum_size = Vector2(24, 14)
-	picker_roupa.color = Color(0.2, 0.6, 0.3, 1.0) # Verde Hunter
+	picker_roupa.custom_minimum_size = Vector2(22, 14)
+	picker_roupa.color = Color(0.2, 0.6, 0.3, 1.0)
+	picker_roupa.color_changed.connect(_on_cor_preview_changed)
 	hbox_custom.add_child(picker_roupa)
+
+	var presets := HBoxContainer.new()
+	presets.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_child(presets)
+	for p in ["GON", "KILLUA", "KURAPIKA", "LEORIO"]:
+		var b := Button.new()
+		b.text = p.capitalize()
+		b.add_theme_font_size_override("font_size", 5)
+		var pname: String = str(p)
+		b.pressed.connect(func(): _aplicar_preset_criacao(pname))
+		presets.add_child(b)
 
 	var hbox_btns := HBoxContainer.new()
 	vbox.add_child(hbox_btns)
-	
+
 	var btn_cancelar := Button.new()
 	btn_cancelar.text = "Cancelar"
 	btn_cancelar.add_theme_font_size_override("font_size", 5)
@@ -201,16 +310,154 @@ func _construir_painel_criacao() -> void:
 			GameManager.change_state(GameManager.GameState.MAIN_MENU)
 	)
 	hbox_btns.add_child(btn_cancelar)
-	
+
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hbox_btns.add_child(spacer)
-	
+
 	var btn_confirmar := Button.new()
 	btn_confirmar.text = "PRÓXIMO: PERFIL →"
 	btn_confirmar.add_theme_font_size_override("font_size", 5)
 	btn_confirmar.pressed.connect(_abrir_questionario_personalidade)
 	hbox_btns.add_child(btn_confirmar)
+
+	_reset_draft_appearance()
+
+
+func _criar_linha_ciclo(parent: VBoxContainer, titulo: String, on_prev: Callable, on_next: Callable) -> Label:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	parent.add_child(row)
+
+	var btn_prev := Button.new()
+	btn_prev.text = "<"
+	btn_prev.custom_minimum_size = Vector2(18, 14)
+	btn_prev.add_theme_font_size_override("font_size", 5)
+	btn_prev.pressed.connect(on_prev)
+	row.add_child(btn_prev)
+
+	var lbl := Label.new()
+	lbl.text = "%s: —" % titulo
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.add_theme_font_size_override("font_size", 5)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(lbl)
+
+	var btn_next := Button.new()
+	btn_next.text = ">"
+	btn_next.custom_minimum_size = Vector2(18, 14)
+	btn_next.add_theme_font_size_override("font_size", 5)
+	btn_next.pressed.connect(on_next)
+	row.add_child(btn_next)
+	return lbl
+
+
+func _reset_draft_appearance() -> void:
+	draft_appearance = CharacterAssetDatabase.obter_preset("GON") as CharacterAppearance
+	idx_hair = 0
+	idx_shirt = 0
+	idx_pants = 0
+	idx_acc = 0
+	idx_skin = 0
+	if picker_cabelo != null:
+		picker_cabelo.color = draft_appearance.hair_color
+	if picker_roupa != null:
+		picker_roupa.color = draft_appearance.shirt_color
+	if picker_pele != null:
+		picker_pele.color = draft_appearance.skin_tone
+	_sincronizar_preview()
+
+
+func _aplicar_preset_criacao(nome: String) -> void:
+	draft_appearance = CharacterAssetDatabase.obter_preset(nome) as CharacterAppearance
+	if draft_appearance == null:
+		return
+	picker_cabelo.color = draft_appearance.hair_color
+	picker_roupa.color = draft_appearance.shirt_color
+	picker_pele.color = draft_appearance.skin_tone
+	if preview_renderer != null:
+		preview_renderer.set_direction(0) # DOWN
+		preview_renderer.play_animation("idle")
+	_sincronizar_preview()
+
+
+func _ciclo_peca(tipo: String, delta: int) -> void:
+	if draft_appearance == null:
+		_reset_draft_appearance()
+	match tipo:
+		"hair":
+			idx_hair = (idx_hair + delta + CharacterAssetDatabase.HAIR_STYLES.size()) % CharacterAssetDatabase.HAIR_STYLES.size()
+			var h = CharacterAssetDatabase.HAIR_STYLES[idx_hair]
+			draft_appearance.hair_id = h["id"]
+			draft_appearance.hair_color = h.get("color", draft_appearance.hair_color)
+			picker_cabelo.color = draft_appearance.hair_color
+		"shirt":
+			idx_shirt = (idx_shirt + delta + CharacterAssetDatabase.SHIRT_STYLES.size()) % CharacterAssetDatabase.SHIRT_STYLES.size()
+			var s = CharacterAssetDatabase.SHIRT_STYLES[idx_shirt]
+			draft_appearance.shirt_id = s["id"]
+			draft_appearance.shirt_color = s.get("color", draft_appearance.shirt_color)
+			picker_roupa.color = draft_appearance.shirt_color
+		"pants":
+			idx_pants = (idx_pants + delta + CharacterAssetDatabase.PANTS_STYLES.size()) % CharacterAssetDatabase.PANTS_STYLES.size()
+			var p = CharacterAssetDatabase.PANTS_STYLES[idx_pants]
+			draft_appearance.pants_id = p["id"]
+			draft_appearance.pants_color = p.get("color", draft_appearance.pants_color)
+		"acc":
+			idx_acc = (idx_acc + delta + CharacterAssetDatabase.ACCESSORY_STYLES.size()) % CharacterAssetDatabase.ACCESSORY_STYLES.size()
+			var a = CharacterAssetDatabase.ACCESSORY_STYLES[idx_acc]
+			draft_appearance.accessory_id = a["id"]
+			draft_appearance.accessory_color = a.get("color", Color.WHITE)
+	_sincronizar_preview()
+
+
+func _on_cor_preview_changed(_c: Color = Color.WHITE) -> void:
+	if draft_appearance == null:
+		return
+	draft_appearance.hair_color = picker_cabelo.color
+	draft_appearance.shirt_color = picker_roupa.color
+	draft_appearance.skin_tone = picker_pele.color
+	draft_appearance.pants_color = picker_roupa.color.darkened(0.12)
+	_sincronizar_preview()
+
+
+func _sincronizar_preview() -> void:
+	if draft_appearance == null or preview_renderer == null:
+		return
+	if preview_renderer.has_method("set_appearance"):
+		preview_renderer.set_appearance(draft_appearance)
+	if lbl_peca_cabelo != null:
+		lbl_peca_cabelo.text = "Cabelo: %s" % _nome_peca(CharacterAssetDatabase.HAIR_STYLES, draft_appearance.hair_id)
+	if lbl_peca_camisa != null:
+		lbl_peca_camisa.text = "Camisa: %s" % _nome_peca(CharacterAssetDatabase.SHIRT_STYLES, draft_appearance.shirt_id)
+	if lbl_peca_calca != null:
+		lbl_peca_calca.text = "Calça: %s" % _nome_peca(CharacterAssetDatabase.PANTS_STYLES, draft_appearance.pants_id)
+	if lbl_peca_acessorio != null:
+		lbl_peca_acessorio.text = "Acessório: %s" % _nome_peca(CharacterAssetDatabase.ACCESSORY_STYLES, draft_appearance.accessory_id)
+	if lbl_preview_hint != null and preview_renderer.has_method("obter_resumo_visual"):
+		lbl_preview_hint.text = preview_renderer.obter_resumo_visual()
+
+
+func _nome_peca(lista: Array, id: String) -> String:
+	for item in lista:
+		if str(item.get("id", "")) == id:
+			return str(item.get("name", id))
+	return id
+
+
+func _preview_girar() -> void:
+	if preview_renderer == null:
+		return
+	var d = int(preview_renderer.current_direction)
+	preview_renderer.set_direction((d + 1) % 4)
+
+
+func _preview_toggle_anim() -> void:
+	if preview_renderer == null:
+		return
+	if preview_renderer.current_animation == "idle":
+		preview_renderer.play_animation("walk")
+	else:
+		preview_renderer.play_animation("idle")
 
 
 func _atualizar_slots() -> void:
@@ -307,8 +554,9 @@ func _abrir_criacao_para_slot(slot_idx: int) -> void:
 		GameManager.set_flow_state(GameManager.GameFlowState.CHARACTER_CREATION)
 		GameManager.change_state(GameManager.GameState.CHARACTER_CREATION)
 	line_edit_nome.text = ""
-	lbl_afinidade_nome.text = "🧪 Natureza de Nen: Selada"
-	lbl_afinidade_desc.text = "Depois do nome e das cores, um breve perfil de personalidade será registrado. Sua afinidade natal permanece em segredo até o Teste da Água com o Mestre Wing."
+	lbl_afinidade_nome.text = "Natureza de Nen: Selada"
+	lbl_afinidade_desc.text = "Escolha peças e cores. O perfil de personalidade vem em seguida; a afinidade natal só revela no Teste da Água (Wing)."
+	_reset_draft_appearance()
 	panel_criacao.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel_criacao.visible = true
 	line_edit_nome.grab_focus()
@@ -323,7 +571,12 @@ func _abrir_questionario_personalidade() -> void:
 		line_edit_nome.text = nome
 
 	panel_criacao.visible = false
-	quiz_overlay = NenPersonalityQuizUIScene.instantiate()
+	var quiz_scene = load(NEN_QUIZ_SCENE_PATH)
+	if quiz_scene == null:
+		push_error("[CharacterSelection] Falha ao carregar NenPersonalityQuizUI")
+		panel_criacao.visible = true
+		return
+	quiz_overlay = quiz_scene.instantiate()
 	add_child(quiz_overlay)
 	quiz_overlay.configurar(nome)
 	quiz_overlay.quiz_concluido.connect(_on_quiz_concluido)
@@ -372,9 +625,15 @@ func _concluir_criacao_personagem() -> void:
 	PlayerData.mapa_atual_salvo = "res://world/lobby.tscn"
 	PlayerData.posicao_salva = Vector2.ZERO
 	
-	if picker_cabelo != null and picker_roupa != null:
-		PlayerData.character_colors["cabelo"] = picker_cabelo.color
-		PlayerData.character_colors["roupa"] = picker_roupa.color
+	if draft_appearance == null:
+		_reset_draft_appearance()
+	_on_cor_preview_changed()
+	draft_appearance.name = nome
+	PlayerData.character_colors["cabelo"] = draft_appearance.hair_color
+	PlayerData.character_colors["roupa"] = draft_appearance.shirt_color
+	PlayerData.character_colors["calca"] = draft_appearance.pants_color
+	PlayerData.character_colors["pele"] = draft_appearance.skin_tone
+	PlayerData.character_appearance = draft_appearance.to_dict()
 
 	PlayerData.attributes = {
 		"vida": 100, "vida_max": 100,
