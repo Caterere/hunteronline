@@ -18,7 +18,15 @@ const HAIR_STYLES: Array[Dictionary] = [
 	{"id": "hair_leorio_01", "name": "Curto Social (Leorio)", "layer": "hair_front", "color": Color(0.12, 0.10, 0.08, 1.0)},
 	{"id": "hair_ponytail_01", "name": "Rabo de Cavalo Marcial", "layer": "hair_front", "color": Color(0.2, 0.15, 0.1, 1.0)},
 	{"id": "hair_afro_01", "name": "Volume Urbano", "layer": "hair_front", "color": Color(0.15, 0.1, 0.05, 1.0)},
+	{"id": "hair_hisoka_01", "name": "Gelado Teatral (Hisoka)", "layer": "hair_front", "color": Color(0.85, 0.2, 0.5, 1.0)},
 	{"id": "hair_bald_01", "name": "Careca Mestre de Nen", "layer": "none", "color": Color.WHITE}
+]
+
+const EYE_STYLES: Array[Dictionary] = [
+	{"id": "eyes_01", "name": "Pontos Clássicos", "color": Color(0.12, 0.1, 0.1, 1.0)},
+	{"id": "eyes_dot", "name": "Olhar Neutro", "color": Color(0.1, 0.1, 0.12, 1.0)},
+	{"id": "eyes_wide", "name": "Olhos Largos", "color": Color(0.15, 0.35, 0.85, 1.0)},
+	{"id": "eyes_scar", "name": "Olhar Escarlate", "color": Color(0.85, 0.15, 0.2, 1.0)},
 ]
 
 const SHIRT_STYLES: Array[Dictionary] = [
@@ -72,6 +80,7 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.skin_tone = Color(1.0, 0.88, 0.76, 1.0)
 			app.hair_id = "hair_gon_01"
 			app.hair_color = Color(0.08, 0.14, 0.08, 1.0)
+			app.eyes_id = "eyes_01"
 			app.eyes_color = Color(0.55, 0.35, 0.15, 1.0)
 			app.shirt_id = "shirt_hunter_01"
 			app.shirt_color = Color(0.18, 0.58, 0.25, 1.0)
@@ -88,6 +97,7 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.skin_tone = Color(0.95, 0.94, 0.98, 1.0)
 			app.hair_id = "hair_killua_01"
 			app.hair_color = Color(0.94, 0.95, 0.98, 1.0)
+			app.eyes_id = "eyes_wide"
 			app.eyes_color = Color(0.15, 0.35, 0.85, 1.0)
 			app.shirt_id = "shirt_tank_01"
 			app.shirt_color = Color(0.18, 0.22, 0.45, 1.0)
@@ -104,6 +114,7 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.skin_tone = Color(1.0, 0.92, 0.82, 1.0)
 			app.hair_id = "hair_kurapika_01"
 			app.hair_color = Color(0.98, 0.88, 0.35, 1.0)
+			app.eyes_id = "eyes_scar"
 			app.eyes_color = Color(0.85, 0.15, 0.2, 1.0) # Olhos Escarlates
 			app.shirt_id = "shirt_tabard_01"
 			app.shirt_color = Color(0.15, 0.35, 0.85, 1.0)
@@ -120,6 +131,7 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.skin_tone = Color(0.92, 0.78, 0.65, 1.0)
 			app.hair_id = "hair_leorio_01"
 			app.hair_color = Color(0.12, 0.10, 0.08, 1.0)
+			app.eyes_id = "eyes_01"
 			app.eyes_color = Color(0.2, 0.15, 0.1, 1.0)
 			app.shirt_id = "shirt_suit_01"
 			app.shirt_color = Color(0.95, 0.95, 0.95, 1.0)
@@ -134,8 +146,9 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.name = "Hisoka Morow"
 			app.body_id = "body_male_01"
 			app.skin_tone = Color(0.97, 0.90, 0.86, 1.0)
-			app.hair_id = "hair_killua_01"
+			app.hair_id = "hair_hisoka_01"
 			app.hair_color = Color(0.85, 0.2, 0.5, 1.0) # Magenta vivo
+			app.eyes_id = "eyes_wide"
 			app.eyes_color = Color(0.9, 0.75, 0.1, 1.0) # Olhar dourado
 			app.shirt_id = "shirt_tank_01"
 			app.shirt_color = Color(0.85, 0.28, 0.6, 1.0)
@@ -157,6 +170,7 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.skin_tone = Color(0.98, 0.86, 0.78, 1.0)
 			app.hair_id = "hair_ponytail_01"
 			app.hair_color = Color(0.98, 0.85, 0.35, 1.0) # Loiro ouro
+			app.eyes_id = "eyes_wide"
 			app.eyes_color = Color(0.2, 0.55, 0.9, 1.0) # Azul safira
 			app.shirt_id = "shirt_hoodie_01"
 			app.shirt_color = Color(0.9, 0.35, 0.5, 1.0)
@@ -175,6 +189,7 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.skin_tone = Color(0.95, 0.82, 0.7, 1.0)
 			app.hair_id = "hair_leorio_01"
 			app.hair_color = Color(0.12, 0.12, 0.12, 1.0)
+			app.eyes_id = "eyes_01"
 			app.eyes_color = Color(0.2, 0.15, 0.1, 1.0)
 			app.shirt_id = "shirt_suit_01"
 			app.shirt_color = Color(0.95, 0.95, 0.95, 1.0)
@@ -193,6 +208,7 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.skin_tone = Color(0.86, 0.68, 0.52, 1.0) # Bronzeado atleta
 			app.hair_id = "hair_bald_01"
 			app.hair_color = Color(0.1, 0.08, 0.08, 1.0)
+			app.eyes_id = "eyes_wide"
 			app.eyes_color = Color(0.18, 0.12, 0.1, 1.0)
 			app.shirt_id = "shirt_tank_01"
 			app.shirt_color = Color(0.65, 0.12, 0.12, 1.0) # Vinho carmesim
@@ -211,6 +227,7 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.skin_tone = Color(0.95, 0.85, 0.78, 1.0)
 			app.hair_id = "hair_leorio_01"
 			app.hair_color = Color(0.08, 0.08, 0.1, 1.0)
+			app.eyes_id = "eyes_dot"
 			app.eyes_color = Color(0.12, 0.12, 0.16, 1.0)
 			app.shirt_id = "shirt_dark_01"
 			app.shirt_color = Color(0.1, 0.1, 0.14, 1.0)
@@ -232,6 +249,7 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.skin_tone = Color(0.55, 0.85, 0.65, 1.0) # Verde quimera
 			app.hair_id = "hair_bald_01"
 			app.hair_color = Color(0.18, 0.45, 0.3, 1.0)
+			app.eyes_id = "eyes_scar"
 			app.eyes_color = Color(0.65, 0.15, 0.85, 1.0) # Olhos imperiais púrpuras
 			app.shirt_id = "shirt_dark_01"
 			app.shirt_color = Color(0.25, 0.65, 0.4, 1.0)
@@ -265,6 +283,9 @@ static func gerar_aparencia_arquetipo(arquetipo: String = "civil") -> Resource:
 	var app = script_res.new()
 	app.character_id = "npc_%s_%d" % [arquetipo.to_lower(), randi() % 10000]
 	app.skin_tone = SKIN_TONES[randi() % SKIN_TONES.size()]
+	var eye = EYE_STYLES[randi() % EYE_STYLES.size()]
+	app.eyes_id = eye["id"]
+	app.eyes_color = eye.get("color", Color(0.12, 0.1, 0.1, 1.0))
 
 	match arquetipo.to_lower():
 		"guardia", "guarda":
