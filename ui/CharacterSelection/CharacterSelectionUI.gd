@@ -28,10 +28,13 @@ var slot_criacao_atual: int = 1
 var line_edit_nome: LineEdit
 var picker_cabelo: ColorPickerButton
 var picker_roupa: ColorPickerButton
+var picker_calca: ColorPickerButton
+var picker_olhos: ColorPickerButton
 var picker_pele: ColorPickerButton
 var lbl_afinidade_nome: Label
 var lbl_afinidade_desc: Label
 var lbl_peca_cabelo: Label
+var lbl_peca_olhos: Label
 var lbl_peca_camisa: Label
 var lbl_peca_calca: Label
 var lbl_peca_acessorio: Label
@@ -42,6 +45,7 @@ var preview_viewport: SubViewport
 var preview_renderer: Node2D = null
 var draft_appearance: CharacterAppearance = null
 var idx_hair: int = 0
+var idx_eyes: int = 0
 var idx_shirt: int = 0
 var idx_pants: int = 0
 var idx_acc: int = 0
@@ -133,7 +137,7 @@ func _construir_ui() -> void:
 
 func _construir_painel_criacao() -> void:
 	panel_criacao = PanelContainer.new()
-	panel_criacao.custom_minimum_size = Vector2(500, 210)
+	panel_criacao.custom_minimum_size = Vector2(560, 268)
 	panel_criacao.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel_criacao.visible = false
 	panel_criacao.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_principal(HunterUIStyle.COLOR_AURA_CYAN, 4))
@@ -240,56 +244,33 @@ func _construir_painel_criacao() -> void:
 	vbox.add_child(lbl_afinidade_nome)
 
 	lbl_afinidade_desc = Label.new()
-	lbl_afinidade_desc.text = "Escolha peças e cores. O perfil de personalidade vem em seguida; a afinidade natal só revela no Teste da Água (Wing)."
+	lbl_afinidade_desc.text = "Estilo, cor dos olhos, cabelo e roupa separados. Perfil de personalidade vem em seguida; afinidade natal só no Teste da Água (Wing)."
 	lbl_afinidade_desc.add_theme_font_size_override("font_size", 4)
 	lbl_afinidade_desc.autowrap_mode = TextServer.AUTOWRAP_WORD
 	lbl_afinidade_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(lbl_afinidade_desc)
 
 	lbl_peca_cabelo = _criar_linha_ciclo(vbox, "Cabelo", func(): _ciclo_peca("hair", -1), func(): _ciclo_peca("hair", 1))
+	lbl_peca_olhos = _criar_linha_ciclo(vbox, "Olhos", func(): _ciclo_peca("eyes", -1), func(): _ciclo_peca("eyes", 1))
 	lbl_peca_camisa = _criar_linha_ciclo(vbox, "Camisa", func(): _ciclo_peca("shirt", -1), func(): _ciclo_peca("shirt", 1))
 	lbl_peca_calca = _criar_linha_ciclo(vbox, "Calça", func(): _ciclo_peca("pants", -1), func(): _ciclo_peca("pants", 1))
 	lbl_peca_acessorio = _criar_linha_ciclo(vbox, "Acessório", func(): _ciclo_peca("acc", -1), func(): _ciclo_peca("acc", 1))
 
 	var hbox_custom := HBoxContainer.new()
 	hbox_custom.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox_custom.add_theme_constant_override("separation", 6)
+	hbox_custom.add_theme_constant_override("separation", 4)
 	vbox.add_child(hbox_custom)
 
-	var lbl_pele := Label.new()
-	lbl_pele.text = "Pele"
-	lbl_pele.add_theme_font_size_override("font_size", 5)
-	hbox_custom.add_child(lbl_pele)
-	picker_pele = ColorPickerButton.new()
-	picker_pele.custom_minimum_size = Vector2(22, 14)
-	picker_pele.color = Color(1.0, 0.88, 0.76, 1.0)
-	picker_pele.color_changed.connect(_on_cor_preview_changed)
-	hbox_custom.add_child(picker_pele)
-
-	var lbl_cab := Label.new()
-	lbl_cab.text = "Cabelo"
-	lbl_cab.add_theme_font_size_override("font_size", 5)
-	hbox_custom.add_child(lbl_cab)
-	picker_cabelo = ColorPickerButton.new()
-	picker_cabelo.custom_minimum_size = Vector2(22, 14)
-	picker_cabelo.color = Color(0.15, 0.15, 0.15, 1.0)
-	picker_cabelo.color_changed.connect(_on_cor_preview_changed)
-	hbox_custom.add_child(picker_cabelo)
-
-	var lbl_rop := Label.new()
-	lbl_rop.text = "Roupa"
-	lbl_rop.add_theme_font_size_override("font_size", 5)
-	hbox_custom.add_child(lbl_rop)
-	picker_roupa = ColorPickerButton.new()
-	picker_roupa.custom_minimum_size = Vector2(22, 14)
-	picker_roupa.color = Color(0.2, 0.6, 0.3, 1.0)
-	picker_roupa.color_changed.connect(_on_cor_preview_changed)
-	hbox_custom.add_child(picker_roupa)
+	picker_pele = _criar_picker_cor(hbox_custom, "Pele", Color(1.0, 0.88, 0.76, 1.0))
+	picker_cabelo = _criar_picker_cor(hbox_custom, "Cabelo", Color(0.15, 0.15, 0.15, 1.0))
+	picker_olhos = _criar_picker_cor(hbox_custom, "Olhos", Color(0.15, 0.45, 0.85, 1.0))
+	picker_roupa = _criar_picker_cor(hbox_custom, "Camisa", Color(0.2, 0.6, 0.3, 1.0))
+	picker_calca = _criar_picker_cor(hbox_custom, "Calça", Color(0.15, 0.45, 0.2, 1.0))
 
 	var presets := HBoxContainer.new()
 	presets.alignment = BoxContainer.ALIGNMENT_CENTER
 	vbox.add_child(presets)
-	for p in ["GON", "KILLUA", "KURAPIKA", "LEORIO"]:
+	for p in ["GON", "KILLUA", "KURAPIKA", "LEORIO", "HISOKA"]:
 		var b := Button.new()
 		b.text = p.capitalize()
 		b.add_theme_font_size_override("font_size", 5)
@@ -352,19 +333,43 @@ func _criar_linha_ciclo(parent: VBoxContainer, titulo: String, on_prev: Callable
 	return lbl
 
 
-func _reset_draft_appearance() -> void:
-	draft_appearance = CharacterAssetDatabase.obter_preset("GON") as CharacterAppearance
-	idx_hair = 0
-	idx_shirt = 0
-	idx_pants = 0
-	idx_acc = 0
-	idx_skin = 0
+func _criar_picker_cor(parent: HBoxContainer, titulo: String, cor_inicial: Color) -> ColorPickerButton:
+	var lbl := Label.new()
+	lbl.text = titulo
+	lbl.add_theme_font_size_override("font_size", 4)
+	parent.add_child(lbl)
+	var picker := ColorPickerButton.new()
+	picker.custom_minimum_size = Vector2(18, 12)
+	picker.color = cor_inicial
+	picker.color_changed.connect(_on_cor_preview_changed)
+	parent.add_child(picker)
+	return picker
+
+
+func _aplicar_cores_pickers_do_draft() -> void:
+	if draft_appearance == null:
+		return
 	if picker_cabelo != null:
 		picker_cabelo.color = draft_appearance.hair_color
 	if picker_roupa != null:
 		picker_roupa.color = draft_appearance.shirt_color
+	if picker_calca != null:
+		picker_calca.color = draft_appearance.pants_color
+	if picker_olhos != null:
+		picker_olhos.color = draft_appearance.eyes_color
 	if picker_pele != null:
 		picker_pele.color = draft_appearance.skin_tone
+
+
+func _reset_draft_appearance() -> void:
+	draft_appearance = CharacterAssetDatabase.obter_preset("GON") as CharacterAppearance
+	idx_hair = 0
+	idx_eyes = 0
+	idx_shirt = 0
+	idx_pants = 0
+	idx_acc = 0
+	idx_skin = 0
+	_aplicar_cores_pickers_do_draft()
 	_sincronizar_preview()
 
 
@@ -372,9 +377,7 @@ func _aplicar_preset_criacao(nome: String) -> void:
 	draft_appearance = CharacterAssetDatabase.obter_preset(nome) as CharacterAppearance
 	if draft_appearance == null:
 		return
-	picker_cabelo.color = draft_appearance.hair_color
-	picker_roupa.color = draft_appearance.shirt_color
-	picker_pele.color = draft_appearance.skin_tone
+	_aplicar_cores_pickers_do_draft()
 	if preview_renderer != null:
 		preview_renderer.set_direction(0) # DOWN
 		preview_renderer.play_animation("idle")
@@ -391,6 +394,12 @@ func _ciclo_peca(tipo: String, delta: int) -> void:
 			draft_appearance.hair_id = h["id"]
 			draft_appearance.hair_color = h.get("color", draft_appearance.hair_color)
 			picker_cabelo.color = draft_appearance.hair_color
+		"eyes":
+			idx_eyes = (idx_eyes + delta + CharacterAssetDatabase.EYE_STYLES.size()) % CharacterAssetDatabase.EYE_STYLES.size()
+			var e = CharacterAssetDatabase.EYE_STYLES[idx_eyes]
+			draft_appearance.eyes_id = e["id"]
+			draft_appearance.eyes_color = e.get("color", draft_appearance.eyes_color)
+			picker_olhos.color = draft_appearance.eyes_color
 		"shirt":
 			idx_shirt = (idx_shirt + delta + CharacterAssetDatabase.SHIRT_STYLES.size()) % CharacterAssetDatabase.SHIRT_STYLES.size()
 			var s = CharacterAssetDatabase.SHIRT_STYLES[idx_shirt]
@@ -402,6 +411,7 @@ func _ciclo_peca(tipo: String, delta: int) -> void:
 			var p = CharacterAssetDatabase.PANTS_STYLES[idx_pants]
 			draft_appearance.pants_id = p["id"]
 			draft_appearance.pants_color = p.get("color", draft_appearance.pants_color)
+			picker_calca.color = draft_appearance.pants_color
 		"acc":
 			idx_acc = (idx_acc + delta + CharacterAssetDatabase.ACCESSORY_STYLES.size()) % CharacterAssetDatabase.ACCESSORY_STYLES.size()
 			var a = CharacterAssetDatabase.ACCESSORY_STYLES[idx_acc]
@@ -415,8 +425,9 @@ func _on_cor_preview_changed(_c: Color = Color.WHITE) -> void:
 		return
 	draft_appearance.hair_color = picker_cabelo.color
 	draft_appearance.shirt_color = picker_roupa.color
+	draft_appearance.pants_color = picker_calca.color if picker_calca != null else picker_roupa.color.darkened(0.12)
+	draft_appearance.eyes_color = picker_olhos.color if picker_olhos != null else draft_appearance.eyes_color
 	draft_appearance.skin_tone = picker_pele.color
-	draft_appearance.pants_color = picker_roupa.color.darkened(0.12)
 	_sincronizar_preview()
 
 
@@ -427,6 +438,8 @@ func _sincronizar_preview() -> void:
 		preview_renderer.set_appearance(draft_appearance)
 	if lbl_peca_cabelo != null:
 		lbl_peca_cabelo.text = "Cabelo: %s" % _nome_peca(CharacterAssetDatabase.HAIR_STYLES, draft_appearance.hair_id)
+	if lbl_peca_olhos != null:
+		lbl_peca_olhos.text = "Olhos: %s" % _nome_peca(CharacterAssetDatabase.EYE_STYLES, draft_appearance.eyes_id)
 	if lbl_peca_camisa != null:
 		lbl_peca_camisa.text = "Camisa: %s" % _nome_peca(CharacterAssetDatabase.SHIRT_STYLES, draft_appearance.shirt_id)
 	if lbl_peca_calca != null:

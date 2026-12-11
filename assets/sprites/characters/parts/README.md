@@ -1,23 +1,38 @@
-# Character parts (Style Lock B)
+# Modular Character Parts — Style Lock B (procedural)
 
-## Status
+Generated **without PixelLab** by `scripts/tools/generate_lock_b_modular_pack.py`.
 
-PixelLab `character_equipment` (paperdoll layers) requires **tier 1+** and is
-unavailable on the trial plan. Until then:
+## Style lock (same for every part / NPC / enemy)
 
-1. **Base / variants** live as full character sheets:
-   - `../player_lock_b.png` — default hunter anchor (approved Lock B)
-   - `../player_lock_b_<hair_id|shirt_id>.png` — creator variants
-   - Sources / rotations under `../lock_b/` and `../lock_b/variants/`
+- Frame: **64×64**
+- Silhouette: ~38–42 px tall, feet at **Y≈56**
+- Outline + 2–3 shade language
+- Sheets: **6×6** (384×384) for layered parts / player; **8dir** (512×64) for NPCs/enemies
 
-2. **Bust reference exports** (not gameplay overlays) are in
-   `../lock_b/bust_refs/` — kept for art direction only.
+## Naming
 
-## Naming for future true overlays
+| Layer | File pattern | Example |
+|-------|--------------|---------|
+| Body | `body_<id>.png` | `body_body_male_01.png` |
+| Eyes | `eyes_<id>.png` | `eyes_eyes_wide.png` |
+| Hair | `hair_<id>.png` | `hair_hair_gon_01.png` |
+| Shirt | `shirt_<id>.png` | `shirt_shirt_hunter_01.png` |
+| Pants | `pants_<id>.png` | `pants_pants_hunter_01.png` |
+| Shoes | `shoes_<id>.png` | `shoes_shoes_boots_01.png` |
+| Accessory | `accessory_<id>.png` | `accessory_acc_hunter_license.png` |
 
-When equipment layers are available:
+Creator IDs (in `CharacterAppearance`) omit the duplicated prefix: `hair_gon_01`, `eyes_wide`, etc. The renderer resolves `parts/<prefix>_<id>.png`.
 
-- `hair_<id>.png` / `shirt_<id>.png` / `pants_<id>.png`
-- Prefer multi-frame sheets matching the active player grid (6×6 of 64×64 for Lock B)
+Parts use **neutral greys** so the creator can tint hair / clothes / eyes via `Sprite2D.modulate`.
 
-`CharacterRenderer` already loads overlays from this folder when present.
+## Full composed sheets
+
+- Presets: `../lock_b/procedural/{gon,killua,kurapika,leorio,hisoka}_sheet.png`
+- Player aliases: `../player_lock_b.png`, `../player_lock_b_hair_*.png`
+- Cast binders: `../npc_*_8dir.png`, `../enemy_*_8dir.png`
+
+Regenerate:
+
+```bash
+python3 scripts/tools/generate_lock_b_modular_pack.py
+```
