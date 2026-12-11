@@ -78,17 +78,17 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.character_id = "custom_hunter"
 			app.name = "Hunter"
 			app.body_id = "body_male_01"
-			app.skin_tone = Color(1.0, 0.88, 0.76, 1.0)
+			app.skin_tone = Color(0.95, 0.80, 0.68, 1.0)
 			app.hair_id = "hair_custom_01"
-			app.hair_color = Color(0.36, 0.23, 0.15, 1.0)
+			app.hair_color = Color(0.42, 0.26, 0.16, 1.0)
 			app.eyes_id = "eyes_01"
-			app.eyes_color = Color(0.28, 0.42, 0.62, 1.0)
+			app.eyes_color = Color(0.12, 0.12, 0.14, 1.0)
 			app.shirt_id = "shirt_dark_01"
-			app.shirt_color = Color(0.28, 0.38, 0.50, 1.0)
+			app.shirt_color = Color(0.22, 0.40, 0.72, 1.0)
 			app.pants_id = "pants_combat_01"
-			app.pants_color = Color(0.28, 0.30, 0.34, 1.0)
+			app.pants_color = Color(0.18, 0.18, 0.22, 1.0)
 			app.shoes_id = "shoes_boots_01"
-			app.shoes_color = Color(0.18, 0.18, 0.22, 1.0)
+			app.shoes_color = Color(0.14, 0.12, 0.12, 1.0)
 			app.accessory_id = "none"
 
 		"GON":
