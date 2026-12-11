@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://entities/Player/states/StateMachine.gd" id="1_bdw3i"]
 [ext_resource type="Script" path="res://entities/Player/Player.gd" id="1_ngn6a"]
-[ext_resource type="Texture2D" path="res://assets/sprites/characters/player.png" id="2_5u5ly"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/player_lock_b.png" id="2_5u5ly"]
 [ext_resource type="Script" path="res://scripts/combat/CombatSystem.gd" id="4_pco1l"]
 [ext_resource type="Script" path="res://scripts/systems/XPSystem.gd" id="5_k7roy"]
 [ext_resource type="Script" path="res://scripts/systems/NenSystem.gd" id="6_6jj1d"]

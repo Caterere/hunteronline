@@ -31,6 +31,7 @@ func _run() -> void:
 	_test_modular_pack_exists()
 	_test_renderer_modular_layers()
 	_test_selection_ui_builds()
+	_test_player_lock_b_anim_sheet()
 	_test_hxh_cast_lock_b()
 	_test_validator_lock_flags()
 	print("=== RESULT %d/%d ===" % [passed, total])
@@ -90,12 +91,25 @@ func _test_selection_ui_builds() -> void:
 	assert_true(CharacterSelectionUI != null, "CharacterSelectionUI script loads")
 	var src := FileAccess.get_file_as_string("res://ui/CharacterSelection/CharacterSelectionUI.gd")
 	assert_true(src.find("preview_renderer") >= 0, "preview_renderer wired")
-	assert_true(src.find("Style Lock B") >= 0, "Style Lock B mention in UI")
+	assert_true(src.find("Style Lock B") >= 0 or src.find("LOCK B") >= 0, "Style Lock B mention in UI")
+	assert_true(src.find("Xenoverse") >= 0 or src.find("XENOVERSE") >= 0, "Xenoverse creator layout")
+	assert_true(src.find("_selecionar_categoria_criacao") >= 0, "category rail")
 	assert_true(src.find("character_appearance") >= 0, "persists character_appearance")
 	assert_true(src.find("EYE_STYLES") >= 0 or src.find("eyes") >= 0, "eyes selector present")
 	assert_true(src.find("picker_olhos") >= 0, "eye color picker")
 	assert_true(src.find("picker_calca") >= 0, "pants color picker")
 	assert_true(src.find("HISOKA") >= 0, "Hisoka preset button")
+	assert_true(src.find("_preview_set_anim") >= 0, "idle/walk/attack preview controls")
+
+
+func _test_player_lock_b_anim_sheet() -> void:
+	print("-- player Lock B anim sheet --")
+	var path := "res://assets/sprites/characters/player_lock_b.png"
+	assert_true(ResourceLoader.exists(path), "player_lock_b exists")
+	var tex := load(path) as Texture2D
+	assert_true(tex != null, "player_lock_b loads")
+	if tex != null:
+		assert_true(tex.get_width() == 384 and tex.get_height() == 640, "player_lock_b is 6x10 @64 (384x640)")
 
 
 func _test_hxh_cast_lock_b() -> void:

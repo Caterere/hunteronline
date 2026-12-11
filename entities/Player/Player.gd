@@ -272,7 +272,7 @@ func _aplicar_style_lock_b_texture(sprite: Sprite2D) -> void:
 			continue
 		sprite.texture = tex
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		# Lock B sheet 6x6 (384x384) ou legado 6x10
+		# Lock B anim sheet alvo: 6x10 (384x640). Aceita também 6x6 legado.
 		if tex.get_width() % 64 == 0 and tex.get_height() % 64 == 0:
 			sprite.hframes = maxi(1, tex.get_width() / 64)
 			sprite.vframes = maxi(1, tex.get_height() / 64)
