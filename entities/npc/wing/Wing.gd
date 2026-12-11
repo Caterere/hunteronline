@@ -83,7 +83,8 @@ func _on_interacted(_player: CharacterBody2D) -> void:
 		if EventBus != null:
 			EventBus.emit_toast("🥋 Nen despertado! Afinidade: %s" % afinidade_nome, Color(0.35, 1.0, 0.55))
 		if PlayerData != null:
-			PlayerData.tutorial_lobby_concluido = true
+			PlayerData.tutorial_concluido = true
+			PlayerData.tour_lobby_concluido = true
 		if SaveManager != null:
 			SaveManager.salvar_jogo()
 		_exibir_falas(falas_wing, func():

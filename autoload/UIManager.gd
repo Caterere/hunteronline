@@ -124,6 +124,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.keycode == KEY_L:
 		alternar_hunter_menu(4) # Licença Hunter
 		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_U:
+		# U = gUia (evita conflito com Gyo / facções)
+		alternar_hunter_menu(6) # Guia Hunter
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_P:
+		alternar_hunter_menu(8) # Aparência
+		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_K:
 		alternar_journal_menu(3) # Conquistas
 		get_viewport().set_input_as_handled()

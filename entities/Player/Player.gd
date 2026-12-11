@@ -681,17 +681,13 @@ func _gerar_efeito_corte_ar(dir: Vector2, is_heavy: bool = false) -> void:
 			add_child(wave)
 
 
-# Escalona o cooldown do ataque básico baseado no atributo Velocidade
-# GDD Vol 5: "velocidade baseada no atributo Velocidade"
-# Velocidade 10 (inicial) -> 0.50s entre ataques
-# Velocidade 100 -> 0.38s
-# Velocidade 500 -> 0.25s
-# Velocidade 1000 (max) -> 0.20s
+# Escalona o cooldown do ataque básico baseado no atributo Velocidade.
+# Ritmo deliberado: early mais lento; late ágil sem spam.
+# Velocidade 10 → ~0.52s | alta → piso 0.24s
 func _atualizar_attack_cooldown() -> void:
 	var vel_attr: float = float(PlayerData.attributes.get("velocidade", 10))
-	# Fórmula: cooldown diminui com velocidade, range 0.50s -> 0.20s
-	var cooldown: float = 0.50 / (1.0 + vel_attr * 0.003)
-	cooldown = clamp(cooldown, 0.20, 0.50)
+	var cooldown: float = 0.55 / (1.0 + vel_attr * 0.0028)
+	cooldown = clamp(cooldown, 0.24, 0.55)
 	combat_system.ataque_cooldown = cooldown
 
 

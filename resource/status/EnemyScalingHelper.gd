@@ -6,10 +6,11 @@ extends RefCounted
 # ============================================================
 #
 # Autoridade central de escalonamento data-driven de inimigos (1 a 1000).
-# Garante TTK (Time-To-Kill) balanceado e alinhado com o poder do jogador:
-# - Mob Normal: TTK ~5-8s
-# - Mob Elite: TTK ~18-25s
-# - Mini-Boss: TTK ~50-70s
+# Garante TTK (Time-To-Kill) balanceado e alinhado com o poder do jogador.
+# Ritmo deliberado (médio): lutas legíveis, não esponjosas nem spam.
+# - Mob Normal: TTK ~7-10s
+# - Mob Elite: TTK ~22-28s
+# - Mini-Boss: TTK ~55-75s
 # - Boss de Arco / Calamidade: TTK ~120-180s
 # ============================================================
 
@@ -42,11 +43,11 @@ static func calcular_atributos_inimigo(
 	var player_forca_ref: float = ProgressionConfig.calcular_stat_base("forca", lvl_clamped)
 	var player_def_ref: float = ProgressionConfig.calcular_stat_base("defesa", lvl_clamped)
 
-	# Fatores de Categoria / Ameaça (TTK em segundos)
-	var ttk_segundos: float = 6.5
-	var mult_def: float = 0.50
-	var mult_str: float = 0.45
-	var divisor_xp: float = 25.0
+	# Fatores de Categoria / Ameaça (TTK em segundos) — Normal = pressão média
+	var ttk_segundos: float = 8.5
+	var mult_def: float = 0.55
+	var mult_str: float = 0.52
+	var divisor_xp: float = 22.0
 
 	if is_boss or npc_tier >= 4:
 		ttk_segundos = 150.0
@@ -54,15 +55,15 @@ static func calcular_atributos_inimigo(
 		mult_str = 1.05
 		divisor_xp = 0.65 # Concede ~1.5x o XP de um nível completo
 	elif npc_tier == 3: # Mini-Boss
-		ttk_segundos = 60.0
-		mult_def = 0.95
-		mult_str = 0.85
+		ttk_segundos = 65.0
+		mult_def = 0.98
+		mult_str = 0.88
 		divisor_xp = 3.0
 	elif is_elite or npc_tier == 2: # Elite
-		ttk_segundos = 22.0
-		mult_def = 0.75
-		mult_str = 0.65
-		divisor_xp = 8.0
+		ttk_segundos = 26.0
+		mult_def = 0.80
+		mult_str = 0.72
+		divisor_xp = 7.0
 
 	# Multiplicadores de papel tático
 	var r_mults: Dictionary = ROLE_MULTIPLIERS.get(role, ROLE_MULTIPLIERS["bruiser"])

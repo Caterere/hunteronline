@@ -25,7 +25,8 @@ const HATSU_CREATION_COOLDOWN: float = 1800.0
 # Cooldown de estabilização ao equipar/trocar Hatsus entre slots ativos (em segundos).
 # Impede troca instantânea em combate / contra chefes específicos.
 # 10 minutos = 600 segundos.
-const HATSU_SWITCH_COOLDOWN: float = 600.0
+# 5 min — deliberado, sem punir troca fora de boss fight.
+const HATSU_SWITCH_COOLDOWN: float = 300.0
 
 # --- 3. ECONOMIA / MONEY SINK ---
 # Custo em Jenny para forjar um novo Hatsu.
