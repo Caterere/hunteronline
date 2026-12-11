@@ -43,7 +43,7 @@ var _vframes: int = 10
 func _ready() -> void:
 	_construir_camadas_renderizacao()
 	if appearance == null:
-		appearance = CharacterAssetDatabase.obter_preset("GON")
+		appearance = CharacterAssetDatabase.obter_preset("CUSTOM")
 	atualizar_aparencia_completa()
 
 
@@ -245,6 +245,7 @@ func _aplicar_variante_base_lock_b() -> void:
 	if appearance == null or body_sprite == null:
 		return
 	var candidates: Array[String] = [
+		"res://assets/sprites/characters/lock_b/procedural/custom_hunter_sheet.png",
 		"res://assets/sprites/characters/player_lock_b_%s.png" % appearance.hair_id,
 		"res://assets/sprites/characters/player_lock_b_%s.png" % appearance.shirt_id,
 		TEXTURE_LOCK_B_PLAYER,

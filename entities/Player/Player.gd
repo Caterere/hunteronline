@@ -250,15 +250,10 @@ func _aplicar_style_lock_b_texture(sprite: Sprite2D) -> void:
 		char_id = str(PlayerData.character_appearance.get("character_id", ""))
 	var candidates: Array[String] = []
 	# Presets canônicos gerados sem PixelLab
-	var preset_map := {
-		"preset_gon": "gon",
-		"preset_killua": "killua",
-		"preset_kurapika": "kurapika",
-		"preset_leorio": "leorio",
-		"preset_hisoka": "hisoka",
-	}
-	if preset_map.has(char_id):
-		candidates.append("res://assets/sprites/characters/lock_b/procedural/%s_sheet.png" % preset_map[char_id])
+	# Player custom sempre usa a sheet base Lock B (não o elenco HxH).
+	# Presets HxH ficam só para NPCs via CharacterRenderer/procedural.
+	if char_id == "custom_hunter" or char_id.is_empty() or char_id.begins_with("player"):
+		candidates.append("res://assets/sprites/characters/lock_b/procedural/custom_hunter_sheet.png")
 	if not hair_id.is_empty():
 		candidates.append("res://assets/sprites/characters/player_lock_b_%s.png" % hair_id)
 	if not shirt_id.is_empty():
