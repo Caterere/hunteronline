@@ -110,6 +110,9 @@ func _teste_2_theft_sem_limitacoes() -> void:
 func _teste_3_theft_com_limitacoes() -> void:
 	total_tests += 1
 	print("▶ Teste 3: Caso Roubo de Habilidades COM Limitações Canônicas")
+	# Kit lendário exige nível + afinidade Especialização (sem penalty −1).
+	PlayerData.attributes["nivel"] = maxi(int(PlayerData.attributes.get("nivel", 1)), 55)
+	PlayerData.afinidade_nen = NenAffinityData.CategoriaAfinidade.ESPECIALIZACAO
 	var theft_balanced := HatsuManager.criar_hatsu(
 		"Skill Hunter Legítimo (Chrollo)",
 		HatsuData.Categoria.ESPECIALIZACAO,

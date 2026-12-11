@@ -75,8 +75,8 @@ const SECONDARY_STAT_DEFAULTS: Dictionary = {
 	"bloqueio": 0.0,           # Chance de bloquear impactos
 	"reducao_dano": 0.0,       # Redução plana/percentual de dano sofrido
 	"life_steal": 0.0,         # Percentual do dano causado convertido em vida
-	"regen_hp": 1.0,           # 1.0 HP por segundo fora de combate
-	"regen_aura": 5.0,         # 5.0 Aura por segundo regeneração base
+	"regen_hp": 0.85,          # Regen fora de combate — sem trivializar pressão
+	"regen_aura": 4.0,         # Gestão de aura = skill gap (Ten/Ren/Hatsu)
 	"eficiencia_aura": 1.0,    # Eficiência energética de técnicas
 	"reducao_custo_aura": 0.0, # Redução percentual de custo de aura
 	"reducao_cooldown": 0.0,   # Redução percentual de tempos de recarga
@@ -100,9 +100,9 @@ const STAT_EXPONENTS: Dictionary = {
 # ------------------------------------------------------------
 # 3. CURVA DE XP
 # ------------------------------------------------------------
-# Early mais exigente: Exame inteiro ~lv 6–10, não lv 15–25.
-const XP_BASE: int = 550
-const XP_GROWTH: float = 1.82
+# Ritmo demorado sem grind: Exame ~lv 5–9; mid/late sobe com intenção.
+const XP_BASE: int = 620
+const XP_GROWTH: float = 1.86
 
 # ------------------------------------------------------------
 # 4. MARCOS DE NÍVEL (MILESTONES CANÔNICOS)
@@ -302,8 +302,8 @@ static func obter_multiplicador_xp_soft_cap(level: int, saga_id: int = -1) -> fl
 	if level < soft_max:
 		return 1.0
 	var over: int = level - soft_max
-	# No teto da saga: 30%. Cada nível acima reduz mais (mínimo 5%).
-	return maxf(0.05, 0.30 / (1.0 + float(over) * 0.40))
+	# No teto da saga: 40% residual (farm paralelo ok). Cai até 8% — nunca zero.
+	return maxf(0.08, 0.40 / (1.0 + float(over) * 0.35))
 
 
 ## Avalia se o nível do jogador está adequado para uma saga

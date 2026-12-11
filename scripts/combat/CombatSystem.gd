@@ -37,15 +37,15 @@ signal player_morreu()
 
 @export var ataque_dano_base: int = 2
 @export var ataque_alcance: float = 35.0
-@export var ataque_cooldown: float = 0.35
+@export var ataque_cooldown: float = 0.40
 
 var pode_atacar: bool = true
 var ataque_timer: float = 0.0
 
-# Combo System (Cadeia de 3 Golpes Fluida)
+# Combo System (Cadeia de 3 Golpes Fluida) — janela mais justa = skill gap
 var combo_step: int = 0 # 0 = Golpe 1, 1 = Golpe 2, 2 = Finalizador
 var combo_window_timer: float = 0.0
-const COMBO_WINDOW_MAX: float = 0.45
+const COMBO_WINDOW_MAX: float = 0.38
 
 # Cancel rules (Trilha F — intensidade):
 # 1) Dodge cancela recovery de ataque (tentar_esquivar)
@@ -82,7 +82,7 @@ var _pressao_combate_timer: float = 0.0
 
 @export var esquiva_velocidade: float = 480.0
 @export var esquiva_duracao: float = 0.15
-@export var esquiva_cooldown: float = 0.25
+@export var esquiva_cooldown: float = 0.38
 
 var pode_esquivar: bool = true
 var esquivando: bool = false

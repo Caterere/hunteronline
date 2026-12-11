@@ -46,11 +46,13 @@ func _ready() -> void:
 	assert(hm.tab_container.current_tab == 1, "Aba deve avançar para Inventário (1)")
 	hm.definir_aba_ativa(2)
 	assert(hm.tab_container.current_tab == 2, "Aba deve avançar para Nen Tree (2)")
-	hm.definir_aba_ativa(6)
-	assert(hm.tab_container.current_tab == 6, "Aba 6 deve ser Aparência & Criação")
+	# Ordem real: 0 Status … 6 Guia · 7 Mapa · 8 Aparência
+	hm.definir_aba_ativa(hm.TAB_APPEARANCE)
+	assert(hm.tab_container.current_tab == hm.TAB_APPEARANCE, "Aba Aparência deve ser índice 8")
+	assert(hm.tab_container.get_tab_count() == hm.TAB_COUNT, "Hunter Menu deve ter 9 abas")
 	assert(hm.edit_nome != null and hm.picker_roupa != null, "Campos de personalização devem existir")
 	UIManager.fechar_menu_atual()
-	print("  ✅ [PASS] Navegação entre as 7 abas tabuladas (incluindo Aparência & Criação) executada com sucesso.")
+	print("  ✅ [PASS] Navegação entre as 9 abas (Aparência no índice 8) executada com sucesso.")
 	passed_tests += 1
 
 	# 4. TESTE COMPATIBILIDADE RETROATIVA DE TECLAS (C, I, N, H, L)
@@ -99,36 +101,42 @@ func _ready() -> void:
 	PlayerData.attributes["aura_max"] = 200.0
 	PlayerData.attributes["aura"] = 200.0
 	nen_sys.sincronizar_nen_com_player_data()
-	nen_sys.tecnicas[NenSystem.Tecnica.TEN]["nivel"] = 1
-	nen_sys.tecnicas[NenSystem.Tecnica.TEN]["desbloqueada"] = true
-	nen_sys.tecnicas[NenSystem.Tecnica.KO]["nivel"] = 1
-	nen_sys.tecnicas[NenSystem.Tecnica.KO]["desbloqueada"] = true
+	# Quick bar só controla técnicas ATIVAS: Zetsu / Gyo / En (+ Off).
+	nen_sys.tecnicas[NenSystem.Tecnica.ZETSU]["nivel"] = 1
+	nen_sys.tecnicas[NenSystem.Tecnica.ZETSU]["desbloqueada"] = true
+	nen_sys.tecnicas[NenSystem.Tecnica.GYO]["nivel"] = 1
+	nen_sys.tecnicas[NenSystem.Tecnica.GYO]["desbloqueada"] = true
+	nen_sys.tecnicas[NenSystem.Tecnica.EN]["nivel"] = 1
+	nen_sys.tecnicas[NenSystem.Tecnica.EN]["desbloqueada"] = true
 	
 	var quick_bar = NenQuickActionBarScript.new()
 	add_child(quick_bar)
 	quick_bar.nen_system = nen_sys
 	
-	quick_bar._acionar_tecnica(quick_bar.TECNICAS_CONFIG[0]) # TEN
-	assert(nen_sys.tecnica_ativa(NenSystem.Tecnica.TEN), "Quick Action Bar deve ativar TEN")
+	assert(quick_bar.TECNICAS_CONFIG.size() == 4, "Quick bar: Zetsu/Gyo/En/Off")
+	quick_bar._acionar_tecnica(quick_bar.TECNICAS_CONFIG[0]) # ZETSU
+	assert(nen_sys.tecnica_ativa(NenSystem.Tecnica.ZETSU), "Quick Action Bar deve ativar ZETSU")
 	
-	quick_bar._acionar_tecnica(quick_bar.TECNICAS_CONFIG[4]) # KO
-	assert(nen_sys.tecnica_ativa(NenSystem.Tecnica.KO), "Quick Action Bar deve ativar KO")
+	quick_bar._acionar_tecnica(quick_bar.TECNICAS_CONFIG[1]) # GYO
+	assert(nen_sys.tecnica_ativa(NenSystem.Tecnica.GYO), "Quick Action Bar deve ativar GYO")
 	
-	quick_bar._acionar_tecnica(quick_bar.TECNICAS_CONFIG[8]) # OFF
-	assert(not nen_sys.tecnica_ativa(NenSystem.Tecnica.TEN), "OFF deve desativar TEN")
-	assert(not nen_sys.tecnica_ativa(NenSystem.Tecnica.KO), "OFF deve desativar KO")
+	quick_bar._acionar_tecnica(quick_bar.TECNICAS_CONFIG[3]) # OFF
+	assert(not nen_sys.tecnica_ativa(NenSystem.Tecnica.ZETSU), "OFF deve desativar ZETSU")
+	assert(not nen_sys.tecnica_ativa(NenSystem.Tecnica.GYO), "OFF deve desativar GYO")
 	
 	quick_bar.queue_free()
 	dummy_player.queue_free()
-	print("  ✅ [PASS] Nen Quick Action Bar permite seleção e alternância rápida sem menus.")
+	print("  ✅ [PASS] Nen Quick Action Bar (Zetsu/Gyo/En) permite seleção e Off sem menus.")
 	passed_tests += 1
 
-	# 7. TESTE WING TUTORIAL DIEGÉTICO
+	# 7. TESTE WING TUTORIAL DIEGÉTICO (Arena Celestial / arco 3 — gate canônico)
 	print("\n[TESTE 7/7] Wing Tutorial Diegético...")
 	var wing = WingScript.new()
 	add_child(wing)
 	
 	PlayerData.despertou_nen = false
+	PlayerData.arco_atual = 3
+	PlayerData.etapa_quest_arco = 11
 	PlayerData.quest_states["wing_tutorial_progresso"] = 1
 	
 	var dummy_p := CharacterBody2D.new()
@@ -136,13 +144,16 @@ func _ready() -> void:
 	add_child(dummy_p)
 	
 	wing._on_interacted(dummy_p)
-	assert(PlayerData.despertou_nen, "Interagir com Wing deve despertar Nen")
+	assert(PlayerData.despertou_nen, "Wing no arco 3 deve despertar Nen")
 	assert(int(PlayerData.attributes.get("nivel_nen", 0)) >= 1, "Nível de Nen deve ser 1")
 	assert(PlayerData.quest_states.get("wing_tutorial_progresso", 0) >= 2, "Progresso do tutorial deve avançar")
 	
+	# Cutscene/diálogo pode pausar a árvore — liberar antes do quit.
+	if get_tree() != null:
+		get_tree().paused = false
 	wing.queue_free()
 	dummy_p.queue_free()
-	print("  ✅ [PASS] Tutorial progressivo de Wing ensina comandos e desbloqueia sistemas no mundo.")
+	print("  ✅ [PASS] Tutorial Wing (arco 3) desperta Nen e avança o progresso.")
 	passed_tests += 1
 
 	print("\n================================================================================")
