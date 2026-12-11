@@ -12,14 +12,15 @@ extends RefCounted
 # ============================================================
 
 const HAIR_STYLES: Array[Dictionary] = [
-	{"id": "hair_gon_01", "name": "Espetado Hunter (Gon)", "layer": "hair_front", "color": Color(0.08, 0.12, 0.08, 1.0)},
-	{"id": "hair_killua_01", "name": "Desfiado Rebelde (Killua)", "layer": "hair_front", "color": Color(0.92, 0.94, 0.98, 1.0)},
-	{"id": "hair_kurapika_01", "name": "Médio Sedoso (Kurapika)", "layer": "hair_front", "color": Color(0.98, 0.88, 0.35, 1.0)},
-	{"id": "hair_leorio_01", "name": "Curto Social (Leorio)", "layer": "hair_front", "color": Color(0.12, 0.10, 0.08, 1.0)},
+	{"id": "hair_custom_01", "name": "Camada Assimétrica", "layer": "hair_front", "color": Color(0.36, 0.23, 0.15, 1.0)},
 	{"id": "hair_ponytail_01", "name": "Rabo de Cavalo Marcial", "layer": "hair_front", "color": Color(0.2, 0.15, 0.1, 1.0)},
 	{"id": "hair_afro_01", "name": "Volume Urbano", "layer": "hair_front", "color": Color(0.15, 0.1, 0.05, 1.0)},
-	{"id": "hair_hisoka_01", "name": "Gelado Teatral (Hisoka)", "layer": "hair_front", "color": Color(0.85, 0.2, 0.5, 1.0)},
-	{"id": "hair_bald_01", "name": "Careca Mestre de Nen", "layer": "none", "color": Color.WHITE}
+	{"id": "hair_gon_01", "name": "Espetado Alto", "layer": "hair_front", "color": Color(0.12, 0.10, 0.08, 1.0)},
+	{"id": "hair_killua_01", "name": "Desfiado Lateral", "layer": "hair_front", "color": Color(0.85, 0.85, 0.90, 1.0)},
+	{"id": "hair_kurapika_01", "name": "Médio com Franja", "layer": "hair_front", "color": Color(0.75, 0.55, 0.25, 1.0)},
+	{"id": "hair_leorio_01", "name": "Curto Social", "layer": "hair_front", "color": Color(0.12, 0.10, 0.08, 1.0)},
+	{"id": "hair_hisoka_01", "name": "Gel Sweep", "layer": "hair_front", "color": Color(0.55, 0.15, 0.35, 1.0)},
+	{"id": "hair_bald_01", "name": "Careca", "layer": "none", "color": Color.WHITE}
 ]
 
 const EYE_STYLES: Array[Dictionary] = [
@@ -30,27 +31,27 @@ const EYE_STYLES: Array[Dictionary] = [
 ]
 
 const SHIRT_STYLES: Array[Dictionary] = [
-	{"id": "shirt_hunter_01", "name": "Camiseta Hunter Verde", "color": Color(0.18, 0.58, 0.25, 1.0)},
-	{"id": "shirt_tank_01", "name": "Regata de Treino Azul", "color": Color(0.15, 0.35, 0.75, 1.0)},
-	{"id": "shirt_suit_01", "name": "Camisa Social com Gravata", "color": Color(0.95, 0.95, 0.95, 1.0)},
-	{"id": "shirt_hoodie_01", "name": "Moletom Casual", "color": Color(0.55, 0.25, 0.65, 1.0)},
-	{"id": "shirt_tabard_01", "name": "Túnica Kurta Cerimonial", "color": Color(0.15, 0.35, 0.85, 1.0)},
-	{"id": "shirt_dark_01", "name": "Camiseta Tática Preta", "color": Color(0.15, 0.15, 0.18, 1.0)}
+	{"id": "shirt_dark_01", "name": "Jaqueta Tática", "color": Color(0.28, 0.38, 0.50, 1.0)},
+	{"id": "shirt_tank_01", "name": "Regata de Treino", "color": Color(0.15, 0.35, 0.75, 1.0)},
+	{"id": "shirt_hoodie_01", "name": "Moletom Casual", "color": Color(0.45, 0.25, 0.35, 1.0)},
+	{"id": "shirt_hunter_01", "name": "Camiseta Aventura", "color": Color(0.25, 0.45, 0.35, 1.0)},
+	{"id": "shirt_suit_01", "name": "Camisa Social", "color": Color(0.95, 0.95, 0.95, 1.0)},
+	{"id": "shirt_tabard_01", "name": "Túnica Cerimonial", "color": Color(0.20, 0.35, 0.70, 1.0)}
 ]
 
 const PANTS_STYLES: Array[Dictionary] = [
-	{"id": "pants_hunter_01", "name": "Shorts de Aventura Verde", "color": Color(0.15, 0.48, 0.22, 1.0)},
+	{"id": "pants_combat_01", "name": "Calça Cargo", "color": Color(0.28, 0.30, 0.34, 1.0)},
 	{"id": "pants_shorts_01", "name": "Bermuda Folgada", "color": Color(0.2, 0.2, 0.28, 1.0)},
-	{"id": "pants_suit_01", "name": "Calça Social Elegante", "color": Color(0.12, 0.15, 0.25, 1.0)},
-	{"id": "pants_combat_01", "name": "Calça Cargo de Combate", "color": Color(0.35, 0.38, 0.30, 1.0)},
-	{"id": "pants_white_01", "name": "Calça Branca Tradicional", "color": Color(0.92, 0.92, 0.95, 1.0)}
+	{"id": "pants_hunter_01", "name": "Shorts de Aventura", "color": Color(0.22, 0.32, 0.28, 1.0)},
+	{"id": "pants_suit_01", "name": "Calça Social", "color": Color(0.12, 0.15, 0.25, 1.0)},
+	{"id": "pants_white_01", "name": "Calça Clara", "color": Color(0.92, 0.92, 0.95, 1.0)}
 ]
 
 const ACCESSORY_STYLES: Array[Dictionary] = [
-	{"id": "none", "name": "Nenhum Acessório", "color": Color.WHITE},
-	{"id": "acc_hunter_license", "name": "Licença Hunter no Peito", "color": Color(1.0, 0.85, 0.2, 1.0)},
-	{"id": "acc_sunglasses_01", "name": "Óculos Escuros Redondos", "color": Color(0.1, 0.1, 0.1, 1.0)},
-	{"id": "acc_earring_kurta", "name": "Brinco de Rubi Kurta", "color": Color(0.85, 0.15, 0.2, 1.0)},
+	{"id": "none", "name": "Nenhum", "color": Color.WHITE},
+	{"id": "acc_hunter_license", "name": "Licença Hunter", "color": Color(1.0, 0.85, 0.2, 1.0)},
+	{"id": "acc_sunglasses_01", "name": "Óculos Escuros", "color": Color(0.1, 0.1, 0.1, 1.0)},
+	{"id": "acc_earring_kurta", "name": "Brinco de Rubi", "color": Color(0.85, 0.15, 0.2, 1.0)},
 	{"id": "acc_bandage_face", "name": "Curativo de Batalha", "color": Color(0.9, 0.85, 0.75, 1.0)}
 ]
 
@@ -60,7 +61,7 @@ const SKIN_TONES: Array[Color] = [
 	Color(0.85, 0.68, 0.52, 1.0),  # Tom Bronzeado
 	Color(0.68, 0.50, 0.38, 1.0),  # Tom Morena
 	Color(0.48, 0.34, 0.24, 1.0),  # Tom Escuro Intenso
-	Color(0.92, 0.92, 0.98, 1.0)   # Tom Pálido Zoldyck
+	Color(0.92, 0.92, 0.98, 1.0)   # Tom Pálido Frio
 ]
 
 
@@ -73,6 +74,23 @@ static func obter_preset(preset_name: String) -> Resource:
 	var app = script_res.new()
 	
 	match preset_name.to_upper():
+		"CUSTOM", "DEFAULT", "PLAYER":
+			app.character_id = "custom_hunter"
+			app.name = "Hunter"
+			app.body_id = "body_male_01"
+			app.skin_tone = Color(0.95, 0.80, 0.68, 1.0)
+			app.hair_id = "hair_custom_01"
+			app.hair_color = Color(0.42, 0.26, 0.16, 1.0)
+			app.eyes_id = "eyes_01"
+			app.eyes_color = Color(0.12, 0.12, 0.14, 1.0)
+			app.shirt_id = "shirt_dark_01"
+			app.shirt_color = Color(0.22, 0.40, 0.72, 1.0)
+			app.pants_id = "pants_combat_01"
+			app.pants_color = Color(0.18, 0.18, 0.22, 1.0)
+			app.shoes_id = "shoes_boots_01"
+			app.shoes_color = Color(0.14, 0.12, 0.12, 1.0)
+			app.accessory_id = "none"
+
 		"GON":
 			app.character_id = "preset_gon"
 			app.name = "Gon Freecss"
@@ -262,10 +280,8 @@ static func obter_preset(preset_name: String) -> Resource:
 			app.effect_color = Color(0.3, 0.95, 0.45, 0.85)
 
 		_:
-			# Default Hunter Custom
-			app = obter_preset("GON")
-			app.character_id = "player_custom"
-			app.name = "Novo Hunter"
+			# Default: hunter custom (nunca elenco HxH como player)
+			return obter_preset("CUSTOM")
 
 	return app
 
@@ -273,6 +289,31 @@ static func obter_preset(preset_name: String) -> Resource:
 # ============================================================
 # GERADOR DE APARÊNCIA ALEATÓRIA E POR ARQUÉTIPO
 # ============================================================
+
+static func gerar_aleatorio() -> Resource:
+	## Alias usado pelo creator Xenoverse (aleatório sem preset HxH).
+	var app = gerar_aparencia_arquetipo("hunter")
+	app.character_id = "custom_hunter"
+	app.name = "Hunter"
+	# Evita cair sempre no look verde "aventura" — mistura peças custom
+	var hair = HAIR_STYLES[randi() % maxi(1, HAIR_STYLES.size() - 1)]
+	app.hair_id = hair["id"]
+	app.hair_color = hair.get("color", app.hair_color)
+	var shirt = SHIRT_STYLES[randi() % SHIRT_STYLES.size()]
+	app.shirt_id = shirt["id"]
+	app.shirt_color = shirt.get("color", app.shirt_color)
+	var pants = PANTS_STYLES[randi() % PANTS_STYLES.size()]
+	app.pants_id = pants["id"]
+	app.pants_color = pants.get("color", app.pants_color)
+	var acc = ACCESSORY_STYLES[randi() % ACCESSORY_STYLES.size()]
+	app.accessory_id = acc["id"]
+	app.accessory_color = acc.get("color", Color.WHITE)
+	app.skin_tone = SKIN_TONES[randi() % SKIN_TONES.size()]
+	var eye = EYE_STYLES[randi() % EYE_STYLES.size()]
+	app.eyes_id = eye["id"]
+	app.eyes_color = eye.get("color", app.eyes_color)
+	return app
+
 
 static func gerar_aparencia_aleatoria() -> Resource:
 	return gerar_aparencia_arquetipo("civil")
