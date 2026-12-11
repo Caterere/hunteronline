@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Procedural Style Lock B modular character pack (NO PixelLab).
 
-Generates consistent 64x64 layered parts + HxH presets/NPCs/enemies:
-  - Same silhouette budget (~38-42px tall, feet Y=56)
-  - Same outline / 2-3 shade language for every character
-  - Modular creator parts under assets/sprites/characters/parts/
-  - Full sheets for presets under assets/sprites/characters/lock_b/procedural/
+Detailed semi-chibi Lock B inspired by GBA/DS HxH sprites:
+  - 64x64 frames, ~42-46px tall, feet Y=56
+  - 1px black outline, 3-tone cell shading
+  - Large expressive eyes (sclera/iris/pupil/highlight)
+  - Jagged distinctive hair silhouettes
+  - Fitted clothing with trim / layering
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 PARTS = ROOT / "assets" / "sprites" / "characters" / "parts"
@@ -24,25 +25,30 @@ FW = FH = 64
 CX = 32
 FEET_Y = 56
 COLS = 6
-ROWS = 6  # idle S/E/N + walk copies
+ROWS = 6
 
-OUTLINE = (12, 10, 14, 255)
-SHADOW = (8, 10, 18, 110)
+OUTLINE = (8, 6, 10, 255)
+SHADOW = (10, 12, 20, 120)
 
-# Neutral greys for recolor via modulate
-HAIR_N = (88, 88, 92, 255)
-HAIR_S = (48, 48, 52, 255)
-HAIR_H = (150, 150, 155, 255)
-CLOTH_N = (120, 120, 128, 255)
-CLOTH_S = (70, 70, 78, 255)
-CLOTH_H = (175, 175, 182, 255)
+# Neutral greys for recolor via modulate (creator parts)
+HAIR_N = (110, 110, 116, 255)
+HAIR_S = (58, 58, 64, 255)
+HAIR_H = (175, 175, 182, 255)
+CLOTH_N = (128, 128, 136, 255)
+CLOTH_S = (72, 72, 82, 255)
+CLOTH_H = (188, 188, 196, 255)
 SKIN_N = (236, 194, 156, 255)
 SKIN_S = (186, 134, 98, 255)
 SKIN_H = (252, 226, 200, 255)
-EYE_WHITE = (240, 244, 248, 255)
-EYE_PUPIL = (20, 22, 28, 255)
-SHOE_N = (40, 40, 44, 255)
-SHOE_S = (22, 22, 26, 255)
+EYE_WHITE = (248, 250, 252, 255)
+EYE_IRIS_N = (90, 100, 130, 255)  # neutral for modulate
+EYE_PUPIL = (16, 14, 20, 255)
+EYE_HL = (255, 255, 255, 255)
+SHOE_N = (42, 42, 48, 255)
+SHOE_S = (22, 22, 28, 255)
+SHOE_H = (70, 70, 78, 255)
+TRIM_ORANGE = (230, 110, 55, 255)
+TRIM_ORANGE_S = (170, 70, 30, 255)
 
 
 def blank() -> Image.Image:
@@ -55,6 +61,10 @@ def px(img: Image.Image, x: int, y: int, c) -> None:
 
 
 def rect(img: Image.Image, x1: int, y1: int, x2: int, y2: int, c) -> None:
+    if x1 > x2:
+        x1, x2 = x2, x1
+    if y1 > y2:
+        y1, y2 = y2, y1
     for y in range(y1, y2 + 1):
         for x in range(x1, x2 + 1):
             px(img, x, y, c)
@@ -70,119 +80,232 @@ def shade(base: tuple, factor: float) -> tuple:
     )
 
 
+def blend(a: tuple, b: tuple, t: float) -> tuple:
+    return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3)) + (a[3],)
+
+
+def ellipse(img: Image.Image, cx: int, cy: int, rx: int, ry: int, c) -> None:
+    for y in range(cy - ry, cy + ry + 1):
+        for x in range(cx - rx, cx + rx + 1):
+            if ((x - cx) / max(1, rx)) ** 2 + ((y - cy) / max(1, ry)) ** 2 <= 1.05:
+                px(img, x, y, c)
+
+
 def draw_shadow(img: Image.Image, cx: int = CX) -> None:
-    for x in range(cx - 7, cx + 8):
+    for x in range(cx - 8, cx + 9):
         px(img, x, FEET_Y, SHADOW)
-    for x in range(cx - 5, cx + 6):
+    for x in range(cx - 6, cx + 7):
         px(img, x, FEET_Y - 1, SHADOW)
+    for x in range(cx - 4, cx + 5):
+        px(img, x, FEET_Y - 2, (SHADOW[0], SHADOW[1], SHADOW[2], 70))
 
 
 def draw_body_skin(img: Image.Image, facing: str, skin_n=SKIN_N, skin_s=SKIN_S, skin_h=SKIN_H) -> None:
-    """Hairless body: head, neck, torso, arms, legs. Facing: south|east|north|west."""
+    """Hairless body — larger semi-chibi head, defined limbs."""
     back = facing == "north"
     profile = facing in ("east", "west")
     side = 1 if facing == "east" else (-1 if facing == "west" else 0)
 
-    # Legs
+    # --- Legs (defined calves) ---
     if profile:
         lx = CX + side
-        rect(img, lx - 2, 44, lx + 2, 51, skin_n)
-        rect(img, lx - 2, 44, lx - 2, 51, skin_s)
-        rect(img, lx + 2, 44, lx + 2, 50, skin_h)
+        rect(img, lx - 3, 44, lx + 3, 52, skin_n)
+        rect(img, lx - 3, 44, lx - 3, 52, skin_s)
+        rect(img, lx + 3, 44, lx + 3, 51, skin_h)
+        px(img, lx, 48, skin_s)  # knee crease
     else:
-        rect(img, CX - 5, 44, CX - 2, 51, skin_n)
-        rect(img, CX + 2, 44, CX + 5, 51, skin_n)
-        px(img, CX - 5, 46, skin_s)
-        px(img, CX + 5, 46, skin_s)
+        # left / right legs with gap
+        rect(img, CX - 6, 44, CX - 2, 52, skin_n)
+        rect(img, CX + 2, 44, CX + 6, 52, skin_n)
+        rect(img, CX - 6, 44, CX - 6, 52, skin_s)
+        rect(img, CX + 6, 44, CX + 6, 51, skin_h)
+        px(img, CX - 4, 48, skin_s)
+        px(img, CX + 4, 48, skin_s)
         px(img, CX, 44, OUTLINE)
         px(img, CX, 45, skin_s)
 
-    # Torso
+    # --- Torso ---
     if profile:
         tx = CX + side
-        rect(img, tx - 3, 36, tx + 3, 43, skin_n)
-        rect(img, tx - 3, 36, tx - 3, 43, skin_s)
-        rect(img, tx + 3, 36, tx + 3, 42, skin_h)
+        rect(img, tx - 4, 35, tx + 4, 44, skin_n)
+        rect(img, tx - 4, 35, tx - 4, 44, skin_s)
+        rect(img, tx + 4, 35, tx + 4, 43, skin_h)
+        # chest highlight
+        px(img, tx + side, 37, skin_h)
+        px(img, tx + side, 38, skin_h)
     else:
         ox = side
-        rect(img, CX - 5 + ox, 36, CX + 5 + ox, 43, skin_n)
-        rect(img, CX - 5 + ox, 36, CX - 5 + ox, 43, skin_s)
-        rect(img, CX + 5 + ox, 36, CX + 5 + ox, 42, skin_h)
+        rect(img, CX - 6 + ox, 35, CX + 6 + ox, 44, skin_n)
+        rect(img, CX - 6 + ox, 35, CX - 6 + ox, 44, skin_s)
+        rect(img, CX + 6 + ox, 35, CX + 6 + ox, 43, skin_h)
+        if not back:
+            px(img, CX - 2 + ox, 37, skin_h)
+            px(img, CX + 2 + ox, 37, skin_h)
 
-    # Arms
+    # --- Arms (2px thick) ---
     if profile:
-        ax = CX + side * 4
-        rect(img, ax - 1, 38, ax + 1, 48, skin_n)
-        px(img, ax, 49, skin_s)  # hand
+        ax = CX + side * 5
+        rect(img, ax - 1, 36, ax + 1, 47, skin_n)
+        px(img, ax - 1, 36, skin_s)
+        # fist
+        rect(img, ax - 2, 47, ax + 2, 50, skin_n)
+        px(img, ax + side, 48, skin_h)
     elif not back:
-        rect(img, CX - 7, 38, CX - 6, 47, skin_n)
-        rect(img, CX + 6, 38, CX + 7, 47, skin_n)
-        px(img, CX - 7, 48, skin_n)
-        px(img, CX + 7, 48, skin_n)
+        rect(img, CX - 9, 36, CX - 7, 47, skin_n)
+        rect(img, CX + 7, 36, CX + 9, 47, skin_n)
+        rect(img, CX - 9, 36, CX - 9, 47, skin_s)
+        rect(img, CX + 9, 36, CX + 9, 46, skin_h)
+        # hands / fists
+        rect(img, CX - 10, 47, CX - 7, 50, skin_n)
+        rect(img, CX + 7, 47, CX + 10, 50, skin_n)
+        px(img, CX - 10, 48, skin_s)
+        px(img, CX + 10, 48, skin_h)
     else:
-        rect(img, CX - 7, 38, CX - 6, 47, skin_s)
-        rect(img, CX + 6, 38, CX + 7, 47, skin_s)
+        rect(img, CX - 9, 36, CX - 7, 47, skin_s)
+        rect(img, CX + 7, 36, CX + 9, 47, skin_s)
 
-    # Neck + head
+    # --- Neck ---
     if back:
-        rect(img, CX - 4, 24, CX + 4, 33, skin_s)
-        rect(img, CX - 2, 34, CX + 2, 35, skin_s)
+        rect(img, CX - 2, 33, CX + 2, 35, skin_s)
     elif profile:
         fx = CX + side
-        rect(img, fx - 2, 24, fx + 4, 33, skin_n)
-        px(img, fx + 4 * side, 28, skin_h)
-        px(img, fx + side, 34, skin_s)
-        # cheek
-        px(img, fx + 2 * side, 30, skin_h)
+        rect(img, fx - 1, 33, fx + 2, 35, skin_n)
+    else:
+        rect(img, CX - 2, 33, CX + 2, 35, skin_n)
+        px(img, CX, 34, skin_s)
+
+    # --- Head (semi-chibi, ~14x16) ---
+    if back:
+        ellipse(img, CX, 25, 7, 8, skin_s)
+        rect(img, CX - 6, 22, CX + 6, 31, skin_s)
+        rect(img, CX - 5, 20, CX + 5, 21, skin_s)
+    elif profile:
+        fx = CX + side
+        ellipse(img, fx + side, 25, 6, 8, skin_n)
+        rect(img, fx - 3, 20, fx + 5, 32, skin_n)
+        rect(img, fx - 3, 20, fx - 3, 32, skin_s)
+        rect(img, fx + 5, 21, fx + 5, 30, skin_h)
+        # cheek + jaw
+        px(img, fx + 3 * side, 28, skin_h)
+        px(img, fx + 2 * side, 31, skin_s)
+        px(img, fx + side, 32, skin_n)
+        # ear
+        px(img, fx - 3 * side, 26, skin_n)
+        px(img, fx - 4 * side, 26, skin_s)
+        px(img, fx - 3 * side, 27, skin_s)
+        # mouth
+        px(img, fx + 3 * side, 30, skin_s)
     else:
         ox = side
-        rect(img, CX - 5 + ox, 24, CX + 5 + ox, 33, skin_n)
-        # jaw
-        px(img, CX - 5 + ox, 33, skin_s)
-        px(img, CX + 5 + ox, 33, skin_s)
-        px(img, CX + ox, 34, skin_n)
-        px(img, CX - 2 + ox, 31, skin_h)
-        px(img, CX + 2 + ox, 31, skin_h)
-        rect(img, CX - 1 + ox, 34, CX + 1 + ox, 35, skin_s)
+        # rounded head mass
+        rect(img, CX - 7 + ox, 20, CX + 7 + ox, 32, skin_n)
+        rect(img, CX - 6 + ox, 18, CX + 6 + ox, 19, skin_n)
+        rect(img, CX - 5 + ox, 17, CX + 5 + ox, 17, skin_h)
+        # sides shade
+        rect(img, CX - 7 + ox, 20, CX - 7 + ox, 31, skin_s)
+        rect(img, CX + 7 + ox, 20, CX + 7 + ox, 30, skin_h)
+        # jaw taper
+        px(img, CX - 7 + ox, 32, skin_s)
+        px(img, CX + 7 + ox, 32, skin_s)
+        px(img, CX - 6 + ox, 33, skin_s)
+        px(img, CX + 6 + ox, 33, skin_s)
+        rect(img, CX - 3 + ox, 33, CX + 3 + ox, 34, skin_n)
+        # cheeks
+        px(img, CX - 4 + ox, 28, skin_h)
+        px(img, CX + 4 + ox, 28, skin_h)
+        # nose hint
+        px(img, CX + ox, 29, skin_s)
+        # mouth
+        px(img, CX - 1 + ox, 31, skin_s)
+        px(img, CX + ox, 31, shade(skin_s, 0.85))
+        px(img, CX + 1 + ox, 31, skin_s)
+        # ears
+        px(img, CX - 8 + ox, 26, skin_n)
+        px(img, CX - 8 + ox, 27, skin_s)
+        px(img, CX + 8 + ox, 26, skin_n)
+        px(img, CX + 8 + ox, 27, skin_h)
 
 
-def draw_eyes(img: Image.Image, facing: str, style: str = "eyes_dot") -> None:
+def draw_eyes(
+    img: Image.Image,
+    facing: str,
+    style: str = "eyes_01",
+    iris: tuple = EYE_IRIS_N,
+) -> None:
+    """Large expressive eyes (ref style): ~5px tall with sclera/iris/pupil/HL."""
     if facing == "north":
         return
+    iris_s = shade(iris, 0.55)
+    iris_h = shade(iris, 1.25)
     profile = facing in ("east", "west")
     side = 1 if facing == "east" else (-1 if facing == "west" else 0)
+
+    def one_eye(ex: int, ey: int, wide: bool = False) -> None:
+        # 5px tall eye: lid + sclera + iris column + pupil + highlight
+        hw = 2 if wide else 2
+        # upper lid
+        for x in range(ex - hw - 1, ex + hw + 2):
+            px(img, x, ey, OUTLINE)
+        # sclera
+        rect(img, ex - hw, ey + 1, ex + hw, ey + 4, EYE_WHITE)
+        # iris fill (taller)
+        rect(img, ex - 1, ey + 1, ex + 1, ey + 4, iris)
+        px(img, ex, ey + 1, iris_h)
+        px(img, ex - 1, ey + 2, iris_h)
+        # pupil
+        px(img, ex, ey + 2, EYE_PUPIL)
+        px(img, ex, ey + 3, EYE_PUPIL)
+        if wide:
+            px(img, ex + 1, ey + 3, EYE_PUPIL)
+        # specular highlight
+        px(img, ex - 1, ey + 1, EYE_HL)
+        px(img, ex - hw, ey + 2, EYE_HL)
+        # lower lid / shade
+        for x in range(ex - hw, ex + hw + 1):
+            px(img, x, ey + 5, iris_s)
+        px(img, ex - hw - 1, ey + 1, OUTLINE)
+        px(img, ex + hw + 1, ey + 1, OUTLINE)
+        px(img, ex - hw - 1, ey + 4, OUTLINE)
+        px(img, ex + hw + 1, ey + 4, OUTLINE)
+
     if profile:
         ex = CX + side * 3
-        if style == "eyes_wide":
-            px(img, ex, 28, EYE_WHITE)
-            px(img, ex, 29, EYE_PUPIL)
-            px(img, ex + side, 28, EYE_PUPIL)
-        else:
-            px(img, ex, 28, EYE_PUPIL)
-            px(img, ex, 29, EYE_PUPIL)
-            if style == "eyes_scar":
-                px(img, ex + side, 27, (180, 40, 50, 255))
+        ey = 24
+        wide = style in ("eyes_wide", "eyes_scar")
+        one_eye(ex, ey, wide=wide)
+        if style == "eyes_scar":
+            px(img, ex + side, ey, (200, 40, 55, 255))
+            px(img, ex + side * 2, ey + 1, (180, 30, 45, 255))
         return
-    # south / 3-4
+
     ox = side
+    ey = 24  # clear of fringe window
     if style == "eyes_wide":
-        px(img, CX - 3 + ox, 28, EYE_WHITE)
-        px(img, CX - 2 + ox, 28, EYE_PUPIL)
-        px(img, CX - 2 + ox, 29, EYE_PUPIL)
-        px(img, CX + 2 + ox, 28, EYE_WHITE)
-        px(img, CX + 3 + ox, 28, EYE_PUPIL)
-        px(img, CX + 3 + ox, 29, EYE_PUPIL)
+        one_eye(CX - 4 + ox, ey, wide=True)
+        one_eye(CX + 4 + ox, ey, wide=True)
     elif style == "eyes_scar":
-        px(img, CX - 2 + ox, 28, EYE_PUPIL)
-        px(img, CX - 2 + ox, 29, EYE_PUPIL)
-        px(img, CX + 2 + ox, 28, EYE_PUPIL)
-        px(img, CX + 2 + ox, 29, EYE_PUPIL)
-        px(img, CX + 3 + ox, 27, (180, 40, 50, 255))
-    else:  # eyes_dot / eyes_01
-        px(img, CX - 2 + ox, 28, EYE_PUPIL)
-        px(img, CX - 2 + ox, 29, EYE_PUPIL)
-        px(img, CX + 2 + ox, 28, EYE_PUPIL)
-        px(img, CX + 2 + ox, 29, EYE_PUPIL)
+        one_eye(CX - 4 + ox, ey, wide=True)
+        one_eye(CX + 4 + ox, ey, wide=True)
+        px(img, CX + 6 + ox, ey + 1, (220, 40, 55, 255))
+        px(img, CX + 7 + ox, ey + 2, (180, 25, 40, 255))
+        px(img, CX - 6 + ox, ey + 1, (220, 40, 55, 255))
+    elif style == "eyes_dot":
+        for ex in (CX - 3 + ox, CX + 3 + ox):
+            one_eye(ex, ey + 1, wide=False)
+    else:  # eyes_01 classic — still large
+        one_eye(CX - 4 + ox, ey, wide=False)
+        one_eye(CX + 4 + ox, ey, wide=False)
+
+
+def _spike_col(img, x: int, y_base: int, height: int, hn, hs, hh) -> None:
+    for i in range(height):
+        y = y_base - i
+        c = hh if i >= height - 2 else (hs if i < 2 else hn)
+        px(img, x, y, c)
+        if i < height - 1:
+            px(img, x - 1, y, hs)
+            if i < height - 2:
+                px(img, x + 1, y, hn if i > 1 else hs)
 
 
 def draw_hair(img: Image.Image, facing: str, style: str, hn=HAIR_N, hs=HAIR_S, hh=HAIR_H) -> None:
@@ -190,205 +313,360 @@ def draw_hair(img: Image.Image, facing: str, style: str, hn=HAIR_N, hs=HAIR_S, h
     profile = facing in ("east", "west")
     side = 1 if facing == "east" else (-1 if facing == "west" else 0)
 
-    def spike(x: int, y0: int, h: int) -> None:
-        for i in range(h):
-            px(img, x, y0 - i, hn if i < h - 1 else hh)
-            px(img, x - 1, y0 - i, hs)
-            px(img, x + 1, y0 - i, hs)
-
     if style in ("hair_bald_01", "none"):
+        # faint scalp only
+        if not back:
+            rect(img, CX - 5, 18, CX + 5, 20, shade(hn, 0.5) if hn != HAIR_N else (200, 180, 160, 80))
         return
 
-    # Base scalp cover
+    # Scalp / volume base under spikes
     if back:
-        rect(img, CX - 6, 20, CX + 6, 30, hn)
-        rect(img, CX - 5, 19, CX + 5, 19, hs)
+        rect(img, CX - 8, 16, CX + 8, 30, hn)
+        rect(img, CX - 7, 14, CX + 7, 16, hs)
+        rect(img, CX - 6, 13, CX + 6, 13, hh)
     elif profile:
         fx = CX + side
-        rect(img, fx - 3, 20, fx + 4, 27, hn)
-        rect(img, fx - 2, 19, fx + 3, 19, hs)
+        rect(img, fx - 4, 15, fx + 6, 27, hn)
+        rect(img, fx - 3, 13, fx + 5, 15, hs)
+        rect(img, fx - 2, 12, fx + 4, 12, hh)
     else:
         ox = side
-        rect(img, CX - 6 + ox, 20, CX + 6 + ox, 27, hn)
-        rect(img, CX - 5 + ox, 19, CX + 5 + ox, 19, hs)
+        # scalp stops above eyes so iris stays readable
+        rect(img, CX - 8 + ox, 14, CX + 8 + ox, 22, hn)
+        rect(img, CX - 7 + ox, 12, CX + 7 + ox, 14, hs)
+        rect(img, CX - 6 + ox, 11, CX + 6 + ox, 11, hh)
+        # sideburns / temples (sides only)
+        rect(img, CX - 8 + ox, 22, CX - 7 + ox, 30, hn)
+        rect(img, CX + 7 + ox, 22, CX + 8 + ox, 30, hn)
 
     if style == "hair_gon_01":
-        # Spiky upward — Gon-like
-        for sx, h in ((-4, 5), (-2, 7), (0, 8), (2, 7), (4, 5), (-5, 3), (5, 3)):
-            spike(CX + sx + (side if not profile else side), 22, h)
+        # Tall vertical jagged spikes — signature Gon silhouette
+        spikes = [(-6, 7), (-4, 10), (-2, 13), (0, 15), (2, 13), (4, 10), (6, 7), (-7, 5), (7, 5), (-1, 11), (1, 12)]
+        base = 18
+        for sx, h in spikes:
+            _spike_col(img, CX + sx + (0 if profile else side), base, h, hn, hs, hh)
         if not back and not profile:
-            # fringe
-            for x in range(CX - 4, CX + 5):
-                px(img, x, 26, hn)
-                px(img, x, 27, hs)
+            # forehead fringe ONLY above eyes (leave y>=24 clear for eyes)
+            for x in range(CX - 7, CX + 8):
+                px(img, x, 22, hn)
+            for x in range(CX - 6, CX + 7):
+                px(img, x, 23, hs)
+            # side locks only (no center cover over eyes)
+            for x in (CX - 7, CX - 6, CX + 6, CX + 7):
+                px(img, x, 24, hn)
+                px(img, x, 25, hs)
+        if profile:
+            for sx, h in ((side * 2, 11), (side * 4, 9), (0, 13)):
+                _spike_col(img, CX + sx, 17, h, hn, hs, hh)
+
     elif style == "hair_killua_01":
-        for sx, h in ((-5, 6), (-3, 8), (-1, 9), (1, 8), (3, 9), (5, 6), (0, 5)):
-            spike(CX + sx, 21, h)
+        # Extreme volume / jagged white mane
+        spikes = [(-7, 9), (-5, 12), (-3, 14), (-1, 15), (1, 14), (3, 15), (5, 12), (7, 9), (0, 10), (-6, 7), (6, 8), (-2, 13), (2, 13)]
+        for sx, h in spikes:
+            _spike_col(img, CX + sx, 17, h, hn, hs, hh)
+        if not back:
+            # messy fringe above eyes only
+            for x in range(CX - 8, CX + 9):
+                px(img, x, 21, hn)
+            for x in range(CX - 7, CX + 8):
+                px(img, x, 22, hs)
+            for x in range(CX - 6, CX + 7):
+                px(img, x, 23, hn)
+            # cheek spikes, not over iris
+            px(img, CX - 7, 24, hn)
+            px(img, CX + 7, 24, hn)
+            px(img, CX - 8, 25, hs)
+            px(img, CX + 8, 25, hs)
+
+    elif style == "hair_kurapika_01":
+        rect(img, CX - 8, 12, CX + 8, 22, hn)
+        rect(img, CX - 7, 10, CX + 7, 12, hh)
+        rect(img, CX - 6, 9, CX + 6, 9, hh)
+        for x in range(CX - 8, CX + 9):
+            px(img, x, 13, hh)
+        if not back:
+            # neat fringe above eyes
+            for x in range(CX - 7, CX + 8):
+                px(img, x, 22, hn)
+                px(img, x, 23, hs)
+            # cheek strands only
+            px(img, CX - 8, 24, hn)
+            px(img, CX - 8, 28, hn)
+            px(img, CX - 8, 29, hs)
+            px(img, CX + 8, 24, hn)
+            px(img, CX + 8, 28, hn)
+            px(img, CX + 8, 29, hs)
+
+    elif style == "hair_leorio_01":
+        rect(img, CX - 7, 14, CX + 7, 22, hn)
+        rect(img, CX - 6, 12, CX + 6, 14, hs)
+        rect(img, CX - 5, 11, CX + 5, 11, hh)
+        if not back:
+            for x in range(CX - 6, CX + 7):
+                px(img, x, 22, hn)
+                px(img, x, 23, hs)
+            px(img, CX, 21, hh)
+            px(img, CX - 1, 21, hn)
+
+    elif style == "hair_ponytail_01":
+        rect(img, CX - 7, 16, CX + 7, 26, hn)
+        rect(img, CX - 6, 14, CX + 6, 15, hh)
+        if not back:
+            for x in range(CX - 6, CX + 7):
+                px(img, x, 25, hn)
+                px(img, x, 26, hs)
+        # ponytail
+        rect(img, CX - 2, 27, CX + 2, 40, hn)
+        rect(img, CX - 2, 27, CX - 2, 40, hs)
+        rect(img, CX + 2, 27, CX + 2, 39, hh)
+        rect(img, CX - 3, 38, CX + 3, 44, hn)
+        rect(img, CX - 2, 44, CX + 2, 46, hs)
+
+    elif style == "hair_afro_01":
+        for dy in range(0, 14):
+            w = 9 - abs(dy - 6) // 2
+            rect(img, CX - w, 12 + dy, CX + w, 12 + dy, hn if dy > 2 else hh)
+        rect(img, CX - 7, 16, CX + 7, 24, hs)
         if not back:
             for x in range(CX - 5, CX + 6):
                 px(img, x, 25, hn)
-    elif style == "hair_kurapika_01":
-        rect(img, CX - 6, 18, CX + 6, 26, hn)
-        rect(img, CX - 5, 17, CX + 5, 17, hh)
-        if not back:
-            # neat fringe
-            for x in range(CX - 5, CX + 6):
-                px(img, x, 26, hn)
-                px(img, x, 27, hs)
-            px(img, CX - 1, 28, hn)
-            px(img, CX + 1, 28, hn)
-    elif style == "hair_leorio_01":
-        rect(img, CX - 5, 20, CX + 5, 26, hn)
-        rect(img, CX - 4, 19, CX + 4, 19, hs)
-        if not back:
-            for x in range(CX - 4, CX + 5):
-                px(img, x, 26, hn)
-    elif style == "hair_ponytail_01":
-        rect(img, CX - 5, 20, CX + 5, 26, hn)
-        if back or facing == "south":
-            # ponytail down back
-            rect(img, CX - 1, 28, CX + 1, 38, hn)
-            rect(img, CX - 1, 39, CX + 1, 42, hs)
-        if not back:
-            for x in range(CX - 4, CX + 5):
-                px(img, x, 26, hn)
-    elif style == "hair_afro_01":
-        for dy in range(0, 10):
-            w = 7 - abs(dy - 4) // 2
-            rect(img, CX - w, 16 + dy, CX + w, 16 + dy, hn)
-        rect(img, CX - 6, 18, CX + 6, 24, hh)
+
     elif style == "hair_hisoka_01":
-        for sx, h in ((-4, 4), (-2, 6), (0, 5), (2, 7), (4, 6), (5, 4)):
-            spike(CX + sx, 21, h)
+        spikes = [(-5, 6), (-3, 9), (-1, 8), (1, 10), (3, 11), (5, 9), (6, 6), (0, 7), (2, 9)]
+        for sx, h in spikes:
+            _spike_col(img, CX + sx, 17, h, hn, hs, hh)
         if not back:
-            for x in range(CX - 4, CX + 5):
-                px(img, x, 26, hn)
+            for x in range(CX - 5, CX + 6):
+                px(img, x, 24, hn)
+                px(img, x, 25, hs)
+            # gelled curl tip
+            px(img, CX + 6, 18, hh)
+            px(img, CX + 7, 19, hn)
     else:
-        # default short
-        rect(img, CX - 5, 20, CX + 5, 26, hn)
+        rect(img, CX - 6, 16, CX + 6, 26, hn)
 
 
 def draw_shirt(img: Image.Image, facing: str, style: str, cn=CLOTH_N, cs=CLOTH_S, ch=CLOTH_H) -> None:
     back = facing == "north"
     profile = facing in ("east", "west")
     side = 1 if facing == "east" else (-1 if facing == "west" else 0)
-    if profile:
-        tx = CX + side
-        if style == "shirt_tank_01":
-            rect(img, tx - 3, 36, tx + 3, 43, cn)
-            px(img, tx - 3, 36, cs)
-        elif style == "shirt_suit_01":
-            rect(img, tx - 4, 35, tx + 4, 43, cn)
-            px(img, tx, 36, ch)  # tie hint
-            px(img, tx, 37, cs)
-        elif style == "shirt_tabard_01":
-            rect(img, tx - 4, 35, tx + 4, 44, cn)
-            rect(img, tx - 1, 36, tx + 1, 43, ch)
-        elif style == "shirt_hoodie_01":
-            rect(img, tx - 4, 34, tx + 4, 43, cn)
-            rect(img, tx - 2, 33, tx + 2, 34, cs)  # hood
-        elif style == "shirt_dark_01":
-            rect(img, tx - 3, 36, tx + 3, 43, cs)
-        else:  # hunter
-            rect(img, tx - 3, 36, tx + 3, 43, cn)
-            rect(img, tx - 4, 37, tx - 4, 42, cn)  # sleeve
-            rect(img, tx + 4, 37, tx + 4, 42, cn)
-        return
 
-    ox = side
-    if style == "shirt_tank_01":
-        rect(img, CX - 5 + ox, 36, CX + 5 + ox, 43, cn)
-        px(img, CX - 5 + ox, 36, cs)
-        px(img, CX + 5 + ox, 36, cs)
-        if not back:
-            px(img, CX + ox, 37, ch)
+    def torso_block(pad: int = 0):
+        if profile:
+            tx = CX + side
+            rect(img, tx - 4 - pad, 35, tx + 4 + pad, 44, cn)
+            rect(img, tx - 4 - pad, 35, tx - 4 - pad, 44, cs)
+            rect(img, tx + 4 + pad, 35, tx + 4 + pad, 43, ch)
+        else:
+            ox = side
+            rect(img, CX - 6 - pad + ox, 35, CX + 6 + pad + ox, 44, cn)
+            rect(img, CX - 6 - pad + ox, 35, CX - 6 - pad + ox, 44, cs)
+            rect(img, CX + 6 + pad + ox, 35, CX + 6 + pad + ox, 43, ch)
+
+    if style == "shirt_hunter_01":
+        # Green jacket + orange trim (Gon reference)
+        torso_block(0)
+        if profile:
+            tx = CX + side
+            rect(img, tx - 5, 36, tx - 5, 43, cn)  # sleeve
+            rect(img, tx + 5, 36, tx + 5, 43, cn)
+            px(img, tx, 35, TRIM_ORANGE)
+            px(img, tx + side, 36, TRIM_ORANGE_S)
+        else:
+            ox = side
+            # sleeves
+            rect(img, CX - 9 + ox, 36, CX - 7 + ox, 44, cn)
+            rect(img, CX + 7 + ox, 36, CX + 9 + ox, 44, cn)
+            rect(img, CX - 9 + ox, 36, CX - 9 + ox, 44, cs)
+            rect(img, CX + 9 + ox, 36, CX + 9 + ox, 43, ch)
+            if not back:
+                # orange collar / zipper trim
+                px(img, CX - 2 + ox, 35, TRIM_ORANGE)
+                px(img, CX - 1 + ox, 35, TRIM_ORANGE)
+                px(img, CX + ox, 35, TRIM_ORANGE_S)
+                px(img, CX + 1 + ox, 35, TRIM_ORANGE)
+                px(img, CX + 2 + ox, 35, TRIM_ORANGE)
+                px(img, CX + ox, 36, TRIM_ORANGE)
+                px(img, CX + ox, 37, TRIM_ORANGE_S)
+                px(img, CX + ox, 38, shade(cn, 1.15))
+                # cuff trim
+                px(img, CX - 9 + ox, 44, TRIM_ORANGE)
+                px(img, CX + 9 + ox, 44, TRIM_ORANGE)
+                # pocket hint
+                px(img, CX - 4 + ox, 40, cs)
+                px(img, CX + 4 + ox, 40, ch)
+
+    elif style == "shirt_tank_01":
+        # Killua-like: light outer + dark inner collar/sleeves when cn is light
+        torso_block(0)
+        if profile:
+            tx = CX + side
+            # undershirt peek
+            rect(img, tx - 2, 35, tx + 2, 37, cs)
+            rect(img, tx + side * 4, 36, tx + side * 5, 43, cs)
+        else:
+            ox = side
+            # open white shirt sides darker inner
+            if not back:
+                rect(img, CX - 2 + ox, 35, CX + 2 + ox, 38, cs)  # navy collar window
+                px(img, CX + ox, 36, shade(cs, 0.8))
+                # sleeve undershirt
+                rect(img, CX - 8 + ox, 37, CX - 7 + ox, 43, cs)
+                rect(img, CX + 7 + ox, 37, CX + 8 + ox, 43, cs)
+                # outer sleeve highlight
+                rect(img, CX - 9 + ox, 36, CX - 8 + ox, 36, ch)
+                rect(img, CX + 8 + ox, 36, CX + 9 + ox, 36, ch)
+            else:
+                rect(img, CX - 8 + ox, 36, CX - 7 + ox, 43, cs)
+                rect(img, CX + 7 + ox, 36, CX + 8 + ox, 43, cs)
+
     elif style == "shirt_suit_01":
-        rect(img, CX - 6 + ox, 35, CX + 6 + ox, 43, cn)
-        if not back:
-            px(img, CX + ox, 36, (220, 220, 230, 255))
-            px(img, CX + ox, 37, (40, 40, 50, 255))
-            px(img, CX + ox, 38, (40, 40, 50, 255))
+        torso_block(1)
+        if not back and not profile:
+            ox = side
+            # lapels
+            px(img, CX - 3 + ox, 35, ch)
+            px(img, CX + 3 + ox, 35, ch)
+            px(img, CX - 2 + ox, 36, ch)
+            px(img, CX + 2 + ox, 36, ch)
+            # tie
+            px(img, CX + ox, 36, (40, 42, 55, 255))
+            px(img, CX + ox, 37, (30, 32, 45, 255))
+            px(img, CX + ox, 38, (50, 52, 70, 255))
+            px(img, CX + ox, 39, (30, 32, 45, 255))
+
     elif style == "shirt_tabard_01":
-        rect(img, CX - 6 + ox, 35, CX + 6 + ox, 44, cn)
-        rect(img, CX - 2 + ox, 36, CX + 2 + ox, 43, ch)
+        torso_block(1)
+        if profile:
+            tx = CX + side
+            rect(img, tx - 1, 36, tx + 1, 44, ch)
+        else:
+            ox = side
+            rect(img, CX - 3 + ox, 35, CX + 3 + ox, 44, ch)
+            rect(img, CX - 2 + ox, 36, CX + 2 + ox, 43, shade(ch, 1.1))
+            if not back:
+                px(img, CX + ox, 37, cs)
+
     elif style == "shirt_hoodie_01":
-        rect(img, CX - 6 + ox, 35, CX + 6 + ox, 43, cn)
-        rect(img, CX - 4 + ox, 33, CX + 4 + ox, 35, cs)
+        torso_block(1)
+        if profile:
+            tx = CX + side
+            rect(img, tx - 3, 32, tx + 3, 35, cs)
+        else:
+            ox = side
+            rect(img, CX - 5 + ox, 32, CX + 5 + ox, 35, cs)
+            rect(img, CX - 4 + ox, 31, CX + 4 + ox, 32, cn)
+            if not back:
+                px(img, CX - 2 + ox, 34, ch)
+                px(img, CX + 2 + ox, 34, ch)
+                # strings
+                px(img, CX - 1 + ox, 35, shade(cs, 0.7))
+                px(img, CX + 1 + ox, 35, shade(cs, 0.7))
+
     elif style == "shirt_dark_01":
-        rect(img, CX - 5 + ox, 36, CX + 5 + ox, 43, cs)
-        rect(img, CX - 7 + ox, 37, CX - 6 + ox, 42, cs)
-        rect(img, CX + 6 + ox, 37, CX + 7 + ox, 42, cs)
+        torso_block(0)
+        if profile:
+            pass
+        else:
+            ox = side
+            rect(img, CX - 9 + ox, 36, CX - 7 + ox, 43, cs)
+            rect(img, CX + 7 + ox, 36, CX + 9 + ox, 43, cs)
+            if not back:
+                px(img, CX + ox, 37, shade(cs, 1.2))
     else:
-        # hunter green tee with short sleeves
-        rect(img, CX - 5 + ox, 36, CX + 5 + ox, 43, cn)
-        rect(img, CX - 7 + ox, 37, CX - 6 + ox, 42, cn)
-        rect(img, CX + 6 + ox, 37, CX + 7 + ox, 42, cn)
-        if not back:
-            px(img, CX + ox, 37, ch)
+        torso_block(0)
 
 
 def draw_pants(img: Image.Image, facing: str, style: str, cn=CLOTH_N, cs=CLOTH_S, ch=CLOTH_H) -> None:
     profile = facing in ("east", "west")
     side = 1 if facing == "east" else (-1 if facing == "west" else 0)
     long_pants = style in ("pants_suit_01", "pants_combat_01", "pants_white_01")
-    y2 = 51 if long_pants else 48
+    y2 = 52 if long_pants else 49
     if profile:
         lx = CX + side
-        rect(img, lx - 2, 43, lx + 2, y2, cn)
-        px(img, lx - 2, 44, cs)
+        rect(img, lx - 3, 43, lx + 3, y2, cn)
+        rect(img, lx - 3, 43, lx - 3, y2, cs)
+        rect(img, lx + 3, 43, lx + 3, y2 - 1, ch)
+        px(img, lx, 46, cs)
         return
-    rect(img, CX - 5, 43, CX - 2, y2, cn)
-    rect(img, CX + 2, 43, CX + 5, y2, cn)
+    rect(img, CX - 6, 43, CX - 2, y2, cn)
+    rect(img, CX + 2, 43, CX + 6, y2, cn)
+    rect(img, CX - 6, 43, CX - 6, y2, cs)
+    rect(img, CX + 6, 43, CX + 6, y2 - 1, ch)
     px(img, CX, 43, OUTLINE)
-    px(img, CX - 5, 45, cs)
-    px(img, CX + 5, 45, ch)
-    if style == "pants_white_01":
-        # already neutral; ok
-        pass
+    px(img, CX - 4, 46, cs)
+    px(img, CX + 4, 46, ch)
+    # waistband
+    for x in range(CX - 6, CX + 7):
+        if x != CX:
+            px(img, x, 43, shade(cn, 0.85))
+    if style == "pants_shorts_01":
+        # hem
+        for x in range(CX - 6, CX - 1):
+            px(img, x, y2, cs)
+        for x in range(CX + 2, CX + 7):
+            px(img, x, y2, cs)
 
 
-def draw_shoes(img: Image.Image, facing: str, style: str = "shoes_boots_01") -> None:
+def draw_shoes(
+    img: Image.Image,
+    facing: str,
+    style: str = "shoes_boots_01",
+    sn=SHOE_N,
+    ss=SHOE_S,
+    sh=SHOE_H,
+) -> None:
     profile = facing in ("east", "west")
     side = 1 if facing == "east" else (-1 if facing == "west" else 0)
     if profile:
         lx = CX + side
-        rect(img, lx - 2, 52, lx + 3, 55, SHOE_N)
-        rect(img, lx - 2, 55, lx + 3, 55, OUTLINE)
-        px(img, lx + 3 * side, 53, SHOE_S)
+        rect(img, lx - 3, 51, lx + 4, 55, sn)
+        rect(img, lx - 3, 55, lx + 4, 55, OUTLINE)
+        rect(img, lx - 2, 54, lx + 3, 54, sh)  # sole highlight
+        px(img, lx + 4 * side, 52, ss)
         return
-    rect(img, CX - 5, 52, CX - 2, 55, SHOE_N)
-    rect(img, CX + 2, 52, CX + 5, 55, SHOE_N)
-    rect(img, CX - 5, 55, CX - 2, 55, OUTLINE)
-    rect(img, CX + 2, 55, CX + 5, 55, OUTLINE)
+    # boots with sole
+    rect(img, CX - 6, 51, CX - 2, 55, sn)
+    rect(img, CX + 2, 51, CX + 6, 55, sn)
+    rect(img, CX - 6, 55, CX - 2, 55, OUTLINE)
+    rect(img, CX + 2, 55, CX + 6, 55, OUTLINE)
+    rect(img, CX - 5, 54, CX - 3, 54, sh)
+    rect(img, CX + 3, 54, CX + 5, 54, sh)
+    px(img, CX - 6, 52, ss)
+    px(img, CX + 6, 52, ss)
 
 
 def draw_accessory(img: Image.Image, facing: str, style: str) -> None:
     if style in ("none", "", "accessory_none"):
         return
-    if facing == "north":
+    if facing == "north" and style != "acc_bandage_face":
         return
     if style == "acc_hunter_license" and facing == "south":
-        rect(img, CX + 3, 38, CX + 5, 40, (230, 200, 60, 255))
-        px(img, CX + 4, 39, (255, 240, 140, 255))
+        rect(img, CX + 3, 38, CX + 6, 41, (230, 200, 60, 255))
+        rect(img, CX + 4, 39, CX + 5, 40, (255, 240, 140, 255))
+        px(img, CX + 3, 38, (180, 140, 40, 255))
     elif style == "acc_sunglasses_01" and facing != "north":
         if facing in ("east", "west"):
-            sx = CX + (3 if facing == "east" else -3)
-            px(img, sx, 28, (20, 20, 24, 255))
-            px(img, sx, 29, (20, 20, 24, 255))
+            sx = CX + (4 if facing == "east" else -4)
+            rect(img, sx - 1, 25, sx + 1, 28, (20, 20, 26, 255))
+            px(img, sx, 26, (60, 60, 70, 255))
         else:
-            rect(img, CX - 3, 28, CX - 1, 29, (20, 20, 24, 255))
-            rect(img, CX + 1, 28, CX + 3, 29, (20, 20, 24, 255))
-            px(img, CX, 28, (40, 40, 48, 255))
+            rect(img, CX - 5, 25, CX - 1, 28, (20, 20, 26, 255))
+            rect(img, CX + 1, 25, CX + 5, 28, (20, 20, 26, 255))
+            px(img, CX, 26, (50, 50, 60, 255))
+            px(img, CX - 3, 26, (80, 80, 90, 255))
+            px(img, CX + 3, 26, (80, 80, 90, 255))
     elif style == "acc_earring_kurta" and facing == "south":
-        px(img, CX + 6, 30, (200, 40, 50, 255))
-        px(img, CX + 6, 31, (160, 20, 30, 255))
+        px(img, CX + 8, 28, (220, 50, 60, 255))
+        px(img, CX + 8, 29, (180, 30, 40, 255))
+        px(img, CX + 8, 30, (255, 120, 100, 255))
     elif style == "acc_bandage_face" and facing == "south":
-        px(img, CX + 3, 29, (230, 210, 190, 255))
-        px(img, CX + 4, 29, (230, 210, 190, 255))
+        rect(img, CX + 3, 27, CX + 6, 29, (235, 220, 200, 255))
+        px(img, CX + 4, 28, (210, 190, 170, 255))
 
 
 def outline_sprite(img: Image.Image) -> None:
-    """Add 1px dark outline around opaque pixels."""
+    """Strong 1px outline around opaque pixels (GBA/DS pop)."""
     src = img.copy()
     for y in range(FH):
         for x in range(FW):
@@ -413,15 +691,34 @@ def compose_full(
     hair_c=(HAIR_N, HAIR_S, HAIR_H),
     shirt_c=(CLOTH_N, CLOTH_S, CLOTH_H),
     pants_c=(CLOTH_N, CLOTH_S, CLOTH_H),
+    eye_iris=None,
     with_outline: bool = True,
 ) -> Image.Image:
     img = blank()
     draw_shadow(img)
-    draw_shoes(img, facing, shoes)
-    draw_pants(img, facing, pants, *pants_c)
+    # shoes under pants for long pants overlap
     draw_body_skin(img, facing, *skin)
+    draw_pants(img, facing, pants, *pants_c)
+    # Gon-like green boots when hunter palette
+    if shirt == "shirt_hunter_01" and pants == "pants_hunter_01":
+        draw_shoes(
+            img,
+            facing,
+            shoes,
+            sn=(36, 110, 55, 255),
+            ss=(20, 70, 35, 255),
+            sh=(90, 170, 100, 255),
+        )
+    else:
+        draw_shoes(img, facing, shoes)
     draw_shirt(img, facing, shirt, *shirt_c)
-    draw_eyes(img, facing, eyes)
+    iris = eye_iris if eye_iris is not None else EYE_IRIS_N
+    # scar eyes default scarlet iris
+    if eyes == "eyes_scar" and eye_iris is None:
+        iris = (200, 45, 55, 255)
+    elif eyes == "eyes_wide" and eye_iris is None:
+        iris = (55, 90, 200, 255)
+    draw_eyes(img, facing, eyes, iris=iris)
     draw_hair(img, facing, hair, *hair_c)
     draw_accessory(img, facing, accessory)
     if with_outline:
@@ -452,7 +749,6 @@ def part_sheet(draw_fn: Callable[[Image.Image, str], None]) -> Image.Image:
         img = blank()
         draw_fn(img, d)
         facings[d] = img
-    # west stored but sheet uses flip; still export west single for tools
     return sheet_from_facings(facings), facings
 
 
@@ -479,9 +775,10 @@ PRESETS = {
         pants="pants_hunter_01",
         accessory="acc_hunter_license",
         skin=((236, 194, 156, 255), (186, 134, 98, 255), (252, 226, 200, 255)),
-        hair_c=((28, 40, 24, 255), (14, 20, 12, 255), (50, 70, 40, 255)),
-        shirt_c=((46, 148, 64, 255), (28, 100, 40, 255), (80, 180, 100, 255)),
-        pants_c=((38, 122, 56, 255), (24, 80, 36, 255), (60, 150, 80, 255)),
+        hair_c=((22, 28, 18, 255), (10, 14, 8, 255), (45, 70, 35, 255)),
+        shirt_c=((42, 150, 58, 255), (24, 95, 36, 255), (85, 190, 95, 255)),
+        pants_c=((28, 95, 48, 255), (16, 60, 30, 255), (55, 140, 75, 255)),
+        eye_iris=(90, 55, 35, 255),
     ),
     "killua": dict(
         hair="hair_killua_01",
@@ -489,10 +786,12 @@ PRESETS = {
         shirt="shirt_tank_01",
         pants="pants_shorts_01",
         accessory="none",
-        skin=((240, 236, 245, 255), (200, 196, 210, 255), (252, 250, 255, 255)),
-        hair_c=((230, 235, 245, 255), (170, 175, 190, 255), (250, 252, 255, 255)),
-        shirt_c=((40, 50, 120, 255), (24, 30, 80, 255), (70, 90, 170, 255)),
-        pants_c=((50, 50, 65, 255), (30, 30, 40, 255), (80, 80, 95, 255)),
+        skin=((242, 236, 245, 255), (200, 196, 210, 255), (252, 250, 255, 255)),
+        hair_c=((228, 232, 242, 255), (150, 160, 180, 255), (250, 252, 255, 255)),
+        # white outer shirt; navy shows via tank undershirt shading
+        shirt_c=((235, 238, 245, 255), (40, 48, 110, 255), (255, 255, 255, 255)),
+        pants_c=((70, 72, 82, 255), (40, 42, 50, 255), (110, 112, 125, 255)),
+        eye_iris=(70, 120, 210, 255),
     ),
     "kurapika": dict(
         hair="hair_kurapika_01",
@@ -1005,9 +1304,17 @@ def save_modular_parts() -> None:
     for eyes_id in ("eyes_01", "eyes_dot", "eyes_wide", "eyes_scar"):
         def mk(eid):
             def _d(img, facing):
-                draw_eyes(img, facing, eid)
+                iris = EYE_IRIS_N
+                if eid == "eyes_scar":
+                    iris = (200, 45, 55, 255)
+                elif eid == "eyes_wide":
+                    iris = (70, 110, 200, 255)
+                draw_eyes(img, facing, eid, iris=iris)
             return _d
         sheet, facings = part_sheet(mk(eyes_id))
+        for im in facings.values():
+            outline_sprite(im)
+        sheet = sheet_from_facings(facings)
         sheet.save(PARTS / f"eyes_{eyes_id}.png")
         facings["south"].save(PARTS / f"eyes_{eyes_id}_south.png")
 
@@ -1027,6 +1334,9 @@ def save_modular_parts() -> None:
                 draw_hair(img, facing, hid)
             return _d
         sheet, facings = part_sheet(mk(hair_id))
+        for im in facings.values():
+            outline_sprite(im)
+        sheet = sheet_from_facings(facings)
         sheet.save(PARTS / f"hair_{hair_id}.png")
         facings["south"].save(PARTS / f"hair_{hair_id}_south.png")
 
@@ -1044,6 +1354,9 @@ def save_modular_parts() -> None:
                 draw_shirt(img, facing, sid)
             return _d
         sheet, facings = part_sheet(mk(shirt_id))
+        for im in facings.values():
+            outline_sprite(im)
+        sheet = sheet_from_facings(facings)
         sheet.save(PARTS / f"shirt_{shirt_id}.png")
         facings["south"].save(PARTS / f"shirt_{shirt_id}_south.png")
 
@@ -1060,6 +1373,9 @@ def save_modular_parts() -> None:
                 draw_pants(img, facing, pid)
             return _d
         sheet, facings = part_sheet(mk(pants_id))
+        for im in facings.values():
+            outline_sprite(im)
+        sheet = sheet_from_facings(facings)
         sheet.save(PARTS / f"pants_{pants_id}.png")
         facings["south"].save(PARTS / f"pants_{pants_id}_south.png")
 
@@ -1068,6 +1384,9 @@ def save_modular_parts() -> None:
         draw_shoes(img, facing)
 
     sheet, facings = part_sheet(shoes_draw)
+    for im in facings.values():
+        outline_sprite(im)
+    sheet = sheet_from_facings(facings)
     sheet.save(PARTS / "shoes_shoes_boots_01.png")
     facings["south"].save(PARTS / "shoes_shoes_boots_01_south.png")
 
@@ -1078,6 +1397,9 @@ def save_modular_parts() -> None:
                 draw_accessory(img, facing, aid)
             return _d
         sheet, facings = part_sheet(mk(acc_id))
+        for im in facings.values():
+            outline_sprite(im)
+        sheet = sheet_from_facings(facings)
         sheet.save(PARTS / f"accessory_{acc_id}.png")
         facings["south"].save(PARTS / f"accessory_{acc_id}_south.png")
 
@@ -1100,6 +1422,7 @@ def save_character_set(name: str, cfg: dict, out_dir: Path) -> None:
             hair_c=hair_c,
             shirt_c=cfg.get("shirt_c", (CLOTH_N, CLOTH_S, CLOTH_H)),
             pants_c=cfg.get("pants_c", (CLOTH_N, CLOTH_S, CLOTH_H)),
+            eye_iris=cfg.get("eye_iris"),
         )
         facings[d].save(out_dir / f"{name}_{d}.png")
     sheet = sheet_from_facings(facings)

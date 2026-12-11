@@ -2,11 +2,14 @@
 
 Generated **without PixelLab** by `scripts/tools/generate_lock_b_modular_pack.py`.
 
+Target look: GBA/DS semi-chibi HxH (strong 1px outline, 3-tone cell shade, large eyes, jagged hair) — same metrics for every cast member.
+
 ## Style lock (same for every part / NPC / enemy)
 
 - Frame: **64×64**
-- Silhouette: ~38–42 px tall, feet at **Y≈56**
-- Outline + 2–3 shade language
+- Silhouette: ~42–46 px tall, feet at **Y≈56**, larger head (~1/3 height)
+- Outline 1px + highlight / mid / shadow ramps
+- Eyes: sclera + iris + pupil + highlight (creator tints iris via modulate)
 - Sheets: **6×6** (384×384) for layered parts / player; **8dir** (512×64) for NPCs/enemies
 
 ## Naming
