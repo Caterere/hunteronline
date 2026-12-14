@@ -63,8 +63,8 @@ static func criar_zona_estrada():
 	z.map_scene_path = "res://world/maps/estrada_padokia.tscn"
 	z.level_min = 1
 	z.level_max = 30
-	z.max_alive = 7
-	z.respawn_delay = 16.0
+	z.max_alive = 5
+	z.respawn_delay = 22.0
 	z.spawn_rect = Rect2(60, 90, 680, 460)
 	z.enemy_pool = [
 		_entry("slime", 1.4, 0.05),
@@ -77,9 +77,9 @@ static func criar_zona_estrada():
 		_entry("iniciado_nen_sombrio", 0.35, 0.55, true),
 	]
 	z.buff_drop_table = [
-		_buff("tonico_forca", 0.08, 1, 0.10),
-		_buff("essencia_velocidade", 0.06, 1, 0.08),
-		_buff("oleo_ken", 0.05, 1, 0.08),
+		_buff("tonico_forca", 0.11, 1, 0.12),
+		_buff("essencia_velocidade", 0.09, 1, 0.10),
+		_buff("oleo_ken", 0.08, 1, 0.10),
 	]
 	return z
 
@@ -91,8 +91,8 @@ static func criar_zona_floresta():
 	z.map_scene_path = "res://world/maps/floresta_vestigios.tscn"
 	z.level_min = 25
 	z.level_max = 50
-	z.max_alive = 8
-	z.respawn_delay = 20.0
+	z.max_alive = 6
+	z.respawn_delay = 26.0
 	z.spawn_rect = Rect2(70, 100, 660, 620)
 	z.enemy_pool = [
 		_entry("cao_cacador", 1.0, 0.1),
@@ -107,10 +107,10 @@ static func criar_zona_floresta():
 		_entry("iniciado_nen_sombrio", 0.4, 0.6, true),
 	]
 	z.buff_drop_table = [
-		_buff("tonico_forca", 0.07, 1, 0.12),
-		_buff("oleo_ken", 0.09, 1, 0.12),
-		_buff("ampola_aura", 0.07, 1, 0.10),
-		_buff("essencia_velocidade", 0.05, 1, 0.08),
+		_buff("tonico_forca", 0.10, 1, 0.14),
+		_buff("oleo_ken", 0.12, 1, 0.14),
+		_buff("ampola_aura", 0.10, 1, 0.12),
+		_buff("essencia_velocidade", 0.08, 1, 0.10),
 	]
 	return z
 
@@ -122,8 +122,8 @@ static func criar_zona_ruinas():
 	z.map_scene_path = "res://world/maps/dungeon_ruinas_zaban.tscn"
 	z.level_min = 45
 	z.level_max = 70
-	z.max_alive = 6
-	z.respawn_delay = 24.0
+	z.max_alive = 5
+	z.respawn_delay = 30.0
 	z.spawn_rect = Rect2(60, 80, 520, 300)
 	z.enemy_pool = [
 		_entry("golem_pedra", 1.0, 0.15),
@@ -136,10 +136,10 @@ static func criar_zona_ruinas():
 		_entry("lider_matilha_quimera", 0.25, 0.85, true),
 	]
 	z.buff_drop_table = [
-		_buff("tonico_forca", 0.06, 1, 0.14),
-		_buff("oleo_ken", 0.08, 1, 0.14),
-		_buff("ampola_aura", 0.10, 1, 0.14),
-		_buff("essencia_velocidade", 0.05, 1, 0.10),
-		_buff("elixir_cacador", 0.03, 1, 0.08),
+		_buff("tonico_forca", 0.09, 1, 0.16),
+		_buff("oleo_ken", 0.11, 1, 0.16),
+		_buff("ampola_aura", 0.13, 1, 0.16),
+		_buff("essencia_velocidade", 0.08, 1, 0.12),
+		_buff("elixir_cacador", 0.05, 1, 0.10),
 	]
 	return z

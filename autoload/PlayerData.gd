@@ -215,21 +215,23 @@ var socos_netero_contador: int = 0
 var fita_ging_ouvida: bool = false
 
 func obter_multiplicador_dificuldade() -> Dictionary:
+	## Player-side: NORMAL é a experiência alvo (médio + skill gap).
 	match dificuldade:
-		Dificuldade.FACIL: return {"hp": 1.2, "dano": 1.2, "xp": 1.5}
+		Dificuldade.FACIL: return {"hp": 1.25, "dano": 1.15, "xp": 1.35}
 		Dificuldade.NORMAL: return {"hp": 1.0, "dano": 1.0, "xp": 1.0}
-		Dificuldade.DIFICIL: return {"hp": 0.8, "dano": 0.8, "xp": 0.8}
-		Dificuldade.MUITO_DIFICIL: return {"hp": 0.6, "dano": 0.6, "xp": 0.5}
-		Dificuldade.HUNTER_SUPREMO: return {"hp": 0.4, "dano": 0.4, "xp": 0.3}
+		Dificuldade.DIFICIL: return {"hp": 0.85, "dano": 0.9, "xp": 0.85}
+		Dificuldade.MUITO_DIFICIL: return {"hp": 0.65, "dano": 0.75, "xp": 0.6}
+		Dificuldade.HUNTER_SUPREMO: return {"hp": 0.45, "dano": 0.55, "xp": 0.4}
 	return {"hp": 1.0, "dano": 1.0, "xp": 1.0}
 
 func obter_multiplicador_dificuldade_inimigo() -> Dictionary:
+	## Enemy-side: NORMAL exige leitura/esquiva/Ten sem virar esponja.
 	match dificuldade:
-		Dificuldade.FACIL: return {"hp": 0.8, "dano": 0.8, "defesa": 0.8}
-		Dificuldade.NORMAL: return {"hp": 1.0, "dano": 1.0, "defesa": 1.0}
-		Dificuldade.DIFICIL: return {"hp": 1.6, "dano": 1.5, "defesa": 1.4}
-		Dificuldade.MUITO_DIFICIL: return {"hp": 2.5, "dano": 2.2, "defesa": 2.0}
-		Dificuldade.HUNTER_SUPREMO: return {"hp": 4.0, "dano": 3.5, "defesa": 3.0}
+		Dificuldade.FACIL: return {"hp": 0.85, "dano": 0.75, "defesa": 0.85}
+		Dificuldade.NORMAL: return {"hp": 1.12, "dano": 1.18, "defesa": 1.08}
+		Dificuldade.DIFICIL: return {"hp": 1.55, "dano": 1.45, "defesa": 1.35}
+		Dificuldade.MUITO_DIFICIL: return {"hp": 2.3, "dano": 2.0, "defesa": 1.9}
+		Dificuldade.HUNTER_SUPREMO: return {"hp": 3.6, "dano": 3.2, "defesa": 2.8}
 	return {"hp": 1.0, "dano": 1.0, "defesa": 1.0}
 
 func obter_nome_dificuldade() -> String:
@@ -1290,9 +1292,12 @@ func adicionar_hatsu(hatsu: HatsuData) -> int:
 	if hatsu == null:
 		return -1
 
-	if HatsuProgressionManager != null:
-		var check = HatsuProgressionManager.can_create_hatsu()
-		if not check.get("can_create", false):
+	# Rascunhos: livres. Hatsus concedidos/canônicos: exigem Slot 1 desbloqueado.
+	# Jenny/cooldown de FORJA ficam só em HatsuProgressionManager.criar_e_registrar_hatsu.
+	var is_draft: bool = bool(hatsu.is_draft)
+	if HatsuProgressionManager != null and not is_draft:
+		if not HatsuProgressionManager.is_slot_unlocked(1) and not hatsu_desbloqueado and not hatsu_creation_unlocked:
+			var check = HatsuProgressionManager.can_create_hatsu()
 			push_warning("[PlayerData] Bloqueio anti-bypass: %s" % check.get("message", "Criação não permitida"))
 			return -1
 

@@ -25,7 +25,7 @@ if hasattr(sys.stdout, 'reconfigure'):
 class MockHatsuConfig:
     MAX_ARCHIVE_SLOTS = 12
     HATSU_CREATION_COOLDOWN = 1800.0 # 30 min
-    HATSU_SWITCH_COOLDOWN = 600.0    # 10 min
+    HATSU_SWITCH_COOLDOWN = 300.0    # 5 min (deliberado, sem punir troca)
     HATSU_CREATION_JENNY_COST = 5000
     INITIAL_MASTERY = 0.0
     MAX_MASTERY = 100.0
@@ -496,8 +496,8 @@ def run_suite():
     h_swap2 = mgr.archive[3]
     chk_swap = mgr.can_equip_to_slot(2, h_swap2.hatsu_id)
     assert not chk_swap["can_equip"] and chk_swap["reason"] == "SWITCH_COOLDOWN", f"Switch cooldown bypass: {chk_swap}"
-    assert chk_swap["remaining_seconds"] == 600
-    print("  ✅ [PASS] 17. Cooldown de Troca / Estabilização de Aura ativo no Slot 2 (600s)")
+    assert chk_swap["remaining_seconds"] == 300
+    print("  ✅ [PASS] 17. Cooldown de Troca / Estabilização de Aura ativo no Slot 2 (300s)")
     passed += 1
 
     # --- TEST 18: Save / Load Schema V3 Roundtrip ---

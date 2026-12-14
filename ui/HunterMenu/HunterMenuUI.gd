@@ -11,6 +11,17 @@ extends CanvasLayer
 # - Abas: Status | Inventário | Nen Tree | Hatsu | Licença | Facções | Guia | Mapa | Aparência
 # ============================================================
 
+const TAB_STATUS := 0
+const TAB_INVENTORY := 1
+const TAB_NEN := 2
+const TAB_HATSU := 3
+const TAB_LICENSE := 4
+const TAB_FACTIONS := 5
+const TAB_GUIDE := 6
+const TAB_MAP := 7
+const TAB_APPEARANCE := 8
+const TAB_COUNT := 9
+
 var tab_container: TabContainer
 var panel_main: PanelContainer
 var center_container: CenterContainer
@@ -619,8 +630,15 @@ func _atualizar_conteudo_mapa() -> void:
 		if WorldMinimapUIScript != null:
 			mini = WorldMinimapUIScript.new()
 			mini.name = "WorldMinimapUI"
-			get_tree().root.add_child(mini)
-	if mini == null:
+			# Deferred: evitar "Parent node is busy setting up children" ao abrir aba no mesmo frame.
+			get_tree().root.add_child.call_deferred(mini)
+			call_deferred("_finalizar_conteudo_mapa", mini)
+			return
+	_finalizar_conteudo_mapa(mini)
+
+
+func _finalizar_conteudo_mapa(mini: Node) -> void:
+	if mini == null or mapa_host == null:
 		return
 	var ply = get_tree().get_first_node_in_group("player") as CharacterBody2D
 	if ply != null and mini.has_method("setup"):

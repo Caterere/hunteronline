@@ -62,7 +62,10 @@ func _ready() -> void:
 	ui_mgr.abrir_menu(hm1, "HUNTER_MENU", 0)
 	var initial_child_count = hm1.get_child_count()
 	
-	for tab_idx in range(7):
+	var tab_total: int = int(hm1.TAB_COUNT)
+	assert(tab_total == 9, "Hunter Menu deve expor Status…Aparência (9 abas)")
+	assert(hm1.tab_container.get_tab_count() == tab_total, "TabContainer alinhado com TAB_COUNT")
+	for tab_idx in range(tab_total):
 		hm1.definir_aba_ativa(tab_idx)
 		assert(hm1.tab_container.current_tab == tab_idx, "Aba %d ativada" % tab_idx)
 	
@@ -104,7 +107,7 @@ func _ready() -> void:
 	# TESTE 8: HUNTERMENU FICA CENTRALIZADO EM 2560x1440
 	# ------------------------------------------------------------
 	print("\n[TESTE 8/14] Verificando consistência de anchors para 2560x1440...")
-	assert(hm1.panel_main.custom_minimum_size == Vector2(310, 175), "Tamanho mínimo do painel respeitado")
+	assert(hm1.panel_main.custom_minimum_size == Vector2(460, 260), "Tamanho mínimo do painel respeitado")
 	print("  ✅ [PASS] Layout responsivo validado para 2560x1440.")
 	passed_tests += 1
 
@@ -176,7 +179,7 @@ func _ready() -> void:
 	# ------------------------------------------------------------
 	# TESTE 14: TODAS AS ABAS CONTINUAM FUNCIONANDO
 	# ------------------------------------------------------------
-	print("\n[TESTE 14/14] Verificando conteúdo de todas as 7 abas do HunterMenu...")
+	print("\n[TESTE 14/14] Verificando conteúdo de todas as 9 abas do HunterMenu...")
 	ui_mgr.abrir_menu(hm1, "HUNTER_MENU", 0)
 	assert(hm1.tab_status != null, "Aba Status funcional")
 	assert(hm1.tab_inv != null, "Aba Inventario funcional")
@@ -184,9 +187,12 @@ func _ready() -> void:
 	assert(hm1.tab_hatsu != null, "Aba Hatsu funcional")
 	assert(hm1.tab_license != null, "Aba Licenca funcional")
 	assert(hm1.tab_factions != null, "Aba Faccoes funcional")
-	assert(hm1.tab_creation != null, "Aba Criacao funcional")
+	assert(hm1.tab_guide != null, "Aba Guia funcional")
+	assert(hm1.tab_mapa != null, "Aba Mapa funcional")
+	assert(hm1.tab_creation != null, "Aba Aparencia funcional")
+	assert(hm1.tab_container.get_tab_count() == hm1.TAB_COUNT, "9 abas runtime")
 	ui_mgr.fechar_menu_atual()
-	print("  ✅ [PASS] Todas as 7 abas verificadas e ativas.")
+	print("  ✅ [PASS] Todas as 9 abas verificadas e ativas.")
 	passed_tests += 1
 
 	print("\n================================================================================")
