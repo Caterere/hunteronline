@@ -13,10 +13,68 @@ extends NPC
 @export var dialogue_tree: DialogueTree
 var ja_executou_cutscene: bool = false
 
+const TEX_IDLE_8DIR := "res://assets/sprites/characters/npc_gon_8dir.png"
+const TEX_WALK_SOUTH := "res://assets/sprites/characters/npc_gon_walk_south.png"
+
+var _tex_idle: Texture2D = null
+var _tex_walk_south: Texture2D = null
+var _walk_frame_accum: float = 0.0
+var _walk_frame_idx: int = 0
+const WALK_FPS := 10.0
+
 
 func _ready() -> void:
 	super()
 	npc_name = "Gon"
+	_tex_idle = load(TEX_IDLE_8DIR) as Texture2D
+	_tex_walk_south = load(TEX_WALK_SOUTH) as Texture2D
+	# Garante sheet de teste (idle 4 dirs expandido + walk south)
+	var spr := get_node_or_null("Sprite2D") as Sprite2D
+	if spr != null and _tex_idle != null:
+		spr.texture = _tex_idle
+		spr.hframes = 8
+		spr.vframes = 1
+		spr.frame = 0
+		spr.position = Vector2(0, -17)
+
+
+func _atualizar_animacao(dir: Vector2, andando: bool) -> void:
+	var spr := get_node_or_null("Sprite2D") as Sprite2D
+	if spr == null:
+		return
+
+	var dir_frame := 0
+	if dir != Vector2.ZERO:
+		var angle_deg: float = rad_to_deg(dir.angle())
+		dir_frame = posmod(int(round((90.0 - angle_deg) / 45.0)), 8)
+
+	# Walk cycle real para sul (sheet do playtest); demais dirs: idle direcional + bob.
+	var use_walk_south := andando and dir_frame == 0 and _tex_walk_south != null
+	if use_walk_south:
+		if spr.texture != _tex_walk_south:
+			spr.texture = _tex_walk_south
+			spr.hframes = 8
+			spr.vframes = 1
+		_walk_frame_accum += get_physics_process_delta_time() if Engine.is_in_physics_frame() else 0.016
+		if _walk_frame_accum >= 1.0 / WALK_FPS:
+			_walk_frame_accum = 0.0
+			_walk_frame_idx = (_walk_frame_idx + 1) % 8
+		spr.frame = _walk_frame_idx
+		spr.position.y = -17.0
+		return
+
+	if _tex_idle != null and spr.texture != _tex_idle:
+		spr.texture = _tex_idle
+		spr.hframes = 8
+		spr.vframes = 1
+		_walk_frame_idx = 0
+		_walk_frame_accum = 0.0
+
+	spr.frame = dir_frame
+	if andando:
+		spr.position.y = -17.0 + (1.0 if int(Time.get_ticks_msec() / 150) % 2 == 0 else 0.0)
+	else:
+		spr.position.y = -17.0
 
 
 func _on_interacted(_player: CharacterBody2D) -> void:
