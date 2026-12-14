@@ -1,0 +1,58 @@
+[gd_scene load_steps=6 format=3 uid="uid://bq8hatsu_zone001"]
+
+[ext_resource type="Script" path="res://vfx/hatsu/HatsuZone.gd" id="1_script"]
+[ext_resource type="Shader" path="res://vfx/hatsu/shaders/hatsu_zone.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_zone"]
+shader = ExtResource("2_shader")
+shader_parameter/primary_color = Color(0.55, 0.35, 0.95, 0.85)
+shader_parameter/secondary_color = Color(0.9, 0.75, 1, 0.7)
+shader_parameter/pulse_speed = 3.2
+shader_parameter/ring_count = 3.0
+shader_parameter/ring_width = 0.04
+shader_parameter/fill_alpha = 0.18
+shader_parameter/life = 1.0
+
+[sub_resource type="Gradient" id="Gradient_white"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_zone"]
+gradient = SubResource("Gradient_white")
+width = 160
+height = 160
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mist"]
+emission_shape = 1
+emission_sphere_radius = 28.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 4.0
+initial_velocity_max = 18.0
+gravity = Vector3(0, -8, 0)
+scale_min = 0.8
+scale_max = 1.6
+color = Color(0.55, 0.35, 0.95, 0.45)
+
+[node name="HatsuZone" type="Node2D"]
+z_index = 8
+script = ExtResource("1_script")
+
+[node name="Fx" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_zone")
+scale = Vector2(0.85, 0.85)
+texture = SubResource("GradientTexture2D_zone")
+
+[node name="PulseRing" type="Line2D" parent="."]
+width = 2.5
+default_color = Color(0.85, 0.7, 1, 0.8)
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Mist" type="GPUParticles2D" parent="."]
+emitting = false
+amount = 16
+lifetime = 0.9
+one_shot = false
+explosiveness = 0.05
+process_material = SubResource("ParticleProcessMaterial_mist")
