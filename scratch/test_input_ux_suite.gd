@@ -46,13 +46,13 @@ func _ready() -> void:
 	assert(hm.tab_container.current_tab == 1, "Aba deve avançar para Inventário (1)")
 	hm.definir_aba_ativa(2)
 	assert(hm.tab_container.current_tab == 2, "Aba deve avançar para Nen Tree (2)")
-	# Ordem real: 0 Status … 6 Guia · 7 Mapa · 8 Aparência
+	# Ordem real: 0 Status … 7 Guia · 8 Mapa · 9 Aparência (+ Associação)
 	hm.definir_aba_ativa(hm.TAB_APPEARANCE)
-	assert(hm.tab_container.current_tab == hm.TAB_APPEARANCE, "Aba Aparência deve ser índice 8")
-	assert(hm.tab_container.get_tab_count() == hm.TAB_COUNT, "Hunter Menu deve ter 9 abas")
+	assert(hm.tab_container.current_tab == hm.TAB_APPEARANCE, "Aba Aparência deve ser índice 9")
+	assert(hm.tab_container.get_tab_count() == hm.TAB_COUNT, "Hunter Menu deve ter 10 abas")
 	assert(hm.edit_nome != null and hm.picker_roupa != null, "Campos de personalização devem existir")
 	UIManager.fechar_menu_atual()
-	print("  ✅ [PASS] Navegação entre as 9 abas (Aparência no índice 8) executada com sucesso.")
+	print("  ✅ [PASS] Navegação entre as 10 abas (Aparência no índice 9) executada com sucesso.")
 	passed_tests += 1
 
 	# 4. TESTE COMPATIBILIDADE RETROATIVA DE TECLAS (C, I, N, H, L)

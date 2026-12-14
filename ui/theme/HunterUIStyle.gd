@@ -5,48 +5,57 @@ extends RefCounted
 # HUNTER ONLINE — VISUAL DESIGN SYSTEM & THEME PALETTE
 # ============================================================
 #
-# Identidade visual HxH: Licença Hunter + madeira/pergaminho antigo.
-# Refs: Hunter License (creme/selo), tan #AD945D, dark green #006F44,
-# madeira envelhecida e tinta sépia — sem navy moderno.
-# Nen/combate mantém acentos (ciano/ouro/HP) para feedback legível.
+# Identidade HxH dual:
+# 1) Menu/HUD grafite (#11151C) + esmeralda (#2EC4B6) + ouro (#E9C46A)
+#    via hunter_theme.tres / factories *_hxh().
+# 2) Cards legados pergaminho/madeira ainda disponíveis para UIs antigas.
 # ============================================================
 
-# 1. PALETA DE CORES GLOBAL — Licença Hunter / madeira & pergaminho
-# Referência: Hunter License (creme, selo dourado, madeira envelhecida)
-# + UI clássica de RPG pixel (wood / parchment kits).
-const COLOR_HUNTER_GREEN        := Color(0.22, 0.55, 0.28, 1.0) # Verde musgo (selo Hunter)
-const COLOR_HUNTER_GREEN_LIGHT  := Color(0.35, 0.70, 0.38, 1.0) # Verde destaque / Hover
-const COLOR_HUNTER_GREEN_DARK   := Color(0.12, 0.22, 0.12, 0.98) # Verde madeira escura
+# --- Paleta HXH grafite (Menu Hunter + HUD) ---
+const COLOR_HX_GRAPHITE         := Color(0.0666667, 0.0823529, 0.109804, 1.0) # #11151C
+const COLOR_HX_GRAPHITE_PANEL   := Color(0.0666667, 0.0823529, 0.109804, 0.96)
+const COLOR_HX_GRAPHITE_CARD    := Color(0.0862745, 0.105882, 0.141176, 0.94)
+const COLOR_HX_EMERALD          := Color(0.180392, 0.768627, 0.713725, 1.0) # #2EC4B6
+const COLOR_HX_GOLD             := Color(0.913725, 0.768627, 0.415686, 1.0) # #E9C46A
+const COLOR_HX_TEXT             := Color(0.92, 0.93, 0.95, 1.0)
+const COLOR_HX_TEXT_MUTED       := Color(0.62, 0.68, 0.74, 1.0)
+const HUNTER_THEME_PATH         := "res://ui/theme/hunter_theme.tres"
 
-const COLOR_GOLD                := Color(0.78, 0.58, 0.22, 1.0) # Bronze / ouro antigo
-const COLOR_GOLD_LIGHT          := Color(0.92, 0.75, 0.35, 1.0) # Ouro de selo
-const COLOR_GOLD_MUTED          := Color(0.62, 0.48, 0.22, 0.90) # Metal envelhecido
+# 1. PALETA LEGADA — madeira & pergaminho (compat)
+const COLOR_HUNTER_GREEN        := Color(0.22, 0.55, 0.28, 1.0)
+const COLOR_HUNTER_GREEN_LIGHT  := Color(0.35, 0.70, 0.38, 1.0)
+const COLOR_HUNTER_GREEN_DARK   := Color(0.12, 0.22, 0.12, 0.98)
 
-const COLOR_AURA_CYAN           := Color(0.25, 0.72, 0.85, 1.0) # Ciano Nen (mantido p/ feedback)
+const COLOR_GOLD                := Color(0.78, 0.58, 0.22, 1.0)
+const COLOR_GOLD_LIGHT          := Color(0.92, 0.75, 0.35, 1.0)
+const COLOR_GOLD_MUTED          := Color(0.62, 0.48, 0.22, 0.90)
+
+const COLOR_AURA_CYAN           := Color(0.25, 0.72, 0.85, 1.0)
 const COLOR_AURA_BLUE           := Color(0.20, 0.45, 0.75, 1.0)
 const COLOR_AURA_PURPLE         := Color(0.55, 0.32, 0.70, 1.0)
 
-# Fundos: pergaminho / madeira (NÃO navy moderno) — um pouco mais escuros p/ contraste
-const COLOR_BG_NAVY             := Color(0.14, 0.09, 0.05, 0.95) # Madeira escura de fundo
-const COLOR_PANEL_PETROL        := Color(0.74, 0.64, 0.44, 0.97) # Pergaminho principal (mais escuro)
-const COLOR_PANEL_CARD          := Color(0.66, 0.55, 0.36, 0.96) # Pergaminho interno
-const COLOR_PANEL_SLOT          := Color(0.28, 0.17, 0.08, 0.94) # Entalhe de madeira
+const COLOR_BG_NAVY             := Color(0.14, 0.09, 0.05, 0.95)
+const COLOR_PANEL_PETROL        := Color(0.74, 0.64, 0.44, 0.97)
+const COLOR_PANEL_CARD          := Color(0.66, 0.55, 0.36, 0.96)
+const COLOR_PANEL_SLOT          := Color(0.28, 0.17, 0.08, 0.94)
 
-const COLOR_BORDER_GOLD         := Color(0.48, 0.30, 0.12, 1.0) # Borda madeira escura
-const COLOR_BORDER_GREEN        := Color(0.30, 0.48, 0.24, 0.95) # Borda musgo
-const COLOR_BORDER_CYAN         := Color(0.30, 0.65, 0.75, 0.9) # Borda Nen (casos especiais)
-const COLOR_BORDER_SUBTLE       := Color(0.40, 0.28, 0.15, 0.80) # Borda madeira suave
+const COLOR_BORDER_GOLD         := Color(0.48, 0.30, 0.12, 1.0)
+const COLOR_BORDER_GREEN        := Color(0.30, 0.48, 0.24, 0.95)
+const COLOR_BORDER_CYAN         := Color(0.30, 0.65, 0.75, 0.9)
+const COLOR_BORDER_SUBTLE       := Color(0.40, 0.28, 0.15, 0.80)
 
-const COLOR_TEXT_PRIMARY        := Color(0.06, 0.04, 0.03, 1.0) # Tinta quase preta (legível no pergaminho)
-const COLOR_TEXT_SECONDARY      := Color(0.22, 0.14, 0.08, 1.0) # Marrom escuro
-const COLOR_TEXT_GOLD           := Color(0.32, 0.20, 0.08, 1.0) # Destaque bronze escuro (não amarelo)
-const COLOR_TEXT_CYAN           := Color(0.10, 0.35, 0.48, 1.0) # Tint Nen escuro
-const COLOR_TEXT_MUTED          := Color(0.38, 0.28, 0.18, 1.0) # Texto apagado
+const COLOR_TEXT_PRIMARY        := Color(0.06, 0.04, 0.03, 1.0)
+const COLOR_TEXT_SECONDARY      := Color(0.22, 0.14, 0.08, 1.0)
+const COLOR_TEXT_GOLD           := Color(0.32, 0.20, 0.08, 1.0)
+const COLOR_TEXT_CYAN           := Color(0.10, 0.35, 0.48, 1.0)
+const COLOR_TEXT_MUTED          := Color(0.38, 0.28, 0.18, 1.0)
 
-# HUD MMO — painéis vidro escuro (combate / chat / alvo)
-const COLOR_GLASS_BG            := Color(0.05, 0.06, 0.08, 0.42)
-const COLOR_GLASS_BORDER          := Color(0.62, 0.66, 0.72, 0.90)
+# HUD MMO — vidro grafite alinhado à paleta HXH
+const COLOR_GLASS_BG            := Color(0.0666667, 0.0823529, 0.109804, 0.55)
+const COLOR_GLASS_BORDER          := Color(0.180392, 0.768627, 0.713725, 0.85)
 const COLOR_GLASS_TEXT            := Color(0.92, 0.93, 0.95, 1.0)
+
+static var _hunter_theme_cache: Theme = null
 
 # 1.1 HIERARQUIA TIPOGRÁFICA (VIEWPORT 960x540)
 const FONT_SIZE_TITLE           := 13 # Cabeçalhos principais e nomes de chefes (Teko)
@@ -645,6 +654,143 @@ static func aplicar_estilo_progress_bar(bar: ProgressBar, cor_fill: Color) -> vo
 # ============================================================
 # FACTORY: TAB CONTAINER (ABAS ESTILIZADAS)
 # ============================================================
+
+static func obter_hunter_theme() -> Theme:
+	if _hunter_theme_cache != null:
+		return _hunter_theme_cache
+	if ResourceLoader.exists(HUNTER_THEME_PATH):
+		var loaded = load(HUNTER_THEME_PATH)
+		if loaded is Theme:
+			_hunter_theme_cache = loaded as Theme
+			return _hunter_theme_cache
+	_hunter_theme_cache = _construir_theme_hxh()
+	return _hunter_theme_cache
+
+
+static func _construir_theme_hxh() -> Theme:
+	var theme := Theme.new()
+	theme.set_stylebox("panel", "PanelContainer", criar_style_painel_hxh())
+	theme.set_stylebox("normal", "Button", criar_style_botao_hxh(false))
+	theme.set_stylebox("hover", "Button", criar_style_botao_hxh(true))
+	theme.set_stylebox("pressed", "Button", criar_style_botao_hxh(false))
+	theme.set_color("font_color", "Label", COLOR_HX_TEXT)
+	theme.set_color("font_color", "Button", COLOR_HX_TEXT)
+	theme.set_color("font_hover_color", "Button", COLOR_HX_GOLD)
+	theme.set_color("font_selected_color", "TabContainer", COLOR_HX_GOLD)
+	theme.set_color("font_unselected_color", "TabContainer", COLOR_HX_TEXT_MUTED)
+	return theme
+
+
+static func criar_style_painel_hxh(borda: Color = COLOR_HX_GOLD, raio: int = 6) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = COLOR_HX_GRAPHITE_PANEL
+	style.border_width_left = 2
+	style.border_width_top = 2
+	style.border_width_right = 2
+	style.border_width_bottom = 2
+	style.border_color = borda
+	style.corner_radius_top_left = raio
+	style.corner_radius_top_right = raio
+	style.corner_radius_bottom_right = raio
+	style.corner_radius_bottom_left = raio
+	style.content_margin_left = 8
+	style.content_margin_top = 6
+	style.content_margin_right = 8
+	style.content_margin_bottom = 6
+	style.shadow_color = Color(0, 0, 0, 0.45)
+	style.shadow_size = 8
+	style.shadow_offset = Vector2(0, 3)
+	return style
+
+
+static func criar_style_card_hxh(borda: Color = COLOR_HX_EMERALD, raio: int = 4) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = COLOR_HX_GRAPHITE_CARD
+	style.border_width_left = 1
+	style.border_width_top = 1
+	style.border_width_right = 1
+	style.border_width_bottom = 1
+	style.border_color = borda
+	style.corner_radius_top_left = raio
+	style.corner_radius_top_right = raio
+	style.corner_radius_bottom_right = raio
+	style.corner_radius_bottom_left = raio
+	style.content_margin_left = 6
+	style.content_margin_top = 4
+	style.content_margin_right = 6
+	style.content_margin_bottom = 4
+	return style
+
+
+static func criar_style_botao_hxh(hover: bool = false) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.16, 0.20, 0.98) if hover else COLOR_HX_GRAPHITE_CARD
+	style.border_width_left = 1
+	style.border_width_top = 1
+	style.border_width_right = 1
+	style.border_width_bottom = 1
+	style.border_color = COLOR_HX_GOLD if hover else COLOR_HX_EMERALD
+	style.corner_radius_top_left = 3
+	style.corner_radius_top_right = 3
+	style.corner_radius_bottom_right = 3
+	style.corner_radius_bottom_left = 3
+	style.content_margin_left = 8
+	style.content_margin_top = 4
+	style.content_margin_right = 8
+	style.content_margin_bottom = 4
+	return style
+
+
+static func aplicar_estilo_tab_container_hxh(tab_c: TabContainer) -> void:
+	if tab_c == null:
+		return
+	var selected := StyleBoxFlat.new()
+	selected.bg_color = COLOR_HX_GRAPHITE_CARD
+	selected.border_width_left = 1
+	selected.border_width_top = 2
+	selected.border_width_right = 1
+	selected.border_color = COLOR_HX_GOLD
+	selected.corner_radius_top_left = 4
+	selected.corner_radius_top_right = 4
+	selected.content_margin_left = 6
+	selected.content_margin_right = 6
+	selected.content_margin_top = 3
+	selected.content_margin_bottom = 3
+
+	var unselected := StyleBoxFlat.new()
+	unselected.bg_color = Color(0.05, 0.06, 0.08, 0.9)
+	unselected.border_width_left = 1
+	unselected.border_width_top = 1
+	unselected.border_width_right = 1
+	unselected.border_color = Color(COLOR_HX_EMERALD.r, COLOR_HX_EMERALD.g, COLOR_HX_EMERALD.b, 0.55)
+	unselected.corner_radius_top_left = 4
+	unselected.corner_radius_top_right = 4
+	unselected.content_margin_left = 6
+	unselected.content_margin_right = 6
+	unselected.content_margin_top = 3
+	unselected.content_margin_bottom = 3
+
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(COLOR_HX_GRAPHITE.r, COLOR_HX_GRAPHITE.g, COLOR_HX_GRAPHITE.b, 0.92)
+	panel.border_width_left = 1
+	panel.border_width_top = 1
+	panel.border_width_right = 1
+	panel.border_width_bottom = 1
+	panel.border_color = Color(COLOR_HX_EMERALD.r, COLOR_HX_EMERALD.g, COLOR_HX_EMERALD.b, 0.7)
+	panel.corner_radius_bottom_left = 4
+	panel.corner_radius_bottom_right = 4
+	panel.content_margin_left = 6
+	panel.content_margin_right = 6
+	panel.content_margin_top = 6
+	panel.content_margin_bottom = 6
+
+	tab_c.add_theme_stylebox_override("tab_selected", selected)
+	tab_c.add_theme_stylebox_override("tab_unselected", unselected)
+	tab_c.add_theme_stylebox_override("tab_hovered", selected)
+	tab_c.add_theme_stylebox_override("panel", panel)
+	tab_c.add_theme_color_override("font_selected_color", COLOR_HX_GOLD)
+	tab_c.add_theme_color_override("font_unselected_color", COLOR_HX_TEXT_MUTED)
+
 
 static func aplicar_estilo_tab_container(tab_c: TabContainer) -> void:
 	if tab_c == null: return

@@ -103,16 +103,17 @@ func _test_hatsu_gates() -> void:
 
 func _test_hunter_menu_tabs() -> void:
 	print("-- hunter menu tabs --")
-	assert_true(HunterMenuUI.TAB_COUNT == 9, "TAB_COUNT 9")
-	assert_true(HunterMenuUI.TAB_APPEARANCE == 8, "Aparência = 8")
-	assert_true(HunterMenuUI.TAB_GUIDE == 6, "Guia = 6")
-	assert_true(HunterMenuUI.TAB_MAP == 7, "Mapa = 7")
+	assert_true(HunterMenuUI.TAB_COUNT == 10, "TAB_COUNT 10")
+	assert_true(HunterMenuUI.TAB_APPEARANCE == 9, "Aparência = 9")
+	assert_true(HunterMenuUI.TAB_GUIDE == 7, "Guia = 7")
+	assert_true(HunterMenuUI.TAB_MAP == 8, "Mapa = 8")
+	assert_true(HunterMenuUI.TAB_ASSOCIACAO == 5, "Associação = 5")
 	var ui = HunterMenuUI.new()
 	add_child(ui)
 	await get_tree().process_frame
 	assert_true(ui.tab_container != null, "tab_container existe")
-	assert_true(ui.tab_container.get_tab_count() == 9, "runtime 9 abas")
+	assert_true(ui.tab_container.get_tab_count() == 10, "runtime 10 abas")
 	ui.definir_aba_ativa(HunterMenuUI.TAB_APPEARANCE)
-	assert_true(ui.tab_container.current_tab == 8, "definir Aparência ok")
+	assert_true(ui.tab_container.current_tab == 9, "definir Aparência ok")
 	assert_true(ui.obter_indice_aba("Mapa") == HunterMenuUI.TAB_MAP, "obter_indice_aba(Mapa)")
 	ui.queue_free()

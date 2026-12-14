@@ -8,32 +8,38 @@ extends CanvasLayer
 # Menu centralizado de progressão e gerenciamento do Hunter:
 # - [TAB] / [C]: Abrir / Alternar
 # - [Q] / [E]: Navegação rápida entre abas
-# - Abas: Status | Inventário | Nen Tree | Hatsu | Licença | Facções | Guia | Mapa | Aparência
+# - Theme HXH grafite (hunter_theme.tres): Licença Hunter + Site da Associação
+# - Abas: Status | Inventário | Nen | Hatsu | Licença Hunter | Associação | Facções | Guia | Mapa | Aparência
 # ============================================================
 
+const OPEN_TWEEN_SEC := 0.28
 const TAB_STATUS := 0
 const TAB_INVENTORY := 1
 const TAB_NEN := 2
 const TAB_HATSU := 3
 const TAB_LICENSE := 4
-const TAB_FACTIONS := 5
-const TAB_GUIDE := 6
-const TAB_MAP := 7
-const TAB_APPEARANCE := 8
-const TAB_COUNT := 9
+const TAB_ASSOCIACAO := 5
+const TAB_FACTIONS := 6
+const TAB_GUIDE := 7
+const TAB_MAP := 8
+const TAB_APPEARANCE := 9
+const TAB_COUNT := 10
 
 var tab_container: TabContainer
 var panel_main: PanelContainer
 var center_container: CenterContainer
 var margin_main: MarginContainer
 var hbox_header: HBoxContainer
+var root_dim: ColorRect = null
+var _open_tween: Tween = null
 
 # Abas
 var tab_status: VBoxContainer
 var tab_inv: Control
 var tab_nen: Control
 var tab_hatsu: ScrollContainer
-var tab_license: VBoxContainer
+var tab_license: ScrollContainer
+var tab_associacao: ScrollContainer
 var tab_factions: ScrollContainer
 var tab_guide: ScrollContainer
 var tab_creation: ScrollContainer
@@ -46,6 +52,8 @@ var nen_list_container: VBoxContainer
 var hatsu_list_container: VBoxContainer
 var factions_list_container: VBoxContainer
 var guide_list_container: VBoxContainer
+var license_host: VBoxContainer = null
+var associacao_host: VBoxContainer = null
 
 # Referências de Nós
 var lbl_status_header: Label
@@ -86,11 +94,11 @@ func _construir_ui() -> void:
 	root_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root_control)
 
-	# Fundo translúcido escuro
-	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.04, 0.07, 0.85)
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root_control.add_child(bg)
+	# Fundo translúcido grafite
+	root_dim = ColorRect.new()
+	root_dim.color = Color(0.02, 0.03, 0.05, 0.82)
+	root_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root_control.add_child(root_dim)
 
 	# CenterContainer para centralização responsiva absoluta em qualquer resolução
 	center_container = CenterContainer.new()
@@ -98,8 +106,9 @@ func _construir_ui() -> void:
 	root_control.add_child(center_container)
 
 	panel_main = PanelContainer.new()
-	panel_main.custom_minimum_size = Vector2(460, 260)
-	panel_main.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_principal(HunterUIStyle.COLOR_BORDER_GOLD, 4))
+	panel_main.custom_minimum_size = Vector2(520, 300)
+	panel_main.theme = HunterUIStyle.obter_hunter_theme()
+	panel_main.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_hxh(HunterUIStyle.COLOR_HX_GOLD, 6))
 	center_container.add_child(panel_main)
 
 	margin_main = MarginContainer.new()
@@ -118,9 +127,10 @@ func _construir_ui() -> void:
 	vbox.add_child(hbox_header)
 
 	var lbl_title := Label.new()
-	lbl_title.text = "📜 HUNTER MENU"
-	lbl_title.add_theme_font_size_override("font_size", 11)
-	lbl_title.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_title.text = "HUNTER MENU"
+	lbl_title.add_theme_font_size_override("font_size", 12)
+	lbl_title.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_GOLD)
+	HunterUIStyle.aplicar_fonte_titulo(lbl_title, 12, HunterUIStyle.COLOR_HX_GOLD)
 	hbox_header.add_child(lbl_title)
 
 	var spacer := Control.new()
@@ -130,14 +140,14 @@ func _construir_ui() -> void:
 	var lbl_hints := Label.new()
 	lbl_hints.text = "[Q/E] Abas  |  [ESC/TAB] Fechar"
 	lbl_hints.add_theme_font_size_override("font_size", 8)
-	lbl_hints.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+	lbl_hints.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 	hbox_header.add_child(lbl_hints)
 
-	# Tab Container Estilizado
+	# Tab Container Estilizado (grafite HXH)
 	tab_container = TabContainer.new()
 	tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tab_container.add_theme_font_size_override("font_size", 8)
-	HunterUIStyle.aplicar_estilo_tab_container(tab_container)
+	HunterUIStyle.aplicar_estilo_tab_container_hxh(tab_container)
 	tab_container.tab_changed.connect(func(_idx): _atualizar_aba_atual())
 	vbox.add_child(tab_container)
 
@@ -146,6 +156,7 @@ func _construir_ui() -> void:
 	_criar_aba_nen()
 	_criar_aba_hatsu()
 	_criar_aba_licenca()
+	_criar_aba_associacao()
 	_criar_aba_faccoes()
 	_criar_aba_guia()
 	_criar_aba_mapa()
@@ -282,15 +293,31 @@ func _criar_aba_hatsu() -> void:
 
 
 func _criar_aba_licenca() -> void:
-	tab_license = VBoxContainer.new()
-	tab_license.name = "Licença"
-	tab_license.add_theme_constant_override("separation", 4)
+	tab_license = ScrollContainer.new()
+	tab_license.name = "Licença Hunter"
+	tab_license.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tab_container.add_child(tab_license)
 
+	license_host = VBoxContainer.new()
+	license_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	license_host.add_theme_constant_override("separation", 6)
+	tab_license.add_child(license_host)
+
 	lbl_license_info = Label.new()
-	lbl_license_info.add_theme_font_size_override("font_size", 4)
-	lbl_license_info.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
-	tab_license.add_child(lbl_license_info)
+	lbl_license_info.visible = false
+	license_host.add_child(lbl_license_info)
+
+
+func _criar_aba_associacao() -> void:
+	tab_associacao = ScrollContainer.new()
+	tab_associacao.name = "Site Associação"
+	tab_associacao.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tab_container.add_child(tab_associacao)
+
+	associacao_host = VBoxContainer.new()
+	associacao_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	associacao_host.add_theme_constant_override("separation", 8)
+	tab_associacao.add_child(associacao_host)
 
 
 func _criar_aba_faccoes() -> void:
@@ -605,8 +632,10 @@ func _atualizar_aba_atual() -> void:
 				TutorialManager.disparar_tutorial_contextual("nen_arvore")
 		"Hatsu":
 			_atualizar_conteudo_hatsu()
-		"Licença":
+		"Licença", "Licença Hunter":
 			_atualizar_conteudo_licenca()
+		"Site Associação", "Associação":
+			_atualizar_conteudo_associacao()
 		"Facções":
 			_atualizar_conteudo_faccoes()
 		"Guia Hunter":
@@ -652,9 +681,25 @@ func _finalizar_conteudo_mapa(mini: Node) -> void:
 func obter_indice_aba(nome: String) -> int:
 	if tab_container == null:
 		return 0
+	var alvo := nome.strip_edges()
+	# Aliases legados (atalhos L / menus antigos)
+	var aliases: Dictionary = {
+		"Licença": "Licença Hunter",
+		"License": "Licença Hunter",
+		"Associação": "Site Associação",
+		"Associacao": "Site Associação",
+		"Bestiário": "Site Associação",
+		"Bestiario": "Site Associação",
+	}
+	if aliases.has(alvo):
+		alvo = str(aliases[alvo])
 	for i in range(tab_container.get_tab_count()):
 		var ctrl = tab_container.get_tab_control(i)
-		if ctrl != null and ctrl.name == nome:
+		if ctrl != null and ctrl.name == alvo:
+			return i
+	for i in range(tab_container.get_tab_count()):
+		var ctrl2 = tab_container.get_tab_control(i)
+		if ctrl2 != null and str(ctrl2.name).to_lower().contains(alvo.to_lower()):
 			return i
 	return 0
 
@@ -1223,23 +1268,429 @@ func _mostrar_requisitos_slot_menu(slot_id: int) -> void:
 
 
 func _atualizar_conteudo_licenca() -> void:
-	if lbl_license_info == null:
+	if license_host == null:
 		return
-	var tem = PlayerData.tem_item(StringName("licenca_hunter"))
-	if tem:
-		lbl_license_info.text = (
-			"🏆 LICENÇA HUNTER OFICIAL\n\n" +
-			"Portador: %s\n" +
-			"Status: Caçador Licenciado de 1 Estrela\n" +
-			"Benefícios: Acesso irrestrito a 95%% dos países e redes de informação confidenciais."
-		) % PlayerData.nome_personagem
-		lbl_license_info.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	for c in license_host.get_children():
+		c.queue_free()
+
+	var tem_licenca: bool = PlayerData != null and PlayerData.tem_item(StringName("licenca_hunter"))
+	var card := _montar_cartao_licenca_hunter(tem_licenca)
+	license_host.add_child(card)
+
+	# Painel auxiliar: Jenny + reputação Associação + afinidade
+	var side := PanelContainer.new()
+	side.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_EMERALD, 4))
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 8)
+	m.add_theme_constant_override("margin_right", 8)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_bottom", 6)
+	side.add_child(m)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 4)
+	m.add_child(vb)
+
+	var jenny: int = 0
+	if Economy != null and Economy.has_method("obter_gold"):
+		jenny = int(Economy.obter_gold())
+	elif Economy != null and "gold" in Economy:
+		jenny = int(Economy.gold)
+	elif PlayerData != null:
+		jenny = int(PlayerData.attributes.get("gold", 0))
+
+	vb.add_child(_lbl_hx("Jenny: %d J" % jenny, HunterUIStyle.COLOR_HX_GOLD, 9))
+	vb.add_child(_lbl_hx(_texto_afinidade_licenca(), HunterUIStyle.COLOR_HX_EMERALD, 8))
+
+	if ReputationSystem != null:
+		var rep_assoc: int = int(ReputationSystem.obter_reputacao_str("associacao_hunter"))
+		var bar := ProgressBar.new()
+		bar.min_value = -1000
+		bar.max_value = 1000
+		bar.value = clampi(rep_assoc, -1000, 1000)
+		bar.custom_minimum_size = Vector2(0, 12)
+		bar.show_percentage = false
+		HunterUIStyle.aplicar_estilo_progress_bar(bar, HunterUIStyle.COLOR_HX_EMERALD)
+		vb.add_child(_lbl_hx("Reputação — Associação Hunter: %d" % rep_assoc, HunterUIStyle.COLOR_HX_TEXT_MUTED, 7))
+		vb.add_child(bar)
+
+	if not tem_licenca:
+		vb.add_child(_lbl_hx(
+			"Sem licença oficial: conclua o Exame ou derrote o Guardião das Ruínas de Zaban.",
+			HunterUIStyle.COLOR_HX_TEXT_MUTED,
+			7
+		))
+
+	license_host.add_child(side)
+
+
+func _texto_afinidade_licenca() -> String:
+	if PlayerData == null:
+		return "Afinidade de Nen: Desconhecida — Realize o Teste da Água"
+	if not PlayerData.nen_affinity_revealed:
+		return "Afinidade de Nen: Desconhecida — Realize o Teste da Água"
+	return "Afinidade de Nen: %s" % PlayerData.obter_nome_afinidade_exibivel()
+
+
+func _montar_cartao_licenca_hunter(tem_licenca: bool) -> PanelContainer:
+	var pc := PanelContainer.new()
+	pc.custom_minimum_size = Vector2(460, 150)
+	pc.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_hxh(
+		HunterUIStyle.COLOR_HX_GOLD if tem_licenca else HunterUIStyle.COLOR_HX_TEXT_MUTED,
+		6
+	))
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 10)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_right", 10)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	pc.add_child(margin)
+
+	var root_hb := HBoxContainer.new()
+	root_hb.add_theme_constant_override("separation", 12)
+	margin.add_child(root_hb)
+
+	# Retrato
+	var foto := PanelContainer.new()
+	foto.custom_minimum_size = Vector2(64, 78)
+	var st_foto := StyleBoxFlat.new()
+	st_foto.bg_color = Color(0.05, 0.06, 0.08, 1)
+	st_foto.border_width_left = 1
+	st_foto.border_width_top = 1
+	st_foto.border_width_right = 1
+	st_foto.border_width_bottom = 1
+	st_foto.border_color = HunterUIStyle.COLOR_HX_EMERALD
+	st_foto.corner_radius_top_left = 3
+	st_foto.corner_radius_top_right = 3
+	st_foto.corner_radius_bottom_right = 3
+	st_foto.corner_radius_bottom_left = 3
+	foto.add_theme_stylebox_override("panel", st_foto)
+	var tex := TextureRect.new()
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tex.custom_minimum_size = Vector2(60, 74)
+	var spr = _obter_textura_retrato_jogador()
+	if spr != null:
+		tex.texture = spr
 	else:
-		lbl_license_info.text = (
-			"🔒 LICENÇA NÃO OBTIDA\n\n" +
-			"Derrote o Guardião Ancestral das Ruínas de Zaban ou complete o Exame Hunter para obter sua licença."
-		)
-		lbl_license_info.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_MUTED)
+		var placeholder := Label.new()
+		placeholder.text = "H"
+		placeholder.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		placeholder.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		placeholder.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_GOLD)
+		placeholder.add_theme_font_size_override("font_size", 22)
+		foto.add_child(placeholder)
+	if spr != null:
+		foto.add_child(tex)
+	root_hb.add_child(foto)
+
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override("separation", 3)
+	root_hb.add_child(vb)
+
+	var nome := "Hunter"
+	if PlayerData != null and not str(PlayerData.nome_personagem).is_empty():
+		nome = str(PlayerData.nome_personagem)
+	vb.add_child(_lbl_hx("HUNTER ASSOCIATION", HunterUIStyle.COLOR_HX_GOLD, 7))
+	vb.add_child(_lbl_hx(nome, HunterUIStyle.COLOR_HX_TEXT, 11))
+
+	var slot := 1
+	if SaveManager != null:
+		slot = int(SaveManager.current_slot)
+	elif PlayerData != null and "slot_ativo" in PlayerData:
+		slot = int(PlayerData.slot_ativo)
+	var serial := "HA-%03d-%04d" % [287, clampi(slot, 1, 9999)]
+	vb.add_child(_lbl_hx("Série / Save: %s" % serial, HunterUIStyle.COLOR_HX_TEXT_MUTED, 8))
+
+	var estrelas := 0
+	if BountySystem != null and BountySystem.has_method("obter_estrelas_hunter"):
+		estrelas = int(BountySystem.obter_estrelas_hunter())
+	elif PlayerData != null:
+		estrelas = int(PlayerData.attributes.get("hunter_stars", 0))
+	estrelas = clampi(estrelas, 0, 3)
+	var star_txt := "☆☆☆"
+	match estrelas:
+		1: star_txt = "★☆☆  Star Hunter"
+		2: star_txt = "★★☆  Double Star"
+		3: star_txt = "★★★  Triple Star"
+		_: star_txt = "☆☆☆  Licensed Prospect" if tem_licenca else "— Sem patente"
+	vb.add_child(_lbl_hx(star_txt, HunterUIStyle.COLOR_HX_EMERALD, 9))
+
+	var status_l := "PORTADOR OFICIAL" if tem_licenca else "CANDIDATO / NÃO LICENCIADO"
+	vb.add_child(_lbl_hx(status_l, HunterUIStyle.COLOR_HX_GOLD if tem_licenca else HunterUIStyle.COLOR_HX_TEXT_MUTED, 7))
+	return pc
+
+
+func _obter_textura_retrato_jogador() -> Texture2D:
+	var ply = get_tree().get_first_node_in_group("player") if get_tree() != null else null
+	if ply == null:
+		return null
+	var spr = ply.get_node_or_null("AnimatedSprite2D")
+	if spr == null:
+		spr = ply.get_node_or_null("Sprite2D")
+	if spr is AnimatedSprite2D and (spr as AnimatedSprite2D).sprite_frames != null:
+		var frames: SpriteFrames = (spr as AnimatedSprite2D).sprite_frames
+		var anim := (spr as AnimatedSprite2D).animation
+		if frames.has_animation(anim) and frames.get_frame_count(anim) > 0:
+			return frames.get_frame_texture(anim, 0)
+	if spr is Sprite2D and (spr as Sprite2D).texture != null:
+		return (spr as Sprite2D).texture
+	return null
+
+
+func _lbl_hx(texto: String, cor: Color, size: int) -> Label:
+	var lbl := Label.new()
+	lbl.text = texto
+	lbl.add_theme_font_size_override("font_size", size)
+	lbl.add_theme_color_override("font_color", cor)
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return lbl
+
+
+func _atualizar_conteudo_associacao() -> void:
+	if associacao_host == null:
+		return
+	for c in associacao_host.get_children():
+		c.queue_free()
+
+	# Terminal header
+	var hdr := PanelContainer.new()
+	hdr.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_EMERALD, 4))
+	var hm := MarginContainer.new()
+	hm.add_theme_constant_override("margin_left", 8)
+	hm.add_theme_constant_override("margin_right", 8)
+	hm.add_theme_constant_override("margin_top", 6)
+	hm.add_theme_constant_override("margin_bottom", 6)
+	hdr.add_child(hm)
+	var hv := VBoxContainer.new()
+	hm.add_child(hv)
+	hv.add_child(_lbl_hx("// HUNTER ASSOCIATION NET — TERMINAL SEGURO", HunterUIStyle.COLOR_HX_EMERALD, 9))
+	hv.add_child(_lbl_hx("Progresso de Sagas · Contratos · Bestiário de Campo", HunterUIStyle.COLOR_HX_TEXT_MUTED, 7))
+	associacao_host.add_child(hdr)
+
+	associacao_host.add_child(_secao_sagas_checklist())
+	associacao_host.add_child(_secao_contratos_ativos())
+	associacao_host.add_child(_secao_bestiario())
+
+
+func _secao_sagas_checklist() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_GOLD, 4))
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 8)
+	m.add_theme_constant_override("margin_right", 8)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_bottom", 6)
+	p.add_child(m)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 3)
+	m.add_child(vb)
+	vb.add_child(_lbl_hx("9 SAGAS — CHECKLIST DE MARCOS", HunterUIStyle.COLOR_HX_GOLD, 8))
+
+	var cur_saga := 1
+	var max_unlock := 1
+	var completed: Array = []
+	if StoryManager != null:
+		if StoryManager.has_method("get_current_saga_id"):
+			cur_saga = int(StoryManager.get_current_saga_id())
+		elif "current_saga" in StoryManager:
+			cur_saga = int(StoryManager.current_saga)
+		max_unlock = int(StoryManager.max_saga_unlocked)
+		completed = StoryManager.completed_sagas.duplicate()
+
+	for sid in range(1, 10):
+		var nome := "Saga %d" % sid
+		if StoryManager != null and StoryManager.SAGAS_CANONICAS.has(sid):
+			nome = str(StoryManager.SAGAS_CANONICAS[sid])
+		var mark := "[ ]"
+		var cor := HunterUIStyle.COLOR_HX_TEXT_MUTED
+		if completed.has(sid) or (completed is Array and sid in completed):
+			mark = "[✓]"
+			cor = HunterUIStyle.COLOR_HX_EMERALD
+		elif sid == cur_saga:
+			mark = "[►]"
+			cor = HunterUIStyle.COLOR_HX_GOLD
+		elif sid <= max_unlock:
+			mark = "[·]"
+			cor = HunterUIStyle.COLOR_HX_TEXT
+		vb.add_child(_lbl_hx("%s  %d. %s" % [mark, sid, nome], cor, 7))
+	return p
+
+
+func _secao_contratos_ativos() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_EMERALD, 4))
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 8)
+	m.add_theme_constant_override("margin_right", 8)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_bottom", 6)
+	p.add_child(m)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 3)
+	m.add_child(vb)
+	vb.add_child(_lbl_hx("CONTRATOS ATIVOS", HunterUIStyle.COLOR_HX_EMERALD, 8))
+
+	var listed := 0
+	if BountySystem != null:
+		if BountySystem.has_method("obter_contratos_diarios"):
+			for q in BountySystem.obter_contratos_diarios():
+				var aceito := BountySystem.is_contrato_diario_aceito(q) if BountySystem.has_method("is_contrato_diario_aceito") else false
+				if not aceito:
+					continue
+				var qnome := _nome_quest_seguro(q)
+				vb.add_child(_lbl_hx("• [Diário] %s" % qnome, HunterUIStyle.COLOR_HX_TEXT, 7))
+				listed += 1
+		if BountySystem.has_method("obter_contrato_star_hunter"):
+			var star_q = BountySystem.obter_contrato_star_hunter()
+			var star_on := false
+			if BountySystem.has_method("is_star_aceito"):
+				star_on = bool(BountySystem.is_star_aceito())
+			if star_on and star_q != null:
+				vb.add_child(_lbl_hx("• [★] %s" % _nome_quest_seguro(star_q), HunterUIStyle.COLOR_HX_GOLD, 7))
+				listed += 1
+		for cid in BountySystem.active_bounty_contracts.keys():
+			var c: Dictionary = BountySystem.active_bounty_contracts[cid]
+			var cn := str(c.get("nome", c.get("title", cid)))
+			var st := str(c.get("status", "ativo"))
+			vb.add_child(_lbl_hx("• %s (%s)" % [cn, st], HunterUIStyle.COLOR_HX_TEXT, 7))
+			listed += 1
+			if listed >= 8:
+				break
+
+	if listed == 0:
+		vb.add_child(_lbl_hx("Nenhum contrato ativo. Visite o quadro da Associação.", HunterUIStyle.COLOR_HX_TEXT_MUTED, 7))
+	return p
+
+
+func _secao_bestiario() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_GOLD, 4))
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 8)
+	m.add_theme_constant_override("margin_right", 8)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_bottom", 6)
+	p.add_child(m)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 4)
+	m.add_child(vb)
+	vb.add_child(_lbl_hx("BESTIÁRIO DE CAMPO", HunterUIStyle.COLOR_HX_GOLD, 8))
+
+	var entries: Array = []
+	if CollectionManager != null and CollectionManager.has_method("obter_bestiario_ordenado"):
+		entries = CollectionManager.obter_bestiario_ordenado()
+	# Fallback: bosses do códex
+	if entries.is_empty() and CollectionManager != null:
+		for bid in CollectionManager.get_all_items("bosses"):
+			entries.append({"id": str(bid), "kills": 1})
+
+	if entries.is_empty():
+		vb.add_child(_lbl_hx("Nenhuma entrada. Derrote inimigos para registrar leituras de combate.", HunterUIStyle.COLOR_HX_TEXT_MUTED, 7))
+		return p
+
+	var shown := 0
+	for e in entries:
+		var eid := str(e.get("id", ""))
+		var kills := int(e.get("kills", 0))
+		var nome := eid
+		var drops_txt := "—"
+		var tip := "Observe telegraphs e mantenha distância no windup."
+		if DataManager != null:
+			var ed = DataManager.get_enemy(eid)
+			if ed != null:
+				nome = str(ed.enemy_name) if "enemy_name" in ed else eid
+				var role := str(ed.role) if "role" in ed else ""
+				var weak: Array = ed.weakness_tags if "weakness_tags" in ed else []
+				if not weak.is_empty():
+					tip = "Fraquezas: %s" % ", ".join(PackedStringArray(weak))
+				elif not role.is_empty():
+					tip = _dica_por_role(role)
+				if "loot_table" in ed and ed.loot_table != null:
+					drops_txt = "loot table"
+				# Drops via registry dict fallback
+		# Tenta drops do registro bruto
+		if DataManager != null and DataManager.has_method("get_all_enemies"):
+			pass
+		var drop_list: PackedStringArray = []
+		var raw = _buscar_drops_inimigo(eid)
+		for d in raw:
+			drop_list.append(str(d))
+		if not drop_list.is_empty():
+			drops_txt = ", ".join(drop_list)
+
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(
+			HunterUIStyle.COLOR_HX_EMERALD if kills >= 5 else HunterUIStyle.COLOR_HX_TEXT_MUTED, 3
+		))
+		var cm := MarginContainer.new()
+		cm.add_theme_constant_override("margin_left", 6)
+		cm.add_theme_constant_override("margin_right", 6)
+		cm.add_theme_constant_override("margin_top", 4)
+		cm.add_theme_constant_override("margin_bottom", 4)
+		card.add_child(cm)
+		var cv := VBoxContainer.new()
+		cm.add_child(cv)
+		cv.add_child(_lbl_hx("%s  ×%d" % [nome, kills], HunterUIStyle.COLOR_HX_TEXT, 8))
+		cv.add_child(_lbl_hx("Drops: %s" % drops_txt, HunterUIStyle.COLOR_HX_TEXT_MUTED, 6))
+		cv.add_child(_lbl_hx("Leitura: %s" % tip, HunterUIStyle.COLOR_HX_EMERALD, 6))
+		vb.add_child(card)
+		shown += 1
+		if shown >= 12:
+			break
+	return p
+
+
+func _dica_por_role(role: String) -> String:
+	match role.to_lower():
+		"fast":
+			return "Alvo ágil — use Gyo no timing e punição pós-dash."
+		"tank", "bruiser":
+			return "Alta defesa — quebre postura / stagger antes do burst."
+		"ranged":
+			return "Mantém distância — feche gap com dash e Zetsu se necessário."
+		"swarm":
+			return "Grupo — AoE / En para não ser cercado."
+		"boss":
+			return "Chefe — memorize fases e telegraphs; não greed no fúria."
+		_:
+			return "Leia o windup e responda com Ten/Ren conforme a abertura."
+
+
+func _nome_quest_seguro(q: Variant) -> String:
+	if q == null:
+		return "Contrato"
+	if q is Dictionary:
+		return str(q.get("nome", q.get("title", q.get("quest_name", "Contrato"))))
+	if typeof(q) == TYPE_OBJECT:
+		if "quest_name" in q:
+			return str(q.quest_name)
+		if "name" in q:
+			return str(q.name)
+	return str(q)
+
+
+func _buscar_drops_inimigo(enemy_id: String) -> Array:
+	var out: Array = []
+	if DataManager == null:
+		return out
+	var ed = DataManager.get_enemy(enemy_id)
+	if ed == null:
+		return out
+	var drops: Array = []
+	if "drop_table" in ed and ed.drop_table is Array:
+		drops = ed.drop_table
+	elif "drops" in ed and ed.drops is Array:
+		drops = ed.drops
+	for d in drops:
+		if d is Dictionary:
+			out.append(str(d.get("item_id", d.get("id", "?"))))
+		else:
+			out.append(str(d))
+		if out.size() >= 4:
+			break
+	return out
 
 
 func _atualizar_conteudo_faccoes() -> void:
@@ -1463,5 +1914,26 @@ func _atualizar_conteudo_guia() -> void:
 func abrir() -> void:
 	visible = true
 	_atualizar_aba_atual()
+	_animar_abertura()
 	if TutorialManager != null:
 		TutorialManager.notificar_menu_aberto("HunterMenu")
+
+
+func _animar_abertura() -> void:
+	if panel_main == null:
+		return
+	if _open_tween != null and _open_tween.is_valid():
+		_open_tween.kill()
+	panel_main.pivot_offset = panel_main.size * 0.5
+	if panel_main.size.length() < 1.0:
+		panel_main.pivot_offset = panel_main.custom_minimum_size * 0.5
+	panel_main.modulate = Color(1, 1, 1, 0)
+	panel_main.scale = Vector2(0.94, 0.94)
+	if root_dim != null:
+		root_dim.modulate = Color(1, 1, 1, 0)
+	_open_tween = create_tween()
+	_open_tween.set_parallel(true)
+	_open_tween.tween_property(panel_main, "modulate:a", 1.0, OPEN_TWEEN_SEC).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_open_tween.tween_property(panel_main, "scale", Vector2.ONE, OPEN_TWEEN_SEC).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	if root_dim != null:
+		_open_tween.tween_property(root_dim, "modulate:a", 1.0, OPEN_TWEEN_SEC * 0.8)
