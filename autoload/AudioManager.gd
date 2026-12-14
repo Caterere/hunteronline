@@ -9,17 +9,32 @@ const AudioSynthScript = preload("res://autoload/AudioSynth.gd")
 #
 # Gerenciador global de áudio e trilhas sonoras oficiais de Hunter x Hunter.
 # Recursos:
-# - Crossfade suave e progressivo entre faixas com dois AudioStreamPlayers.
-# - Rotação e seleção de músicas do início do anime para o Lobby e Menus.
-# - Mapeamento canônico das OSTs para cada um dos 9 Arcos do Modo História.
-# - Mapeamento temático e dramático para cada uma das 50 Missões Paralelas.
-# - Troca dinâmica de música ao entrar na onda do Chefe (Boss).
-# - Auto-detecção de transições de cena/mapas.
-# - Controle independente de volume de Música, SFX e Master.
+# - Buses Godot: Music / SFX / Ambient (volume via AudioServer + linear_to_db).
+# - Crossfade A/B 1.2s entre modos Hub / Exploração / Combate / Boss.
+# - Pool de AudioStreamPlayer com pitch variado (play_sfx_varied).
+# - Low-pass dinâmico em Music+Ambient durante Zetsu.
+# - Hooks globais de hover/click em BaseButton.
+# - Mapeamento canônico OST (9 arcos + 50 PQs) e ambient por bioma.
 #
 # ============================================================
 
 signal musica_alterada(track_id: String, track_name: String)
+signal music_mode_changed(mode: String)
+
+enum MusicMode { HUB, EXPLORATION, COMBAT, BOSS }
+
+const BUS_MUSIC := "Music"
+const BUS_SFX := "SFX"
+const BUS_AMBIENT := "Ambient"
+const BUS_MASTER := "Master"
+const MUSIC_MODE_FADE := 1.2
+const COMBAT_HOLD_SEC := 8.0
+const COMBAT_TRACK_ID := "riot"
+const SFX_POOL_SIZE := 16
+const ZETSU_CUTOFF_HZ := 800.0
+const ZETSU_CUTOFF_OPEN_HZ := 20500.0
+const ZETSU_FILTER_FADE := 0.45
+const UI_AUDIO_META := "_hunter_ui_audio_wired"
 
 var player_a: AudioStreamPlayer
 var player_b: AudioStreamPlayer
@@ -40,6 +55,17 @@ var last_detected_scene_path: String = ""
 var current_ambient_id: String = ""
 var ambient_player: AudioStreamPlayer = null
 var ambient_fade_tween: Tween = null
+
+var current_music_mode: int = MusicMode.EXPLORATION
+var _base_track_id: String = ""
+var _combat_hold_left: float = 0.0
+var _sfx_pool: Array[AudioStreamPlayer] = []
+var _sfx_pool_cursor: int = 0
+var _zetsu_lpf_music: AudioEffectLowPassFilter = null
+var _zetsu_lpf_ambient: AudioEffectLowPassFilter = null
+var _zetsu_filter_active: bool = false
+var _zetsu_filter_tween: Tween = null
+var _ui_tree_wired: bool = false
 
 # Dicionário de caminhos oficiais das faixas da pasta osts/
 const TRACKS: Dictionary = {
@@ -296,34 +322,80 @@ const AUDIO_SETTINGS_PATH := "user://audio_settings.cfg"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	
-	# Inicializar os dois canais de áudio para crossfade suave
+	_garantir_buses()
+	_garantir_zetsu_filters()
+
+	# Canais A/B de música no bus Music
 	player_a = AudioStreamPlayer.new()
 	player_a.name = "MusicPlayer_A"
-	player_a.bus = "Master"
+	player_a.bus = BUS_MUSIC
 	add_child(player_a)
 
 	player_b = AudioStreamPlayer.new()
 	player_b.name = "MusicPlayer_B"
-	player_b.bus = "Master"
+	player_b.bus = BUS_MUSIC
 	add_child(player_b)
-	
+
 	player_a.finished.connect(_on_musica_finalizada)
 	player_b.finished.connect(_on_musica_finalizada)
 
-	# Canal de ambient (bioma) — independente da OST
+	# Ambient no bus Ambient
 	ambient_player = AudioStreamPlayer.new()
 	ambient_player.name = "AmbientPlayer"
-	ambient_player.bus = "Master"
+	ambient_player.bus = BUS_AMBIENT
 	ambient_player.volume_db = -80.0
 	add_child(ambient_player)
 
+	_inicializar_sfx_pool()
 	carregar_preferencias_audio()
-
-	# Conectar ao EventBus para disparar SFX automaticamente
 	_conectar_eventos_audio()
-	
-	print("[AudioManager] Inicializado com 28 faixas canônicas, ambient por bioma e Síntese Procedural de SFX.")
+	_conectar_ui_audio_hooks()
+
+	print("[AudioManager] Dinâmico: buses Music/SFX/Ambient, pool SFX, modos BGM, Zetsu LPF, UI hooks.")
+
+
+func _garantir_buses() -> void:
+	# Garante layout mesmo se default_bus_layout.tres não carregar (headless / CI).
+	for bus_name in [BUS_MUSIC, BUS_SFX, BUS_AMBIENT]:
+		if AudioServer.get_bus_index(bus_name) >= 0:
+			continue
+		var idx: int = AudioServer.bus_count
+		AudioServer.add_bus(idx)
+		AudioServer.set_bus_name(idx, bus_name)
+		AudioServer.set_bus_send(idx, BUS_MASTER)
+
+
+func _garantir_zetsu_filters() -> void:
+	_zetsu_lpf_music = _obter_ou_criar_lpf(BUS_MUSIC)
+	_zetsu_lpf_ambient = _obter_ou_criar_lpf(BUS_AMBIENT)
+	_aplicar_cutoff_zetsu(ZETSU_CUTOFF_OPEN_HZ, true)
+
+
+func _obter_ou_criar_lpf(bus_name: String) -> AudioEffectLowPassFilter:
+	var bus_idx: int = AudioServer.get_bus_index(bus_name)
+	if bus_idx < 0:
+		return null
+	for i in range(AudioServer.get_bus_effect_count(bus_idx)):
+		var fx: AudioEffect = AudioServer.get_bus_effect(bus_idx, i)
+		if fx is AudioEffectLowPassFilter:
+			return fx as AudioEffectLowPassFilter
+	var lpf := AudioEffectLowPassFilter.new()
+	lpf.cutoff_hz = ZETSU_CUTOFF_OPEN_HZ
+	lpf.resonance = 0.55
+	AudioServer.add_bus_effect(bus_idx, lpf)
+	return lpf
+
+
+func _inicializar_sfx_pool() -> void:
+	_sfx_pool.clear()
+	for i in range(SFX_POOL_SIZE):
+		var p := AudioStreamPlayer.new()
+		p.name = "SFXPool_%02d" % i
+		p.bus = BUS_SFX
+		p.volume_db = 0.0
+		add_child(p)
+		_sfx_pool.append(p)
+	_sfx_pool_cursor = 0
 
 
 func _conectar_eventos_audio() -> void:
@@ -339,6 +411,34 @@ func _conectar_eventos_audio() -> void:
 		EventBus.item_obtained.connect(_on_item_obtained)
 	if not EventBus.enemy_staggered.is_connected(_on_enemy_staggered):
 		EventBus.enemy_staggered.connect(_on_enemy_staggered)
+	if not EventBus.nen_technique_activated.is_connected(_on_nen_technique_activated):
+		EventBus.nen_technique_activated.connect(_on_nen_technique_activated)
+	if not EventBus.nen_technique_deactivated.is_connected(_on_nen_technique_deactivated):
+		EventBus.nen_technique_deactivated.connect(_on_nen_technique_deactivated)
+	if not EventBus.enemy_spawned.is_connected(_on_enemy_spawned_audio):
+		EventBus.enemy_spawned.connect(_on_enemy_spawned_audio)
+	if not EventBus.boss_phase_changed.is_connected(_on_boss_phase_changed_audio):
+		EventBus.boss_phase_changed.connect(_on_boss_phase_changed_audio)
+
+
+func _on_nen_technique_activated(tech_name: String) -> void:
+	if str(tech_name).to_upper() == "ZETSU":
+		aplicar_filtro_zetsu(true)
+
+
+func _on_nen_technique_deactivated(tech_name: String) -> void:
+	if str(tech_name).to_upper() == "ZETSU":
+		aplicar_filtro_zetsu(false)
+
+
+func _on_enemy_spawned_audio(_enemy_id: String, _position: Vector2) -> void:
+	# Spawn próximo pode antecipar tensão; só estende hold se já em combate.
+	if current_music_mode == MusicMode.COMBAT:
+		_combat_hold_left = COMBAT_HOLD_SEC
+
+
+func _on_boss_phase_changed_audio(boss_name: String, _new_phase: int) -> void:
+	entrar_modo_musica("boss", boss_name)
 
 
 func _on_combat_hit_landed(atacante: Node, alvo: Node, _dano: int, is_crit: bool) -> void:
@@ -366,6 +466,9 @@ func _on_combat_hit_landed(atacante: Node, alvo: Node, _dano: int, is_crit: bool
 		elif es != null and "enemy_id" in es:
 			tocar_mob_voz("hurt", str(es.enemy_id), pos if tem_pos else Vector2.ZERO, tem_pos)
 
+	# Sobe tensão musical (Combate) sem sobrescrever Boss
+	_sinalizar_combate_audio()
+
 
 func _on_nen_level_up(_novo_nivel: int) -> void:
 	tocar_sfx_tipo("level_up", 1.20)
@@ -391,7 +494,7 @@ func _on_enemy_staggered(enemy_node: Node) -> void:
 		tocar_sfx_tipo("stagger_break", 1.10)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# Monitorar troca de cena e disparar música correspondente automaticamente
 	var cur_scene := get_tree().current_scene
 	if cur_scene != null:
@@ -400,16 +503,27 @@ func _process(_delta: float) -> void:
 			last_detected_scene_path = scene_path
 			_ao_mudar_cena_detectada(scene_path)
 
+	if current_music_mode == MusicMode.COMBAT and _combat_hold_left > 0.0:
+		_combat_hold_left = maxf(0.0, _combat_hold_left - delta)
+		if _combat_hold_left <= 0.0:
+			_restaurar_musica_base(MUSIC_MODE_FADE)
+
 
 func _ao_mudar_cena_detectada(scene_path: String) -> void:
 	print("[AudioManager] Nova cena detectada: ", scene_path)
+	_combat_hold_left = 0.0
 	if scene_path == "res://world/maps/parallel_quest_arena.tscn":
 		var pq_id = PlayerData.missao_paralela_ativa_id if PlayerData != null else 1
 		tocar_musica_missao_paralela(pq_id)
+		_definir_modo_musica(MusicMode.EXPLORATION, false)
 	elif scene_path == "res://world/lobby.tscn":
 		tocar_musica_lobby()
+		_definir_modo_musica(MusicMode.HUB, false)
 	else:
 		garantir_musica_cena(scene_path)
+		_definir_modo_musica(MusicMode.EXPLORATION, false)
+	if not current_track_id.is_empty():
+		_base_track_id = current_track_id
 	tocar_ambient_por_cena(scene_path)
 
 
@@ -430,7 +544,7 @@ func _resolver_track_id(id_ou_path: String) -> String:
 	return key
 
 
-func tocar_musica(id_ou_path: String, fade_duration: float = 1.0) -> void:
+func tocar_musica(id_ou_path: String, fade_duration: float = MUSIC_MODE_FADE) -> void:
 	if id_ou_path.is_empty():
 		return
 	var path: String = id_ou_path
@@ -463,7 +577,9 @@ func tocar_musica(id_ou_path: String, fade_duration: float = 1.0) -> void:
 
 	current_track_id = track_key
 	current_track_path = path
-	
+	if current_music_mode == MusicMode.HUB or current_music_mode == MusicMode.EXPLORATION:
+		_base_track_id = track_key
+
 	var title = TRACKS.get(track_key, {}).get("title", track_key)
 	print("[AudioManager] Tocando: [%s] (%s)" % [title, path])
 	musica_alterada.emit(track_key, title)
@@ -472,7 +588,7 @@ func tocar_musica(id_ou_path: String, fade_duration: float = 1.0) -> void:
 
 
 ## Alias legado usado por mapas Padokia / RegionConfig (`tocar_bgm`).
-func tocar_bgm(id_ou_path: String, fade_duration: float = 1.0) -> void:
+func tocar_bgm(id_ou_path: String, fade_duration: float = MUSIC_MODE_FADE) -> void:
 	tocar_musica(id_ou_path, fade_duration)
 
 
@@ -496,7 +612,7 @@ func garantir_musica_cena(scene_path: String) -> void:
 	var active_player: AudioStreamPlayer = player_a if active_player_is_a else player_b
 	if current_track_id == expected_id and active_player.playing:
 		return
-	tocar_musica(expected_id, 0.85)
+	tocar_musica(expected_id, MUSIC_MODE_FADE)
 
 
 func _inferir_track_por_path(scene_path: String) -> String:
@@ -562,17 +678,20 @@ func tocar_musica_lobby() -> void:
 	# Seleciona uma faixa nostálgica de início de jornada do anime
 	var track_id = LOBBY_TRACKS[lobby_playlist_index % LOBBY_TRACKS.size()]
 	lobby_playlist_index += 1
-	tocar_musica(track_id, 1.2)
+	_definir_modo_musica(MusicMode.HUB, false)
+	tocar_musica(track_id, MUSIC_MODE_FADE)
 
 
 func tocar_musica_arco(arco: int) -> void:
 	var track_id: String = ARC_TRACKS.get(arco, "the_world_of_adventurers")
-	tocar_musica(track_id, 1.0)
+	_definir_modo_musica(MusicMode.EXPLORATION, false)
+	tocar_musica(track_id, MUSIC_MODE_FADE)
 
 
 func tocar_musica_missao_paralela(pq_id: int) -> void:
 	var track_id: String = PARALLEL_QUEST_TRACKS.get(pq_id, "the_world_of_adventurers")
-	tocar_musica(track_id, 0.8)
+	_definir_modo_musica(MusicMode.EXPLORATION, false)
+	tocar_musica(track_id, MUSIC_MODE_FADE)
 
 
 func tocar_musica_por_cena(scene_path: String) -> void:
@@ -623,25 +742,25 @@ func obter_nome_musica_atual() -> String:
 func _executar_crossfade(novo_stream: AudioStream, fade_duration: float) -> void:
 	var outgoing_player: AudioStreamPlayer = player_a if active_player_is_a else player_b
 	var incoming_player: AudioStreamPlayer = player_b if active_player_is_a else player_a
-	
+
 	active_player_is_a = not active_player_is_a
-	
+
 	if fade_tween != null and fade_tween.is_valid():
 		fade_tween.kill()
 
-	var target_db: float = linear_to_db(clamp(music_volume_linear * master_volume_linear, 0.0001, 1.0))
-	
+	# Volume do usuário fica no bus Music; players usam 0 dB relativo no crossfade.
+	var target_db: float = 0.0
+
+	incoming_player.bus = BUS_MUSIC
 	incoming_player.stream = novo_stream
 	incoming_player.volume_db = -80.0
 	incoming_player.play()
-	
+
 	fade_tween = create_tween()
 	fade_tween.set_parallel(true)
-	
-	# Fade-in do novo canal
+
 	fade_tween.tween_property(incoming_player, "volume_db", target_db, fade_duration)
-	
-	# Fade-out do canal anterior
+
 	if outgoing_player.playing:
 		fade_tween.tween_property(outgoing_player, "volume_db", -80.0, fade_duration)
 		fade_tween.chain().tween_callback(func():
@@ -662,28 +781,53 @@ func _on_musica_finalizada() -> void:
 
 
 # ============================================================
-# CONTROLE DE VOLUME
+# CONTROLE DE VOLUME (buses + linear_to_db)
 # ============================================================
+
+func _aplicar_volume_bus(bus_name: String, linear: float) -> void:
+	var idx: int = AudioServer.get_bus_index(bus_name)
+	if idx < 0:
+		return
+	var v: float = clampf(linear, 0.0, 1.0)
+	if v <= 0.0001:
+		AudioServer.set_bus_mute(idx, true)
+		AudioServer.set_bus_volume_db(idx, -80.0)
+	else:
+		AudioServer.set_bus_mute(idx, false)
+		AudioServer.set_bus_volume_db(idx, linear_to_db(v))
+
+
+func _aplicar_todos_volumes_bus() -> void:
+	_aplicar_volume_bus(BUS_MASTER, master_volume_linear)
+	_aplicar_volume_bus(BUS_MUSIC, music_volume_linear)
+	_aplicar_volume_bus(BUS_SFX, sfx_volume_linear)
+	_aplicar_volume_bus(BUS_AMBIENT, ambient_volume_linear)
+
+
+func obter_volume_bus_db(bus_name: String) -> float:
+	var idx: int = AudioServer.get_bus_index(bus_name)
+	if idx < 0:
+		return -80.0
+	return AudioServer.get_bus_volume_db(idx)
+
 
 func definir_volume_musica(volume: float, persistir: bool = true) -> void:
 	music_volume_linear = clamp(volume, 0.0, 1.0)
-	var active_player: AudioStreamPlayer = player_a if active_player_is_a else player_b
-	if active_player != null and active_player.playing:
-		active_player.volume_db = linear_to_db(clamp(music_volume_linear * master_volume_linear, 0.0001, 1.0))
+	_aplicar_volume_bus(BUS_MUSIC, music_volume_linear)
 	if persistir:
 		salvar_preferencias_audio()
 
 
 func definir_volume_sfx(volume: float, persistir: bool = true) -> void:
 	sfx_volume_linear = clamp(volume, 0.0, 1.0)
+	_aplicar_volume_bus(BUS_SFX, sfx_volume_linear)
 	if persistir:
 		salvar_preferencias_audio()
 
 
 func definir_volume_master(volume: float, persistir: bool = true) -> void:
 	master_volume_linear = clamp(volume, 0.0, 1.0)
-	definir_volume_musica(music_volume_linear, false)
-	definir_volume_ambient(ambient_volume_linear, false)
+	_aplicar_volume_bus(BUS_MASTER, master_volume_linear)
 	if persistir:
 		salvar_preferencias_audio()
 
@@ -694,19 +838,23 @@ func obter_volumes() -> Dictionary:
 		"music": music_volume_linear,
 		"sfx": sfx_volume_linear,
 		"ambient": ambient_volume_linear,
+		"master_db": obter_volume_bus_db(BUS_MASTER),
+		"music_db": obter_volume_bus_db(BUS_MUSIC),
+		"sfx_db": obter_volume_bus_db(BUS_SFX),
+		"ambient_db": obter_volume_bus_db(BUS_AMBIENT),
 	}
 
 
 func carregar_preferencias_audio() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(AUDIO_SETTINGS_PATH) != OK:
+		_aplicar_todos_volumes_bus()
 		return
 	master_volume_linear = clamp(float(cfg.get_value("audio", "master", master_volume_linear)), 0.0, 1.0)
 	music_volume_linear = clamp(float(cfg.get_value("audio", "music", music_volume_linear)), 0.0, 1.0)
 	sfx_volume_linear = clamp(float(cfg.get_value("audio", "sfx", sfx_volume_linear)), 0.0, 1.0)
 	ambient_volume_linear = clamp(float(cfg.get_value("audio", "ambient", ambient_volume_linear)), 0.0, 1.0)
-	definir_volume_musica(music_volume_linear, false)
-	definir_volume_ambient(ambient_volume_linear, false)
+	_aplicar_todos_volumes_bus()
 
 
 func salvar_preferencias_audio() -> void:
@@ -720,18 +868,46 @@ func salvar_preferencias_audio() -> void:
 
 
 # ============================================================
-# EFEITOS SONOROS (SFX)
+# EFEITOS SONOROS (SFX) — pool + pitch variation
 # ============================================================
+
+## Pool global: pitch aleatório para ataques/passos/hits/UI sem cortar uns aos outros.
+func play_sfx_varied(
+	stream: AudioStream,
+	pitch_min: float = 0.92,
+	pitch_max: float = 1.08,
+	volume_db: float = 0.0
+) -> AudioStreamPlayer:
+	if stream == null:
+		return null
+	if _sfx_pool.is_empty():
+		_inicializar_sfx_pool()
+	var p: AudioStreamPlayer = _sfx_pool[_sfx_pool_cursor % _sfx_pool.size()]
+	_sfx_pool_cursor = (_sfx_pool_cursor + 1) % maxi(1, _sfx_pool.size())
+	p.stop()
+	p.bus = BUS_SFX
+	p.stream = stream
+	p.pitch_scale = randf_range(minf(pitch_min, pitch_max), maxf(pitch_min, pitch_max))
+	p.volume_db = volume_db
+	p.play()
+	return p
+
+
+## Alias PT para a API de pitch variado.
+func tocar_sfx_variado(
+	stream: AudioStream,
+	pitch_min: float = 0.92,
+	pitch_max: float = 1.08,
+	volume_db: float = 0.0
+) -> AudioStreamPlayer:
+	return play_sfx_varied(stream, pitch_min, pitch_max, volume_db)
+
 
 func tocar_sfx(stream: AudioStream, volume_scale: float = 1.0) -> void:
 	if stream == null:
 		return
-	var p := AudioStreamPlayer.new()
-	p.stream = stream
-	p.volume_db = linear_to_db(clamp(sfx_volume_linear * master_volume_linear * volume_scale, 0.0001, 1.0))
-	add_child(p)
-	p.play()
-	p.finished.connect(func(): p.queue_free())
+	var vol_db: float = linear_to_db(clamp(volume_scale, 0.0001, 2.0))
+	play_sfx_varied(stream, 0.92, 1.08, vol_db)
 
 
 func tocar_sfx_path(path: String, volume_scale: float = 1.0) -> void:
@@ -758,10 +934,11 @@ func tocar_sfx_posicional(tipo: String, world_pos: Vector2, volume_scale: float 
 		return
 	var p := AudioStreamPlayer2D.new()
 	p.stream = stream
-	p.volume_db = linear_to_db(clamp(sfx_volume_linear * master_volume_linear * volume_scale, 0.0001, 1.0))
+	p.volume_db = linear_to_db(clamp(volume_scale, 0.0001, 2.0))
+	p.pitch_scale = randf_range(0.92, 1.08)
 	p.max_distance = 480.0
 	p.attenuation = 1.2
-	p.bus = "Master"
+	p.bus = BUS_SFX
 	var root := get_tree().current_scene if get_tree() != null else null
 	if root == null:
 		tocar_sfx(stream, volume_scale)
@@ -827,20 +1004,19 @@ func tocar_hatsu_categoria(categoria: String) -> void:
 		tocar_sfx_tipo("hatsu_cast", 1.0)
 
 func tocar_musica_boss(boss_nome: String = "") -> void:
-	var b := boss_nome.to_lower()
-	if "chrollo" in b or "kuroro" in b:
-		tocar_musica("lacrimosa", 1.5)
-	elif "meruem" in b or "rei" in b:
-		tocar_musica("in_the_palace_agitato", 1.5)
-	elif "hisoka" in b:
-		tocar_musica("legend_of_the_martial_artist", 1.5)
-	elif "pitou" in b or "youpi" in b or "pouf" in b or "guarda" in b:
-		tocar_musica("kingdom_of_predators", 1.5)
-	else:
-		tocar_musica("riot", 1.5)
+	entrar_modo_musica("boss", boss_nome)
 
 func tocar_ui_click(is_confirm: bool = false) -> void:
-	tocar_sfx_tipo("ui_confirm" if is_confirm else "ui_click", 0.8)
+	# UI: pitch quase fixo (só micro-variação) para feedback limpo
+	var stream: AudioStreamWAV = AudioSynthScript.obter_sfx("ui_confirm" if is_confirm else "ui_click")
+	if stream != null:
+		play_sfx_varied(stream, 0.98, 1.02, linear_to_db(0.8))
+
+
+func tocar_ui_hover() -> void:
+	var stream: AudioStreamWAV = AudioSynthScript.obter_sfx("ui_hover")
+	if stream != null:
+		play_sfx_varied(stream, 0.97, 1.03, linear_to_db(0.45))
 
 
 # ============================================================
@@ -879,7 +1055,9 @@ func tocar_ambient(ambient_id: String, fade_duration: float = 1.2) -> void:
 	current_ambient_id = ambient_id
 	if ambient_fade_tween != null and ambient_fade_tween.is_valid():
 		ambient_fade_tween.kill()
-	var target_db: float = linear_to_db(clamp(ambient_volume_linear * master_volume_linear, 0.0001, 1.0))
+	ambient_player.bus = BUS_AMBIENT
+	# Volume do usuário no bus Ambient; player em 0 dB relativo.
+	var target_db: float = 0.0
 	ambient_player.stream = stream
 	ambient_player.volume_db = -80.0
 	ambient_player.play()
@@ -904,8 +1082,7 @@ func parar_ambient(fade_duration: float = 0.8) -> void:
 
 func definir_volume_ambient(volume: float, persistir: bool = true) -> void:
 	ambient_volume_linear = clamp(volume, 0.0, 1.0)
-	if ambient_player != null and ambient_player.playing:
-		ambient_player.volume_db = linear_to_db(clamp(ambient_volume_linear * master_volume_linear, 0.0001, 1.0))
+	_aplicar_volume_bus(BUS_AMBIENT, ambient_volume_linear)
 	if persistir:
 		salvar_preferencias_audio()
 
@@ -955,7 +1132,7 @@ func tocar_bark_mentor(mentor_id: String = "wing") -> void:
 
 
 ## Crossfade OST em story gate / checkpoint (usa canais BGM existentes)
-func crossfade_story_gate(arco: int = -1, fade_duration: float = 1.2) -> void:
+func crossfade_story_gate(arco: int = -1, fade_duration: float = MUSIC_MODE_FADE) -> void:
 	if arco >= 1:
 		tocar_musica_arco(arco)
 		return
@@ -969,4 +1146,222 @@ func crossfade_story_gate(arco: int = -1, fade_duration: float = 1.2) -> void:
 			tocar_musica_lobby()
 	else:
 		tocar_musica_lobby()
+
+
+# ============================================================
+# MODOS DINÂMICOS: Hub / Exploração / Combate / Boss
+# ============================================================
+
+func obter_modo_musica() -> String:
+	match current_music_mode:
+		MusicMode.HUB:
+			return "hub"
+		MusicMode.COMBAT:
+			return "combat"
+		MusicMode.BOSS:
+			return "boss"
+		_:
+			return "exploration"
+
+
+func entrar_modo_musica(mode: String, hint: String = "") -> void:
+	var m := mode.to_lower()
+	match m:
+		"hub":
+			_definir_modo_musica(MusicMode.HUB, true)
+			if hint.is_empty():
+				tocar_musica_lobby()
+			else:
+				tocar_musica(hint, MUSIC_MODE_FADE)
+		"exploration", "exploracao", "explore":
+			_definir_modo_musica(MusicMode.EXPLORATION, true)
+			var track := hint if not hint.is_empty() else _base_track_id
+			if track.is_empty():
+				track = "no_no_haru"
+			tocar_musica(track, MUSIC_MODE_FADE)
+		"combat", "combate":
+			_sinalizar_combate_audio(true)
+		"boss":
+			_definir_modo_musica(MusicMode.BOSS, true)
+			_combat_hold_left = 0.0
+			var b := hint.to_lower()
+			if "chrollo" in b or "kuroro" in b:
+				tocar_musica("lacrimosa", MUSIC_MODE_FADE)
+			elif "meruem" in b or "rei" in b:
+				tocar_musica("in_the_palace_agitato", MUSIC_MODE_FADE)
+			elif "hisoka" in b:
+				tocar_musica("legend_of_the_martial_artist", MUSIC_MODE_FADE)
+			elif "pitou" in b or "youpi" in b or "pouf" in b or "guarda" in b:
+				tocar_musica("kingdom_of_predators", MUSIC_MODE_FADE)
+			elif not hint.is_empty() and TRACKS.has(_resolver_track_id(hint)):
+				tocar_musica(hint, MUSIC_MODE_FADE)
+			else:
+				tocar_musica("riot", MUSIC_MODE_FADE)
+		_:
+			push_warning("[AudioManager] Modo musical desconhecido: %s" % mode)
+
+
+func _definir_modo_musica(mode: int, emit_signal_flag: bool = true) -> void:
+	if current_music_mode == mode:
+		return
+	current_music_mode = mode
+	if emit_signal_flag:
+		music_mode_changed.emit(obter_modo_musica())
+
+
+func _sinalizar_combate_audio(force_switch: bool = false) -> void:
+	if current_music_mode == MusicMode.BOSS:
+		return
+	_combat_hold_left = COMBAT_HOLD_SEC
+	if current_music_mode == MusicMode.COMBAT and not force_switch:
+		return
+	if current_track_id.is_empty() == false and current_music_mode != MusicMode.COMBAT:
+		if current_music_mode == MusicMode.HUB or current_music_mode == MusicMode.EXPLORATION:
+			_base_track_id = current_track_id
+	_definir_modo_musica(MusicMode.COMBAT, true)
+	if current_track_id != COMBAT_TRACK_ID:
+		tocar_musica(COMBAT_TRACK_ID, MUSIC_MODE_FADE)
+
+
+func _restaurar_musica_base(fade_duration: float = MUSIC_MODE_FADE) -> void:
+	if current_music_mode == MusicMode.BOSS:
+		return
+	var target_mode: int = MusicMode.EXPLORATION
+	var scene_path := ""
+	if get_tree() != null and get_tree().current_scene != null:
+		scene_path = str(get_tree().current_scene.scene_file_path)
+	if scene_path == "res://world/lobby.tscn":
+		target_mode = MusicMode.HUB
+	_definir_modo_musica(target_mode, true)
+	var track := _base_track_id
+	if track.is_empty() or track == COMBAT_TRACK_ID:
+		if not scene_path.is_empty() and SCENE_TRACKS.has(scene_path):
+			track = str(SCENE_TRACKS[scene_path])
+		elif target_mode == MusicMode.HUB:
+			tocar_musica_lobby()
+			return
+		else:
+			track = "no_no_haru"
+	tocar_musica(track, fade_duration)
+
+
+# ============================================================
+# ZETSU — LowPassFilter suave em Music + Ambient
+# ============================================================
+
+func aplicar_filtro_zetsu(ativo: bool) -> void:
+	_garantir_zetsu_filters()
+	_zetsu_filter_active = ativo
+	var target: float = ZETSU_CUTOFF_HZ if ativo else ZETSU_CUTOFF_OPEN_HZ
+	_tween_cutoff_zetsu(target)
+
+
+func esta_filtro_zetsu_ativo() -> bool:
+	return _zetsu_filter_active
+
+
+func obter_cutoff_zetsu_hz() -> float:
+	if _zetsu_lpf_music != null:
+		return _zetsu_lpf_music.cutoff_hz
+	return ZETSU_CUTOFF_OPEN_HZ
+
+
+func _aplicar_cutoff_zetsu(hz: float, enable_effect: bool = true) -> void:
+	if _zetsu_lpf_music != null:
+		_zetsu_lpf_music.cutoff_hz = hz
+	if _zetsu_lpf_ambient != null:
+		_zetsu_lpf_ambient.cutoff_hz = hz
+	_set_bus_effect_enabled(BUS_MUSIC, _zetsu_lpf_music, enable_effect)
+	_set_bus_effect_enabled(BUS_AMBIENT, _zetsu_lpf_ambient, enable_effect)
+
+
+func _set_bus_effect_enabled(bus_name: String, effect: AudioEffect, enabled: bool) -> void:
+	if effect == null:
+		return
+	var bus_idx: int = AudioServer.get_bus_index(bus_name)
+	if bus_idx < 0:
+		return
+	for i in range(AudioServer.get_bus_effect_count(bus_idx)):
+		if AudioServer.get_bus_effect(bus_idx, i) == effect:
+			AudioServer.set_bus_effect_enabled(bus_idx, i, enabled)
+			return
+
+
+func _tween_cutoff_zetsu(target_hz: float) -> void:
+	if _zetsu_lpf_music == null and _zetsu_lpf_ambient == null:
+		return
+	if _zetsu_filter_tween != null and _zetsu_filter_tween.is_valid():
+		_zetsu_filter_tween.kill()
+	_set_bus_effect_enabled(BUS_MUSIC, _zetsu_lpf_music, true)
+	_set_bus_effect_enabled(BUS_AMBIENT, _zetsu_lpf_ambient, true)
+	var start_hz: float = _zetsu_lpf_music.cutoff_hz if _zetsu_lpf_music != null else ZETSU_CUTOFF_OPEN_HZ
+	_zetsu_filter_tween = create_tween()
+	_zetsu_filter_tween.tween_method(_aplicar_cutoff_zetsu_tween, start_hz, target_hz, ZETSU_FILTER_FADE)
+
+
+func _aplicar_cutoff_zetsu_tween(hz: float) -> void:
+	_aplicar_cutoff_zetsu(hz, true)
+
+
+# ============================================================
+# UI HOOKS — hover / click em todos os BaseButton
+# ============================================================
+
+func _conectar_ui_audio_hooks() -> void:
+	if _ui_tree_wired:
+		return
+	var tree := get_tree()
+	if tree == null:
+		return
+	_ui_tree_wired = true
+	if not tree.node_added.is_connected(_on_node_added_ui_audio):
+		tree.node_added.connect(_on_node_added_ui_audio)
+	# Wire botões já existentes na árvore
+	call_deferred("_wire_existing_buttons")
+
+
+func _wire_existing_buttons() -> void:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+	_wire_buttons_recursive(tree.root)
+
+
+func _wire_buttons_recursive(node: Node) -> void:
+	if node is BaseButton:
+		registrar_botao_ui(node as BaseButton)
+	for child in node.get_children():
+		_wire_buttons_recursive(child)
+
+
+func _on_node_added_ui_audio(node: Node) -> void:
+	if node is BaseButton:
+		call_deferred("registrar_botao_ui", node)
+
+
+func registrar_botao_ui(btn: BaseButton) -> void:
+	if btn == null or not is_instance_valid(btn):
+		return
+	if btn.get_meta(UI_AUDIO_META, false):
+		return
+	btn.set_meta(UI_AUDIO_META, true)
+	if not btn.mouse_entered.is_connected(_on_ui_button_hover):
+		btn.mouse_entered.connect(_on_ui_button_hover.bind(btn))
+	if not btn.pressed.is_connected(_on_ui_button_pressed):
+		btn.pressed.connect(_on_ui_button_pressed.bind(btn))
+	# Foco teclado / gamepad
+	if btn.has_signal("focus_entered") and not btn.focus_entered.is_connected(_on_ui_button_hover):
+		btn.focus_entered.connect(_on_ui_button_hover.bind(btn))
+
+
+func _on_ui_button_hover(btn: BaseButton = null) -> void:
+	if btn != null and (btn.disabled or not btn.visible):
+		return
+	tocar_ui_hover()
+
+
+func _on_ui_button_pressed(btn: BaseButton = null) -> void:
+	if btn != null and btn.disabled:
+		return
+	tocar_ui_click(false)
 

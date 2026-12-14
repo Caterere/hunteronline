@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ctestdynaudio01"]
+
+[ext_resource type="Script" path="res://scratch/test_dynamic_audio_system_suite.gd" id="1"]
+
+[node name="TestDynamicAudioSystem" type="Node"]
+script = ExtResource("1")

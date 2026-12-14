@@ -58,6 +58,8 @@ static func obter_sfx(tipo: String, variante: int = 0) -> AudioStreamWAV:
 			stream = _gerar_click_ui(800.0, 0.04)
 		"ui_confirm":
 			stream = _gerar_click_ui(1200.0, 0.06)
+		"ui_hover":
+			stream = _gerar_click_ui(640.0, 0.028)
 		"ui_error":
 			stream = _gerar_ui_error(0.18)
 		"item_pickup":

@@ -14,7 +14,11 @@ O universo sonoro de Hunter Online é fundamentado em duas camadas complementare
 ## 2. ARQUITETURA DO AUDIOMANAGER
 
 O `AudioManager` é um Autoload Singleton que opera com:
-- **Canal Duplo de Música (A/B Crossfade):** Dois nós `AudioStreamPlayer` independentes executam transições suaves de volume (fade out / fade in) de 1.0 a 1.5 segundos entre temas de exploração, combate e chefes.
+- **Buses `Music` / `SFX` / `Ambient`:** layout em `default_bus_layout.tres`; volumes do menu usam `AudioServer.set_bus_volume_db(linear_to_db(x))`.
+- **Canal Duplo de Música (A/B Crossfade):** Dois nós `AudioStreamPlayer` no bus Music com fade **1.2s** entre modos Hub / Exploração / Combate / Boss (`entrar_modo_musica`).
+- **Pool SFX + `play_sfx_varied`:** pitch 0.92–1.08 sem cortar hits/passos/UI.
+- **Zetsu LPF:** `AudioEffectLowPassFilter` (~800Hz) em Music+Ambient via `nen_technique_*`.
+- **UI hooks:** hover/click em `BaseButton` (tree `node_added` + `HunterUIStyle`).
 - **Dicionário Canônico de Faixas:** 28 faixas cadastradas com IDs canônicos:
   - `departure`, `hunting_for_your_dream`, `legend_of_the_martial_artist`, `lacrimosa`, `kingdom_of_predators`, `in_the_palace_agitato`, `riot`, `elegy_of_the_dynast`, `the_last_mission`.
 - **Seleção Dinâmica por Chefe:**

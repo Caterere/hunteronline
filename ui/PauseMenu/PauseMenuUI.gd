@@ -294,7 +294,7 @@ func _criar_slider_volume(parent: Node, titulo: String, canal: String) -> HSlide
 
 func _on_volume_slider_changed(value: float, canal: String, lbl_val: Label) -> void:
 	if lbl_val != null:
-		lbl_val.text = "%d%%" % int(round(value * 100.0))
+		lbl_val.text = _format_volume_label(value)
 	if AudioManager == null:
 		return
 	match canal:
@@ -330,7 +330,14 @@ func _aplicar_slider(slider: HSlider, lbl: Label, value: float) -> void:
 		return
 	slider.set_value_no_signal(clamp(value, 0.0, 1.0))
 	if lbl != null:
-		lbl.text = "%d%%" % int(round(value * 100.0))
+		lbl.text = _format_volume_label(value)
+
+
+func _format_volume_label(value: float) -> String:
+	var v: float = clampf(value, 0.0, 1.0)
+	if v <= 0.0001:
+		return "0% (−∞ dB)"
+	return "%d%% (%.1f dB)" % [int(round(v * 100.0)), linear_to_db(v)]
 
 
 func _on_audio_pressed() -> void:
