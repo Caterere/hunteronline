@@ -250,15 +250,10 @@ func _aplicar_style_lock_b_texture(sprite: Sprite2D) -> void:
 		char_id = str(PlayerData.character_appearance.get("character_id", ""))
 	var candidates: Array[String] = []
 	# Presets canônicos gerados sem PixelLab
-	var preset_map := {
-		"preset_gon": "gon",
-		"preset_killua": "killua",
-		"preset_kurapika": "kurapika",
-		"preset_leorio": "leorio",
-		"preset_hisoka": "hisoka",
-	}
-	if preset_map.has(char_id):
-		candidates.append("res://assets/sprites/characters/lock_b/procedural/%s_sheet.png" % preset_map[char_id])
+	# Player custom sempre usa a sheet base Lock B (não o elenco HxH).
+	# Presets HxH ficam só para NPCs via CharacterRenderer/procedural.
+	if char_id == "custom_hunter" or char_id.is_empty() or char_id.begins_with("player"):
+		candidates.append("res://assets/sprites/characters/lock_b/procedural/custom_hunter_sheet.png")
 	if not hair_id.is_empty():
 		candidates.append("res://assets/sprites/characters/player_lock_b_%s.png" % hair_id)
 	if not shirt_id.is_empty():
@@ -272,7 +267,7 @@ func _aplicar_style_lock_b_texture(sprite: Sprite2D) -> void:
 			continue
 		sprite.texture = tex
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		# Lock B sheet 6x6 (384x384) ou legado 6x10
+		# Lock B anim sheet alvo: 6x10 (384x640). Aceita também 6x6 legado.
 		if tex.get_width() % 64 == 0 and tex.get_height() % 64 == 0:
 			sprite.hframes = maxi(1, tex.get_width() / 64)
 			sprite.vframes = maxi(1, tex.get_height() / 64)

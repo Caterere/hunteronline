@@ -213,6 +213,13 @@ def main() -> None:
             im.resize((512, 512), Image.NEAREST).save(art / f"{lab.lower()}_south_x8.png")
         canvas.save(art / "lock_b_main_cast.png")
         canvas.save(art / "lock_b_hxh_cast_preview.png")
+    print("[*] player anim sheets (6×10)…")
+    import subprocess
+    import sys
+
+    anim = Path(__file__).with_name("generate_lock_b_player_anim_sheet.py")
+    if anim.exists():
+        subprocess.check_call([sys.executable, str(anim)])
     print("[DONE] baked HxH Lock B cast from refs")
 
 
