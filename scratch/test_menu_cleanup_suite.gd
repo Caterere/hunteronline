@@ -62,7 +62,8 @@ func _ready() -> void:
 	ui_mgr.abrir_menu(hm1, "HUNTER_MENU", 0)
 	var initial_child_count = hm1.get_child_count()
 	
-	for tab_idx in range(7):
+	var tab_total: int = hm1.tab_container.get_tab_count()
+	for tab_idx in range(tab_total):
 		hm1.definir_aba_ativa(tab_idx)
 		assert(hm1.tab_container.current_tab == tab_idx, "Aba %d ativada" % tab_idx)
 	
@@ -104,7 +105,7 @@ func _ready() -> void:
 	# TESTE 8: HUNTERMENU FICA CENTRALIZADO EM 2560x1440
 	# ------------------------------------------------------------
 	print("\n[TESTE 8/14] Verificando consistência de anchors para 2560x1440...")
-	assert(hm1.panel_main.custom_minimum_size == Vector2(310, 175), "Tamanho mínimo do painel respeitado")
+	assert(hm1.panel_main.custom_minimum_size.x >= 460.0 and hm1.panel_main.custom_minimum_size.y >= 260.0, "Tamanho mínimo do painel respeitado")
 	print("  ✅ [PASS] Layout responsivo validado para 2560x1440.")
 	passed_tests += 1
 

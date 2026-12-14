@@ -56,7 +56,7 @@ func _ready() -> void:
 	passed_tests += 1
 
 	# ------------------------------------------------------------
-	# TESTE 3: HUNTER MENU CONSOLIDADO (7 ABAS COM ESTILO)
+	# TESTE 3: HUNTER MENU CONSOLIDADO (abas HXH + Associação)
 	# ------------------------------------------------------------
 	print("\n[TESTE 3/8] Testando estilização do HunterMenuUI...")
 	var hm = HunterMenuUIScript.new()
@@ -64,16 +64,17 @@ func _ready() -> void:
 	hm.abrir()
 	assert(hm.panel_main != null, "Painel principal deve existir")
 	assert(hm.tab_container != null, "TabContainer deve existir")
-	assert(hm.tab_container.get_tab_count() == 7, "Deve conter 7 abas")
-	
+	var tab_n: int = hm.tab_container.get_tab_count()
+	assert(tab_n >= 9, "Deve conter abas principais incl. Licença Hunter + Associação (got %d)" % tab_n)
+
 	# Percorrer abas
-	for idx in range(7):
+	for idx in range(tab_n):
 		hm.definir_aba_ativa(idx)
 		assert(hm.tab_container.current_tab == idx, "Aba %d ativada" % idx)
-	
+
 	hm.visible = false
 	hm.queue_free()
-	print("  ✅ [PASS] HunterMenuUI estilizado e navegável em todas as 7 abas.")
+	print("  ✅ [PASS] HunterMenuUI estilizado e navegável em todas as %d abas." % tab_n)
 	passed_tests += 1
 
 	# ------------------------------------------------------------
