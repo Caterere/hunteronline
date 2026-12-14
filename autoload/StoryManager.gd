@@ -314,10 +314,16 @@ func concluir_saga(saga_id: int) -> void:
 	if not completed_sagas.has(saga_id):
 		completed_sagas.append(saga_id)
 
+	if saga_id == 3:
+		set_story_flag("arena_celestial_completed", true)
+		set_story_flag("wing_hatsu_inicial_unlocked", true)
+		if EventBus != null and EventBus.has_method("emit_toast"):
+			EventBus.emit_toast("🥋 Arena concluída — forje seu Hatsu Inicial [H]!", Color(0.45, 0.9, 1.0))
+
 	if saga_id == 5:
 		set_story_flag("greed_island_completed", true)
 		if EventBus != null and EventBus.has_method("emit_toast"):
-			EventBus.emit_toast("🍪 Greed Island concluída — fale com Biscuit no Distrito dos Mestres para forjar seu Hatsu!", Color(1.0, 0.85, 0.35))
+			EventBus.emit_toast("🍪 Greed Island concluída — fale com Biscuit para Slot 2 e votos avançados!", Color(1.0, 0.85, 0.35))
 
 	print("[StoryManager] 🏆 SAGA CONCLUÍDA: Arco %d — %s!" % [saga_id, obter_nome_saga(saga_id)])
 	saga_concluida.emit(saga_id)

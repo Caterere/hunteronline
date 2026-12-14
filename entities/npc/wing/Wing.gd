@@ -110,8 +110,10 @@ func _on_interacted(_player: CharacterBody2D) -> void:
 
 	elif arco_atual == 3 and etapa_atual == 14:
 		StoryNenGateScript.garantir_pacote_wing(get_tree(), 14)
+		_liberar_hatsu_inicial_wing()
 		falas_wing.append({"falante": "Mestre Wing", "texto": "Sem Gyo, o mundo mente pra você. Eu não quero que você lute cego — nunca mais."})
 		falas_wing.append({"falante": "Mestre Wing", "texto": "Pista do corredor 190. A marca só aparece com foco. [G]"})
+		falas_wing.append({"falante": "Mestre Wing", "texto": "Seu Nen já segura um Hatsu Inicial. Abra o forjador [H] — comece simples. Biscuit lapida votos depois."})
 		_exibir_falas(falas_wing)
 		return
 
@@ -251,6 +253,20 @@ func _on_opcao_conversar() -> void:
 		{"falante": "Mestre Wing", "texto": "Combo leve em três tempos; heavy quebra guarda; punish na janela. Equipe arma em [I] pro Shu."},
 		{"falante": "Mestre Wing", "texto": "Dúvida grande? Abra o Guia no menu — combate e votos estão lá. Quando vacilar, volta."},
 	])
+
+
+func _liberar_hatsu_inicial_wing() -> void:
+	if StoryManager != null:
+		StoryManager.set_story_flag("wing_hatsu_inicial_unlocked", true)
+	if PlayerData != null and PlayerData.has_method("desbloquear_hatsu_creator"):
+		PlayerData.desbloquear_hatsu_creator()
+	elif HatsuProgressionManager != null:
+		if HatsuProgressionManager.has_method("force_unlock_slot"):
+			HatsuProgressionManager.force_unlock_slot(1)
+		else:
+			HatsuProgressionManager.unlock_slot(1)
+	if EventBus != null and EventBus.has_method("emit_toast"):
+		EventBus.emit_toast("🥋 Hatsu Inicial liberado — forje em [H]", Color(0.45, 0.95, 1.0))
 
 
 func _iniciar_treino(treino_id: String) -> void:

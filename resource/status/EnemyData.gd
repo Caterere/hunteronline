@@ -53,6 +53,8 @@ enum NPCTier {
 @export var battle_personality: Resource = null
 @export var is_boss: bool = false
 @export var is_elite: bool = false
+## Elite “Desperto”: aura hostil, escala e loot premium (farm aleatório).
+@export var is_awakened: bool = false
 @export var knockback_resistance: float = 0.0
 @export var hit_invulnerability_time: float = 0.15
 @export var hatsu_name: String = ""

@@ -29,31 +29,31 @@ func _ready() -> void:
 
 	PlayerData.reset()
 
-	# TEST 1 & 2: Level baixo e sem Greed Island
-	print("\n--- [TEST 1-2] Sem Greed Island ---")
+	# TEST 1 & 2: Level baixo e sem Arena/Wing
+	print("\n--- [TEST 1-2] Sem Arena / Wing ---")
 	PlayerData.attributes["nivel"] = 1
 	StoryManager.current_saga = 1
-	assert_test(not hpm.is_slot_unlocked(1) and not hpm.can_unlock_slot(1)["can_unlock"], "1. Level 1 sem Greed Island: Slot 1 bloqueado")
+	assert_test(not hpm.is_slot_unlocked(1) and not hpm.can_unlock_slot(1)["can_unlock"], "1. Level 1 sem Arena: Slot 1 bloqueado")
 	PlayerData.attributes["nivel"] = 400
-	assert_test(not hpm.is_slot_unlocked(1) and not hpm.can_unlock_slot(1)["can_unlock"], "2. Level 400 sem Greed Island: Slot 1 continua bloqueado")
+	assert_test(not hpm.is_slot_unlocked(1) and not hpm.can_unlock_slot(1)["can_unlock"], "2. Level 400 sem Arena: Slot 1 continua bloqueado")
 
-	# TEST 3: Completar Greed Island e desbloquear Slot 1
-	print("\n--- [TEST 3] Conclusão de Greed Island ---")
+	# TEST 3: Completar Arena (Wing) → Slot 1; GI ainda bloqueia Slot 2
+	print("\n--- [TEST 3] Conclusão Arena / Wing ---")
+	StoryManager.concluir_saga(3)
+	assert_test(hpm.is_slot_unlocked(1), "3.1 Arena/Wing: Slot 1 desbloqueado automaticamente")
+	assert_test(not hpm.is_slot_unlocked(2) and hpm.can_unlock_slot(2)["reason"] == "STORY_NOT_COMPLETED", "3.2 Slot 2 bloqueado sem Greed Island")
+
+	# TEST 4: Greed Island + Slot 1 → Slot 2
+	print("\n--- [TEST 4] Greed Island + Slot 1 ---")
 	StoryManager.concluir_saga(5)
-	assert_test(hpm.is_slot_unlocked(1), "3.1 Greed Island concluída: Slot 1 desbloqueado automaticamente")
-	assert_test(not hpm.is_slot_unlocked(2) and hpm.can_unlock_slot(2)["reason"] == "REQUIRED_LEVEL", "3.2 Slot 2 permanece bloqueado por nível (400 < 600)")
+	assert_test(hpm.is_slot_unlocked(2), "4. Greed Island com Slot 1 desbloqueia Slot 2")
 
-	# TEST 4: Level 600 com Slot 1 desbloqueado
-	print("\n--- [TEST 4] Level 600 + Slot 1 ---")
-	PlayerData.aplicar_nivel(600)
-	assert_test(hpm.is_slot_unlocked(2), "4. Level 600 com Slot 1 desbloqueia Slot 2 automaticamente")
-
-	# TEST 5 (Anti-Bypass): Level 600 com Slot 1 travado
-	print("\n--- [TEST 5] Anti-Bypass Level 600 ---")
+	# TEST 5 (Anti-Bypass): GI com Slot 1 travado
+	print("\n--- [TEST 5] Anti-Bypass Slot 2 ---")
 	hpm.unlocked_slots[1] = false
 	hpm.unlocked_slots[2] = false
 	var check_s2 = hpm.can_unlock_slot(2)
-	assert_test(not check_s2["can_unlock"] and check_s2["reason"] == "PREVIOUS_SLOT_LOCKED", "5. Level 600 com Slot 1 bloqueado rejeita estritamente Slot 2")
+	assert_test(not check_s2["can_unlock"] and check_s2["reason"] == "PREVIOUS_SLOT_LOCKED", "5. GI com Slot 1 bloqueado rejeita estritamente Slot 2")
 	hpm.unlocked_slots[1] = true
 	hpm.unlocked_slots[2] = true
 

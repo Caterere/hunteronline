@@ -14,11 +14,13 @@ var lbl_atividades: Label
 var lbl_quest_nome: Label
 var lbl_objetivo: Label
 var lbl_bussola: Label
+var lbl_proximo: Label
 var btn_toggle: Button
 var vbox_detalhes: VBoxContainer
 
 var _timer_update: float = 0.0
-var _expandido: bool = true
+## Compacto por padrão: só “Próximo Objetivo Claro” + direção/distância.
+var _expandido: bool = false
 var _player_ref: Node2D = null
 
 const CanonQuestCatalogScript = preload("res://resource/quest/CanonQuestCatalog.gd")
@@ -91,15 +93,24 @@ func _construir_ui() -> void:
 	hbox_header.add_child(btn_jornal)
 
 	btn_toggle = Button.new()
-	btn_toggle.text = "−"
+	btn_toggle.text = "+"
 	HunterUIStyle.aplicar_fonte_pixel(btn_toggle, 7, HunterUIStyle.COLOR_GLASS_TEXT)
 	btn_toggle.custom_minimum_size = Vector2(13, 13)
 	HunterUIStyle.aplicar_estilo_botao(btn_toggle, HunterUIStyle.COLOR_BORDER_SUBTLE)
 	btn_toggle.pressed.connect(_toggle_expandir)
 	hbox_header.add_child(btn_toggle)
 
+	# Tracker discreto sempre visível (missão principal + direção/distância)
+	lbl_proximo = Label.new()
+	lbl_proximo.text = "👉 Próximo: —"
+	HunterUIStyle.aplicar_fonte_pixel_bold(lbl_proximo, 8, HunterUIStyle.COLOR_HUNTER_GREEN_LIGHT)
+	lbl_proximo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl_proximo.custom_minimum_size = Vector2(128, 0)
+	vbox_main.add_child(lbl_proximo)
+
 	vbox_detalhes = VBoxContainer.new()
 	vbox_detalhes.add_theme_constant_override("separation", 1)
+	vbox_detalhes.visible = _expandido
 	vbox_main.add_child(vbox_detalhes)
 
 	lbl_historia = Label.new()
@@ -164,6 +175,7 @@ func _atualizar_hud() -> void:
 		lbl_objetivo.text = str(resolved.get("hud_objective", ""))
 		lbl_bussola.text = str(resolved.get("hud_action", resolved.get("gps_label", "")))
 		lbl_bussola.add_theme_color_override("font_color", resolved.get("gps_color", Color(0.3, 0.9, 1.0, 1.0)))
+		_atualizar_proximo_objetivo(resolved)
 		return
 
 	lbl_arco.text = "🏛️ ARCO %d: %s" % [PlayerData.arco_atual, ARCO_NOMES.get(PlayerData.arco_atual, "HISTÓRIA")]
@@ -175,6 +187,7 @@ func _atualizar_hud() -> void:
 		lbl_objetivo.text = str(resolved.get("hud_objective", "Aguardando..."))
 		lbl_bussola.text = str(resolved.get("hud_action", ""))
 		lbl_bussola.add_theme_color_override("font_color", Color(0.7, 0.8, 0.9, 1.0))
+		_atualizar_proximo_objetivo(resolved)
 		return
 
 	lbl_quest_nome.text = "📜 " + str(resolved.get("hud_title", quest.quest_name))
@@ -202,6 +215,37 @@ func _atualizar_hud() -> void:
 	lbl_objetivo.text = obj_block
 	lbl_bussola.text = str(resolved.get("hud_action", resolved.get("gps_label", "")))
 	lbl_bussola.add_theme_color_override("font_color", resolved.get("gps_color", Color(1.0, 0.85, 0.3, 1.0)))
+	_atualizar_proximo_objetivo(resolved)
+
+
+func _atualizar_proximo_objetivo(resolved: Dictionary) -> void:
+	if lbl_proximo == null:
+		return
+	var titulo := str(resolved.get("hud_title", "Missão"))
+	var objetivo := str(resolved.get("hud_objective", "—"))
+	# Uma linha só: objetivo atual
+	if "\n" in objetivo:
+		objetivo = objetivo.split("\n")[0]
+	var dist_txt := ""
+	var player := _obter_player()
+	if resolved.get("found", false) and resolved.has("position") and player != null:
+		var pos: Vector2 = resolved["position"] as Vector2
+		var dist_px: float = player.global_position.distance_to(pos)
+		if dist_px <= 35.0:
+			dist_txt = " · chegou"
+		else:
+			var metros: int = maxi(1, int(dist_px / 10.0))
+			var seta: String = MissionObjectiveResolverScript.direction_arrow((pos - player.global_position).normalized())
+			dist_txt = " · %s %dm" % [seta, metros]
+	else:
+		var action := str(resolved.get("hud_action", resolved.get("gps_label", "")))
+		if action != "":
+			dist_txt = "\n🧭 " + action
+	lbl_proximo.text = "👉 %s\n%s%s" % [titulo, objetivo, dist_txt]
+	lbl_proximo.add_theme_color_override(
+		"font_color",
+		resolved.get("gps_color", HunterUIStyle.COLOR_HUNTER_GREEN_LIGHT)
+	)
 
 
 func _atualizar_historia_atividades(quest_foco: Quest) -> void:

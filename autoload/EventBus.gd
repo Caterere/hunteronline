@@ -61,13 +61,21 @@ func emit_hitstop(duration: float = 0.04) -> void:
 	hitstop_requested.emit(duration)
 	if duration <= 0.0 or _is_hitstop_active:
 		return
-	_executar_hitstop(duration)
+	_executar_hitstop(duration, 0.05)
 
 
-func _executar_hitstop(duration: float) -> void:
+## Hit-stop/slow-mo com time_scale custom (ex.: Perfect Dash 0.25 / 0.15s reais).
+func emit_hitstop_scaled(duration_real: float, time_scale: float = 0.25) -> void:
+	hitstop_requested.emit(duration_real)
+	if duration_real <= 0.0 or _is_hitstop_active:
+		return
+	_executar_hitstop(duration_real, clampf(time_scale, 0.01, 1.0))
+
+
+func _executar_hitstop(duration: float, scale: float = 0.05) -> void:
 	_is_hitstop_active = true
 	var prev_scale = Engine.time_scale
-	Engine.time_scale = 0.05
+	Engine.time_scale = scale
 	var tree = get_tree()
 	if tree != null:
 		await tree.create_timer(duration, true, false, true).timeout

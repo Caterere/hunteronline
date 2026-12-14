@@ -41,3 +41,4 @@ user://
 
 # Arquivos de sistema
 *.bak
+scripts/tools/__pycache__/

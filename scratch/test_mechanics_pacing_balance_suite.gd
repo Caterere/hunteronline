@@ -38,9 +38,10 @@ func _ready() -> void:
 
 func _test_xp_curve_deliberate() -> void:
 	print("-- xp curve --")
-	assert_true(ProgressionConfig.XP_BASE >= 600, "XP_BASE >= 600 (ritmo demorado)")
-	assert_true(ProgressionConfig.XP_GROWTH >= 1.85, "XP_GROWTH >= 1.85")
-	var soft := ProgressionConfig.obter_multiplicador_xp_soft_cap(12, 1)
+	assert_true(ProgressionConfig.XP_BASE >= 350 and ProgressionConfig.XP_BASE <= 500, "XP_BASE early generoso (%d)" % ProgressionConfig.XP_BASE)
+	assert_true(ProgressionConfig.XP_GROWTH >= 1.5 and ProgressionConfig.XP_GROWTH <= 1.75, "XP_GROWTH early suave")
+	assert_true(ProgressionConfig.obter_multiplicador_xp_early_saga(1) > 1.0, "boost XP sagas 1–2")
+	var soft := ProgressionConfig.obter_multiplicador_xp_soft_cap(14, 1)
 	assert_true(soft >= 0.08 and soft <= 1.0, "soft-cap residual nunca zera")
 	assert_true(float(ProgressionConfig.SECONDARY_STAT_DEFAULTS["regen_aura"]) <= 4.5, "regen_aura exige gestão")
 

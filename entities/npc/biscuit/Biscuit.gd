@@ -49,35 +49,43 @@ func _on_interacted(_player: CharacterBody2D) -> void:
 			])
 		return
 
-	# CASO 2: Verificar se o Hatsu Slot 1 já está desbloqueado
-	var slot1_desbloqueado: bool = false
+	# CASO 2: Slot 1 (Hatsu Inicial) deve vir do Wing / Arena
+	var slot1_ok: bool = false
 	if HatsuProgressionManager != null:
-		slot1_desbloqueado = HatsuProgressionManager.is_slot_unlocked(1)
+		slot1_ok = HatsuProgressionManager.is_slot_unlocked(1)
 	else:
-		slot1_desbloqueado = PlayerData.hatsu_creation_unlocked or PlayerData.hatsu_desbloqueado
+		slot1_ok = PlayerData.hatsu_creation_unlocked or PlayerData.hatsu_desbloqueado
 
-	if not slot1_desbloqueado:
-		# Checar se cumpriu os requisitos de Greed Island
-		var pode_desbloquear: bool = false
+	if not slot1_ok:
+		if visual_dialogue != null:
+			visual_dialogue.exibir_sequencia_falas([
+				{"falante": "Biscuit Krueger", "texto": "Você ainda não forjou o Hatsu Inicial com o Wing!"},
+				{"falante": "Biscuit Krueger", "texto": "🔒 Vá à Arena Celestial, complete o pacote Nen do Mestre Wing e forje Slot 1. Depois eu libero Slot 2 e votos avançados."}
+			])
+		return
+
+	# CASO 3: Slot 2 + votos avançados — marco Greed Island / Biscuit
+	var slot2_ok: bool = HatsuProgressionManager != null and HatsuProgressionManager.is_slot_unlocked(2)
+	if not slot2_ok:
+		var pode_slot2: bool = false
 		if HatsuProgressionManager != null:
-			var check: Dictionary = HatsuProgressionManager.can_unlock_slot(1)
-			pode_desbloquear = check.get("can_unlock", false)
+			var check2: Dictionary = HatsuProgressionManager.can_unlock_slot(2)
+			pode_slot2 = bool(check2.get("can_unlock", false))
 		else:
-			pode_desbloquear = PlayerData.is_greed_island_concluida()
+			pode_slot2 = PlayerData.is_greed_island_concluida()
 
-		if not pode_desbloquear:
+		if not pode_slot2:
 			if visual_dialogue != null:
 				visual_dialogue.exibir_sequencia_falas([
-					{"falante": "Biscuit Krueger", "texto": "Ora ora! Vejo que você já conhece os fundamentos de Nen, mas ainda é como uma pedra bruta precisando de lapidação!"},
-					{"falante": "Biscuit Krueger", "texto": "🔒 REQUISITO: Complete a Saga de Greed Island (Arco 5) e supere as provações para iniciar o treinamento avançado e desbloquear seu Hatsu Slot 1 comigo!"}
+					{"falante": "Biscuit Krueger", "texto": "Seu Hatsu Inicial existe — ótimo. Agora falta lapidar."},
+					{"falante": "Biscuit Krueger", "texto": "🔒 Complete Greed Island (Arco 5). Aí eu libero o Slot 2 e os votos/restrições avançadas."}
 				])
 			return
 
-		# Cumpriu Greed Island -> cutscene íntima de forja + Slot 1
 		if HatsuProgressionManager != null:
-			HatsuProgressionManager.unlock_slot(1)
-		else:
-			PlayerData.desbloquear_hatsu_creator()
+			HatsuProgressionManager.unlock_slot(2)
+		if PlayerData != null and PlayerData.has_method("desbloquear_hatsu_avancado_biscuit"):
+			PlayerData.desbloquear_hatsu_avancado_biscuit()
 
 		if TutorialManager != null and TutorialManager.has_method("disparar_tutorial_contextual"):
 			TutorialManager.disparar_tutorial_contextual("hatsu_desbloqueio")

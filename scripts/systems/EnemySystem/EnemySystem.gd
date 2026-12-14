@@ -1201,12 +1201,31 @@ func _gerar_drop_loot() -> void:
 	else:
 		qtd_gold = maxi(5, int(round(float(randi_range(12, 36) * enemy_lv) * 0.45)))
 
-	# Loot direto ao jogador (sem orbs no chão — coleta Area2D era quebrada)
-	if qtd_gold > 0:
+	var is_awakened: bool = enemy_data != null and bool(enemy_data.is_awakened)
+	if is_awakened:
+		qtd_gold = maxi(qtd_gold, int(round(float(qtd_gold) * 2.2)))
+		# Explosão física de Jenny (5–10 pickups com Tween)
+		var WorldLoot = load("res://entities/world/WorldLootPickup.gd")
+		if WorldLoot != null and WorldLoot.has_method("spawn_jenny_burst"):
+			WorldLoot.spawn_jenny_burst(world_parent, drop_pos, qtd_gold, randi_range(5, 10))
+		else:
+			LootDrop.spawn_jenny(world_parent, drop_pos, qtd_gold)
+		# Garantia de loot raro+ com feixe
+		if WorldLoot != null and WorldLoot.has_method("spawn_item"):
+			var rare_id := "cristal_nen"
+			if enemy_data != null and not enemy_data.drop_table.is_empty():
+				var first = enemy_data.drop_table[0]
+				if first is Dictionary and str(first.get("item_id", "")) != "":
+					rare_id = str(first.get("item_id", rare_id))
+			WorldLoot.spawn_item(world_parent, drop_pos, rare_id, WorldLoot.Rarity.EPICO, true)
+		if EventBus != null and EventBus.has_method("emit_toast"):
+			EventBus.emit_toast("💀 Desperto derrotado — loot raro!", Color(0.75, 0.4, 1.0))
+	elif qtd_gold > 0:
+		# Loot direto ao jogador (caminho padrão)
 		LootDrop.spawn_jenny(world_parent, drop_pos, qtd_gold)
 
-	# Processar Tabela de Drops (GDD Vol 8) — itens direto no inventário
-	if enemy_data != null and not enemy_data.drop_table.is_empty():
+	# Processar Tabela de Drops (GDD Vol 8)
+	if enemy_data != null and not enemy_data.drop_table.is_empty() and not is_awakened:
 		for drop_info in enemy_data.drop_table:
 			var chance: float = float(drop_info.get("chance", 0.5))
 			if randf() <= chance:
@@ -1219,7 +1238,7 @@ func _gerar_drop_loot() -> void:
 				print("[EnemySystem] LOOT DIRETO: %s x%d" % [item_id, qtd])
 
 	# Drop raro por bioma (1 item característico) — também direto
-	if world_parent != null:
+	if world_parent != null and not is_awakened:
 		var bonus: float = 0.05 if (enemy_data != null and enemy_data.is_boss) else 0.0
 		BiomeLootCatalogScript.tentar_drop_raro(world_parent, drop_pos, "", bonus)
 
