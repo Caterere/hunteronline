@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://dirigivelhunter01"]
+[gd_scene format=3 uid="uid://bjampvf2khtki"]
 
 [ext_resource type="Script" path="res://world/maps/DirigivelHunterMap.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://entities/Player/Player.tscn" id="2_player"]
