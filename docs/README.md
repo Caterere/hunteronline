@@ -4,6 +4,8 @@
 > **Design canônico (SSOT):** [`bibles/`](bibles/)  
 > **Agente Cursor:** [`.agent/docs/bibles/`](../.agent/docs/bibles/) são **pontes** para as bibles canônicas (não uma segunda fonte).
 
+**Resumo para compartilhar (não-dev):** [HUNTER_ONLINE_VISAO_GERAL.md](HUNTER_ONLINE_VISAO_GERAL.md)
+
 ---
 
 ## 1. Design canônico — `bibles/`
