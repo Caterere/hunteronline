@@ -8,8 +8,8 @@ extends Node
 # o ecossistema de Hatsu do MMORPG:
 #
 # 1. SLOTS ATIVOS PROGRESSIVOS (1 a 4) com dependência em cadeia estrita:
-#    - Slot 1: Conclusão de Greed Island (Arco 5) + Iniciação com Biscuit.
-#    - Slot 2: Slot 1 desbloqueado E Nível >= 600.
+#    - Slot 1: Fim do treino Nen com Wing / conclusão Saga 3 (Arena) — Hatsu Inicial.
+#    - Slot 2: Slot 1 + Greed Island (Arco 5) / Biscuit — votos avançados.
 #    - Slot 3: Slot 2 desbloqueado E Nível >= 800.
 #    - Slot 4: Slot 3 desbloqueado E Nível >= 1000 (Ápice do domínio).
 #    - Slots 5+: Totalmente extensível sem tetos artificiais.
@@ -81,26 +81,26 @@ func _ready() -> void:
 func _inicializar_catalogo_padrao() -> void:
 	slots_catalog.clear()
 
-	# Slot 1: Greed Island (Arco 5) Concluída
+	# Slot 1: Arena Celestial / Wing — Hatsu Inicial (Saga 3)
 	register_slot(HatsuSlotDataScript.new(
 		1,
 		"Hatsu Slot 1",
-		"Iniciação espiritual ao Hatsu forjada sob a tutela da Mestra Biscuit Krueger após a conclusão de Greed Island.",
+		"Hatsu Inicial forjado após o batismo de Nen com Mestre Wing na Arena Celestial.",
 		0,   # Sem exigência de nível
 		0,   # Sem slot prévio
-		5,   # Saga 5 (Greed Island)
-		"greed_island_completed"
+		3,   # Saga 3 (Arena Celestial)
+		"wing_hatsu_inicial_unlocked"
 	))
 
-	# Slot 2: Slot 1 + Nível 600
+	# Slot 2: Slot 1 + Greed Island / Biscuit (votos avançados)
 	register_slot(HatsuSlotDataScript.new(
 		2,
 		"Hatsu Slot 2",
-		"Expansão do potencial de aura para sustentar uma segunda técnica exclusiva. Exige maestria avançada.",
-		600, # Nível 600
+		"Segundo vetor de Hatsu e votos avançados sob a tutela de Biscuit após Greed Island.",
+		0,   # Sem nível hard — marco narrativo GI
 		1,   # Requer Slot 1
-		0,
-		""
+		5,   # Saga 5 (Greed Island)
+		"greed_island_completed"
 	))
 
 	# Slot 3: Slot 2 + Nível 800
@@ -251,6 +251,12 @@ func _is_saga_completed(saga_id: int) -> bool:
 			return true
 		if saga_id == 5 and StoryManager.get_story_flag("greed_island_completed", false):
 			return true
+		# Slot 1 early: treino Wing concluído libera Hatsu Inicial sem esperar o fim formal da Arena
+		if saga_id == 3 and (
+			StoryManager.get_story_flag("wing_hatsu_inicial_unlocked", false)
+			or StoryManager.get_story_flag("arena_celestial_completed", false)
+		):
+			return true
 
 	if PlayerData != null:
 		if PlayerData.modo_historia_concluido:
@@ -259,6 +265,11 @@ func _is_saga_completed(saga_id: int) -> bool:
 			return true
 
 	return false
+
+
+## Votos/aprofundamento avançado exigem Slot 2 (marco Biscuit / GI).
+func advanced_vows_unlocked() -> bool:
+	return is_slot_unlocked(2)
 
 
 func unlock_slot(slot_id: int) -> bool:
@@ -683,9 +694,10 @@ func conceder_mastery_xp(hatsu_id: String, dano_causado: int, inimigo_context: D
 
 	hatsu_mastery_alterada.emit(hatsu_id, h.mastery, h.mastery_xp, h.is_mastered())
 
-	# Steam §6.3: feedback perceptível a cada +10 mastery (não spam por nível)
+	# Banner de maestria em todo level-up + toast em marcos /10
 	if res.get("subiu_nivel", false):
 		var mastery_depois: int = int(h.mastery)
+		_exibir_banner_mastery(h, mastery_depois, bool(res.get("mastered", false)))
 		var cruzou_marco_10: bool = int(mastery_depois / 10) > int(mastery_antes / 10)
 		if cruzou_marco_10 or bool(res.get("mastered", false)):
 			_exibir_notificacao_mastery(h, res.get("mastered", false), mastery_antes)
@@ -739,6 +751,12 @@ func can_deepen_hatsu(hatsu_id: String) -> Dictionary:
 	var h := obter_hatsu_archive_por_id(hatsu_id)
 	if h == null:
 		return {"can_deepen": false, "reason": "NOT_FOUND", "message": "Hatsu não encontrado no Archive."}
+	if not advanced_vows_unlocked():
+		return {
+			"can_deepen": false,
+			"reason": "SLOT2_REQUIRED",
+			"message": "Votos avançados liberam com Biscuit após Greed Island (Slot 2)."
+		}
 	if h.is_draft:
 		return {"can_deepen": false, "reason": "DRAFT", "message": "Finalize a forja antes de aprofundar."}
 	var bag: Dictionary = {}
@@ -850,6 +868,27 @@ func finalizar_aprofundamento(hatsu: HatsuData, creditos_antes: float, tree: Ref
 	if EventBus != null and EventBus.has_method("emit_toast"):
 		EventBus.emit_toast(msg, Color(0.7, 0.55, 1.0))
 	return {"success": true, "points": pts, "deepen_count": deepen_n + 1, "message": msg}
+
+
+func _exibir_banner_mastery(h: HatsuData, novo_nivel: int, mastered: bool) -> void:
+	if h == null:
+		return
+	var mods: Dictionary = h.obter_modificadores_maestria() if h.has_method("obter_modificadores_maestria") else {}
+	var bonus := "Poder ↑ · Aura -%d%% · CD -%d%%" % [
+		int(mods.get("reducao_custo_pct", 0.0)),
+		int(mods.get("reducao_tempo_pct", 0.0)),
+	]
+	if mastered:
+		bonus = "★ MASTERED — conjuração no ápice"
+	var tree := get_tree()
+	if tree == null:
+		return
+	var Banner = load("res://ui/hud/HatsuMasteryBanner.gd")
+	if Banner == null:
+		return
+	var banner = Banner.ensure(tree)
+	if banner != null and banner.has_method("enqueue"):
+		banner.enqueue(str(h.nome), novo_nivel, bonus)
 
 
 func _exibir_notificacao_mastery(h: HatsuData, mastered: bool, mastery_antes: int = -1) -> void:

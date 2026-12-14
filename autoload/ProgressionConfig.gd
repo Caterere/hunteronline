@@ -100,9 +100,13 @@ const STAT_EXPONENTS: Dictionary = {
 # ------------------------------------------------------------
 # 3. CURVA DE XP
 # ------------------------------------------------------------
-# Ritmo demorado sem grind: Exame ~lv 5–9; mid/late sobe com intenção.
-const XP_BASE: int = 620
-const XP_GROWTH: float = 1.86
+# Early mais generoso (Exame/Kukuroo ~3–5 ups nos primeiros minutos);
+# mid/late permanece intencional via soft-cap de saga.
+const XP_BASE: int = 420
+const XP_GROWTH: float = 1.62
+## Multiplicador extra de XP enquanto o arco ativo é Exame ou Kukuroo.
+const EARLY_SAGA_XP_MULT: float = 2.35
+const EARLY_SAGA_MAX_ARCO: int = 2
 
 # ------------------------------------------------------------
 # 4. MARCOS DE NÍVEL (MILESTONES CANÔNICOS)
@@ -125,9 +129,9 @@ enum Bracket {
 # XP acima do soft-max da saga atual é fortemente amortecido.
 # ------------------------------------------------------------
 const SAGA_LEVEL_RANGES: Dictionary = {
-	1: Vector2i(1, 10),      # 287º Exame Hunter (soft-cap cedo)
-	2: Vector2i(8, 18),      # Montanha Kukuroo
-	3: Vector2i(15, 35),     # Arena Celestial (+ descoberta Nen)
+	1: Vector2i(1, 12),      # 287º Exame Hunter (early feel 3–5 ups)
+	2: Vector2i(8, 22),      # Montanha Kukuroo
+	3: Vector2i(15, 35),     # Arena Celestial (+ descoberta Nen / Hatsu Inicial)
 	4: Vector2i(30, 55),     # Yorknew City & Trupe Fantasma
 	5: Vector2i(50, 90),     # Greed Island (+ Hatsu / princípios)
 	6: Vector2i(80, 160),    # Formigas Chimera
@@ -288,6 +292,18 @@ static func obter_soft_max_saga_atual() -> int:
 	if PlayerData != null:
 		arco = clampi(int(PlayerData.arco_atual), 1, 99)
 	return obter_faixa_saga(arco).y
+
+
+## Boost de retenção early: Sagas 1–2 ganham XP mais rápido sem alterar mid/late.
+static func obter_multiplicador_xp_early_saga(saga_id: int = -1) -> float:
+	var arco: int = saga_id
+	if arco < 1:
+		arco = 1
+		if PlayerData != null:
+			arco = clampi(int(PlayerData.arco_atual), 1, 99)
+	if arco <= EARLY_SAGA_MAX_ARCO:
+		return EARLY_SAGA_XP_MULT
+	return 1.0
 
 
 ## Multiplicador de XP quando o nível passa do soft-max da saga atual.

@@ -64,12 +64,20 @@ const HIT_PROFILE := {
 	"heavy": {"hitstop": 0.15, "shake": 0.60, "shake_dur": 0.32, "arc": 46.0, "dust": true, "color": Color(1.0, 0.88, 0.40)},
 }
 
-# Contra-Ataque de Perfect Dodge (janela curta = skill, não buff longo)
+# Perfect Dash / Contra-Ataque (dopamina ARPG)
 var contra_ataque_ativo: bool = false
 var contra_ataque_timer: float = 0.0
-const CONTRA_ATAQUE_JANELA: float = 0.85
+var next_hit_guaranteed_ko: bool = false
+var next_hit_ko_timer: float = 0.0
+const CONTRA_ATAQUE_JANELA: float = 3.0
 const PERFECT_DODGE_TELEGRAPH_RANGE: float = 96.0
+## Janela de hit iminente (windup restante) para Perfect Dash
+const PERFECT_DODGE_HIT_WINDOW: float = 0.18
+const PERFECT_DODGE_TIMESCALE: float = 0.25
+const PERFECT_DODGE_SLOWMO_REAL: float = 0.15
+const PERFECT_DODGE_AURA_FRAC: float = 0.20
 var ultimo_agressor: Node = null
+var _pd_gold_fx: Node2D = null
 ## Em combate aberto o cooldown da esquiva regenera mais lento (recurso competindo)
 var _pressao_combate_timer: float = 0.0
 
@@ -477,16 +485,26 @@ func _on_attack_hit(
 	if nen_system != null and (nen_system.tecnica_ativa(NenSystem.Tecnica.KO) or nen_system.tecnica_ativa(NenSystem.Tecnica.GYO)):
 		is_crit = true
 
-	# Bônus de Contra-Ataque de Perfect Dodge (+50% Dano)
-	if contra_ataque_ativo:
-		dano = int(round(float(dano) * 1.50))
+	# Perfect Dash → próximo golpe com KO garantido (postura/burst) + counter
+	if next_hit_guaranteed_ko or contra_ataque_ativo:
+		var was_ko: bool = next_hit_guaranteed_ko
+		dano = int(round(float(dano) * (2.75 if was_ko else 1.50)))
 		is_crit = true
 		contra_ataque_ativo = false
 		contra_ataque_timer = 0.0
-		_mostrar_texto_flutuante("💥 COUNTER STRIKE! +50%", Color(1.0, 0.8, 0.2))
-		if EventBus != null:
-			EventBus.emit_hitstop(0.16)
-			EventBus.emit_toast("COUNTER!", Color(1.0, 0.85, 0.25))
+		next_hit_guaranteed_ko = false
+		next_hit_ko_timer = 0.0
+		_limpar_pd_gold_fx()
+		if was_ko:
+			_mostrar_texto_flutuante("💥 GUARANTEED KO!", Color(1.0, 0.85, 0.2))
+			if EventBus != null:
+				EventBus.emit_hitstop(0.18)
+				EventBus.emit_toast("GUARANTEED KO!", Color(1.0, 0.88, 0.25))
+		else:
+			_mostrar_texto_flutuante("💥 COUNTER STRIKE! +50%", Color(1.0, 0.8, 0.2))
+			if EventBus != null:
+				EventBus.emit_hitstop(0.16)
+				EventBus.emit_toast("COUNTER!", Color(1.0, 0.85, 0.25))
 
 	# Golpe durante recovery do inimigo (janela de skill pós-ataque)
 	var ai_alvo = enemy.get_node_or_null("EnemyAI") if enemy != null else null
@@ -625,7 +643,7 @@ func receber_dano(
 			DamageNumberSystem.spawn_esquiva(owner_body.global_position)
 		if AudioManager != null:
 			AudioManager.tocar_dodge()
-		if esquivando and esquiva_duracao_timer > (esquiva_duracao - 0.22):
+		if esquivando and esquiva_duracao_timer > (esquiva_duracao - PERFECT_DODGE_HIT_WINDOW):
 			_executar_perfect_dodge(atacante)
 		return
 
@@ -766,7 +784,7 @@ func tentar_esquivar(
 
 
 func _tentar_perfect_dodge_por_telegraph() -> void:
-	if owner_body == null or contra_ataque_ativo:
+	if owner_body == null or contra_ataque_ativo or next_hit_guaranteed_ko:
 		return
 	var tree := owner_body.get_tree()
 	if tree == null:
@@ -781,6 +799,10 @@ func _tentar_perfect_dodge_por_telegraph() -> void:
 		if ai == null or not ai.has_method("esta_telegrafando"):
 			continue
 		if not ai.esta_telegrafando():
+			continue
+		# Hit iminente: windup restante dentro da janela de 0.18s
+		var windup_left: float = float(ai.get("windup_timer")) if "windup_timer" in ai else PERFECT_DODGE_HIT_WINDOW
+		if windup_left > PERFECT_DODGE_HIT_WINDOW + 0.02:
 			continue
 		_executar_perfect_dodge(node)
 		return
@@ -809,6 +831,11 @@ func _atualizar_timers(
 		contra_ataque_timer -= delta
 		if contra_ataque_timer <= 0.0:
 			contra_ataque_ativo = false
+	if next_hit_ko_timer > 0.0:
+		next_hit_ko_timer -= delta
+		if next_hit_ko_timer <= 0.0:
+			next_hit_guaranteed_ko = false
+			_limpar_pd_gold_fx()
 
 	# Heavy buffer timer (cancel rule 2)
 	if heavy_buffer_timer > 0.0:
@@ -1119,7 +1146,7 @@ func esta_vivo() -> bool:
 # ============================================================
 
 func _executar_perfect_dodge(_atacante: Node) -> void:
-	if contra_ataque_ativo and contra_ataque_timer > 0.15:
+	if (contra_ataque_ativo and contra_ataque_timer > 0.15) or next_hit_guaranteed_ko:
 		return # Evita double-trigger (telegraph + i-frame no mesmo dash)
 
 	perfect_dodge_executado.emit()
@@ -1127,7 +1154,10 @@ func _executar_perfect_dodge(_atacante: Node) -> void:
 
 	contra_ataque_ativo = true
 	contra_ataque_timer = CONTRA_ATAQUE_JANELA
+	next_hit_guaranteed_ko = true
+	next_hit_ko_timer = CONTRA_ATAQUE_JANELA
 	_pressao_combate_timer = 2.5
+	_aplicar_pd_gold_fx()
 
 	# Whiff: inimigo telegrafando perde o golpe e entra em recovery (punish window)
 	if _atacante != null and is_instance_valid(_atacante):
@@ -1135,29 +1165,35 @@ func _executar_perfect_dodge(_atacante: Node) -> void:
 		if ai != null and ai.has_method("forcar_whiff_por_perfect_dodge"):
 			ai.forcar_whiff_por_perfect_dodge()
 
-	# Bullet Time Slowdown (0.18s em tempo real)
+	# Slow-mo: time_scale 0.25 por 0.15s reais
 	if EventBus != null:
-		EventBus.emit_hitstop(0.18)
-		EventBus.emit_toast("⚡ PERFECT DODGE", Color(0.35, 1.0, 0.55))
+		if EventBus.has_method("emit_hitstop_scaled"):
+			EventBus.emit_hitstop_scaled(PERFECT_DODGE_SLOWMO_REAL, PERFECT_DODGE_TIMESCALE)
+		else:
+			EventBus.emit_hitstop(PERFECT_DODGE_SLOWMO_REAL)
+		EventBus.emit_toast("⚡ PERFECT DASH", Color(1.0, 0.88, 0.25))
 		if owner_body != null:
 			EventBus.emit_directional_shake(0.35, 0.22, -ultima_direcao)
 
 	if AudioManager != null:
+		# SFX agudo de impacto
+		if AudioManager.has_method("tocar_sfx_tipo"):
+			AudioManager.tocar_sfx_tipo("perfect_dodge", 1.15)
 		AudioManager.tocar_perfect_dodge()
 
-	# Juice visual: aura burst + poeira (Maple/RO legibilidade de esquiva perfeita)
+	# Juice visual: aura burst dourada + poeira
 	if owner_body != null:
 		var pd_pos: Vector2 = owner_body.global_position
-		CombatImpactEffect.spawn_aura_burst(owner_body, pd_pos, Color(0.35, 1.0, 0.65, 0.95))
+		CombatImpactEffect.spawn_aura_burst(owner_body, pd_pos, Color(1.0, 0.85, 0.25, 0.95))
 		CombatImpactEffect.spawn_dust_kickup(owner_body, pd_pos, -ultima_direcao * 80.0)
 		if DamageNumberSystem != null and DamageNumberSystem.has_method("spawn_perfect_dodge"):
 			DamageNumberSystem.spawn_perfect_dodge(owner_body)
 
-	# Recuperar 30% da Aura Máxima (bate com a dica Perfect Dodge do Guia)
+	# Recuperar 20% da Aura Máxima
 	var aura_max_ref: float = float(PlayerData.attributes.get("aura_max", 100.0))
 	if nen_system != null and nen_system.has_method("obter_aura_maxima"):
 		aura_max_ref = float(nen_system.obter_aura_maxima())
-	var aura_recup: int = max(1, int(round(aura_max_ref * 0.30)))
+	var aura_recup: int = max(1, int(round(aura_max_ref * PERFECT_DODGE_AURA_FRAC)))
 	if nen_system != null:
 		nen_system.recuperar_aura(aura_recup)
 	else:
@@ -1166,12 +1202,42 @@ func _executar_perfect_dodge(_atacante: Node) -> void:
 		PlayerData.attributes["aura"] = min(a_max, a_cur + float(aura_recup))
 
 	_mostrar_texto_flutuante(
-		"⚡ PD +%d AURA · COUNTER %.1fs" % [aura_recup, CONTRA_ATAQUE_JANELA],
-		Color(0.2, 1.0, 0.5)
+		"⚡ PD +%d AURA · KO HIT %.0fs" % [aura_recup, CONTRA_ATAQUE_JANELA],
+		Color(1.0, 0.88, 0.25)
 	)
 
 	if TutorialManager != null and TutorialManager.has_method("disparar_tutorial_contextual"):
 		TutorialManager.disparar_tutorial_contextual("perfect_dodge")
+
+
+func _aplicar_pd_gold_fx() -> void:
+	_limpar_pd_gold_fx()
+	if owner_body == null:
+		return
+	var fx := Node2D.new()
+	fx.name = "PerfectDashGoldAura"
+	fx.z_index = 25
+	owner_body.add_child(fx)
+	var spr := Sprite2D.new()
+	var img := Image.create(20, 28, false, Image.FORMAT_RGBA8)
+	for x in range(20):
+		for y in range(28):
+			var d: float = Vector2(x - 10, y - 14).length() / 14.0
+			if d < 1.0:
+				img.set_pixel(x, y, Color(1.0, 0.85, 0.2, 0.35 * (1.0 - d)))
+	spr.texture = ImageTexture.create_from_image(img)
+	spr.modulate = Color(1.0, 0.9, 0.35, 0.85)
+	fx.add_child(spr)
+	_pd_gold_fx = fx
+	var tw := fx.create_tween().set_loops()
+	tw.tween_property(spr, "modulate:a", 0.35, 0.25)
+	tw.tween_property(spr, "modulate:a", 0.9, 0.25)
+
+
+func _limpar_pd_gold_fx() -> void:
+	if _pd_gold_fx != null and is_instance_valid(_pd_gold_fx):
+		_pd_gold_fx.queue_free()
+	_pd_gold_fx = null
 
 
 

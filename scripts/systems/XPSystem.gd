@@ -92,7 +92,8 @@ func adicionar_xp(
 	var multiplicador = PlayerData.potencial * PlayerData.obter_multiplicador_dificuldade()["xp"]
 	# Soft-cap por saga: impede subir de nível sem freio antes da curva narrativa
 	var soft_mult: float = ProgressionConfig.obter_multiplicador_xp_soft_cap(level)
-	var valor_final = int(valor * multiplicador * soft_mult)
+	var early_mult: float = ProgressionConfig.obter_multiplicador_xp_early_saga()
+	var valor_final = int(valor * multiplicador * soft_mult * early_mult)
 
 	if valor_final <= 0:
 		valor_final = 1

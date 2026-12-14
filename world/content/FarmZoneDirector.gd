@@ -22,11 +22,17 @@ const FarmZoneCatalogScript = preload("res://resource/world/FarmZoneCatalog.gd")
 const HatsuConfigScript = preload("res://scripts/systems/hatsu/HatsuConfig.gd")
 
 const FarmZoneScript = preload("res://resource/world/FarmZone.gd")
+## Chance padrão de nascer “Desperto” (aura + loot premium).
+const DESPERTO_CHANCE_DEFAULT: float = 0.08
+const DESPERTO_SCALE: float = 1.25
+const DESPERTO_HP_BONUS: float = 0.80
 
 @export var zone_id: StringName = &""
 @export var zone_override: Resource = null
 @export var auto_start: bool = true
 @export var show_enter_toast: bool = true
+## < 0 = usa default/entry; 0..1 sobrescreve chance de Desperto.
+@export var awaken_chance_override: float = -1.0
 
 var zone = null # FarmZone
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -101,10 +107,16 @@ func spawn_um() -> CharacterBody2D:
 	var enemy_id := StringName(str(entry.get("enemy_id", "slime")))
 	var level: int = zone.sortear_nivel(rng)
 	var elite_chance: float = float(entry.get("elite_chance", 0.1))
+	var awaken_chance: float = DESPERTO_CHANCE_DEFAULT
+	if awaken_chance_override >= 0.0:
+		awaken_chance = awaken_chance_override
+	elif entry.has("awaken_chance"):
+		awaken_chance = float(entry.get("awaken_chance", DESPERTO_CHANCE_DEFAULT))
 	var force_hatsu: bool = bool(entry.get("force_hatsu", false))
-	var is_elite: bool = force_hatsu or rng.randf() <= elite_chance
+	var is_awakened: bool = (not force_hatsu) and rng.randf() <= awaken_chance
+	var is_elite: bool = force_hatsu or is_awakened or rng.randf() <= elite_chance
 
-	var data: EnemyData = _montar_enemy_data(enemy_id, level, is_elite, force_hatsu)
+	var data: EnemyData = _montar_enemy_data(enemy_id, level, is_elite, force_hatsu, is_awakened)
 	if data == null:
 		return null
 
@@ -132,6 +144,9 @@ func spawn_um() -> CharacterBody2D:
 
 	_spawn_root.add_child(enemy)
 	enemy.position = pos
+	if is_awakened:
+		enemy.scale = Vector2(DESPERTO_SCALE, DESPERTO_SCALE)
+		_aplicar_aura_desperto(enemy)
 	_alive.append(enemy)
 	entity_spawned.emit(enemy, zone)
 	population_changed.emit(contar_vivos(), zone.max_alive)
@@ -157,7 +172,13 @@ func _resolver_zona() -> void:
 			zone_id = zone.zone_id
 
 
-func _montar_enemy_data(enemy_id: StringName, level: int, is_elite: bool, force_hatsu: bool) -> EnemyData:
+func _montar_enemy_data(
+	enemy_id: StringName,
+	level: int,
+	is_elite: bool,
+	force_hatsu: bool,
+	is_awakened: bool = false
+) -> EnemyData:
 	var base: EnemyData = null
 	if DataManager != null:
 		base = DataManager.get_enemy(enemy_id) as EnemyData
@@ -175,19 +196,49 @@ func _montar_enemy_data(enemy_id: StringName, level: int, is_elite: bool, force_
 		data.npc_tier = base.npc_tier
 		data.is_elite = base.is_elite
 		data.is_boss = base.is_boss
-	if is_elite:
+	if is_elite or is_awakened:
 		data.is_elite = true
 		if int(data.npc_tier) < 2:
 			data.npc_tier = EnemyData.NPCTier.TIER_2_SPECIAL
+	if is_awakened:
+		data.is_awakened = true
+		if not str(data.enemy_name).begins_with("Desperto"):
+			data.enemy_name = "Desperto %s" % data.enemy_name
 	if force_hatsu and data.hatsu_name.is_empty():
 		data.hatsu_name = "Golpe de Nen Remoto"
 		if int(data.npc_tier) < 2:
 			data.npc_tier = EnemyData.NPCTier.TIER_2_SPECIAL
 	data.escalonar_para_nivel(level)
+	if is_awakened:
+		data.max_health = maxi(1, int(round(float(data.max_health) * (1.0 + DESPERTO_HP_BONUS))))
+		data.xp_reward = maxi(data.xp_reward, int(round(float(data.xp_reward) * 1.6)))
 	var NenKit = load("res://scripts/systems/EnemySystem/EnemyNenKit.gd")
 	if NenKit != null and NenKit.has_method("enrich"):
 		NenKit.enrich(data)
 	return data
+
+
+func _aplicar_aura_desperto(enemy: CharacterBody2D) -> void:
+	if enemy == null:
+		return
+	var aura := Node2D.new()
+	aura.name = "DespertoAura"
+	aura.z_index = -1
+	enemy.add_child(aura)
+	var spr := Sprite2D.new()
+	var img := Image.create(24, 28, false, Image.FORMAT_RGBA8)
+	for x in range(24):
+		for y in range(28):
+			var d: float = Vector2(x - 12, y - 14).length() / 14.0
+			if d < 1.0:
+				# Roxo/dourado hostil
+				var c := Color(0.55, 0.2, 0.95, 0.4 * (1.0 - d)).lerp(Color(1.0, 0.75, 0.2, 0.35 * (1.0 - d)), float(y) / 28.0)
+				img.set_pixel(x, y, c)
+	spr.texture = ImageTexture.create_from_image(img)
+	aura.add_child(spr)
+	var tw := aura.create_tween().set_loops()
+	tw.tween_property(spr, "modulate:a", 0.45, 0.35)
+	tw.tween_property(spr, "modulate:a", 1.0, 0.35)
 
 
 func _popular_inicial() -> void:

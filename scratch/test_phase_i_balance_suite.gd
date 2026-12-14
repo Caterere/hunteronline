@@ -255,24 +255,24 @@ func _test_5_hatsu_cadeia_e_anti_farm() -> void:
 	print("\n--- [BLOCO 5] Pacing de Hatsu & Anti-Farm ---")
 	PlayerData.reset()
 
-	assert_test(not HatsuProgressionManager.is_slot_unlocked(1), "5.1 Slot 1 inicia bloqueado antes de Greed Island")
+	assert_test(not HatsuProgressionManager.is_slot_unlocked(1), "5.1 Slot 1 inicia bloqueado antes da Arena/Wing")
 	assert_test(not HatsuProgressionManager.is_slot_unlocked(2), "5.2 Slot 2 inicia bloqueado")
 
-	# Tentativa de bypass por nível alto sem Greed Island
+	# Tentativa de bypass por nível alto sem Arena
 	PlayerData.aplicar_nivel(1000)
 	HatsuProgressionManager.check_and_unlock_slots()
-	assert_test(not HatsuProgressionManager.is_slot_unlocked(1), "5.3 Slot 1 permanece bloqueado no Nv 1000 sem concluir Greed Island")
+	assert_test(not HatsuProgressionManager.is_slot_unlocked(1), "5.3 Slot 1 permanece bloqueado no Nv 1000 sem Arena/Wing")
 	assert_test(not HatsuProgressionManager.is_slot_unlocked(2), "5.4 Slot 2 bloqueado por falta de Slot 1 (Dependência em cadeia)")
 
-	# Concluir Greed Island e desbloquear Slot 1
-	PlayerData.modo_historia_concluido = true
-	PlayerData.arco_atual = 6
+	# Arena/Wing → Slot 1; GI → Slot 2; níveis → 3/4
+	StoryManager.set_story_flag("wing_hatsu_inicial_unlocked", true)
 	var ok_s1 = HatsuProgressionManager.unlock_slot(1)
-	assert_test(ok_s1 and HatsuProgressionManager.is_slot_unlocked(1), "5.5 Slot 1 desbloqueado após iniciação com Biscuit")
+	assert_test(ok_s1 and HatsuProgressionManager.is_slot_unlocked(1), "5.5 Slot 1 desbloqueado após Wing / Arena")
 
-	# Agora com Nv 1000 e Slot 1, os próximos slots devem liberar progressivamente
+	StoryManager.set_story_flag("greed_island_completed", true)
+	PlayerData.arco_atual = 6
 	HatsuProgressionManager.check_and_unlock_slots()
-	assert_test(HatsuProgressionManager.is_slot_unlocked(2), "5.6 Slot 2 desbloqueado (Slot 1 + Nível >= 600)")
+	assert_test(HatsuProgressionManager.is_slot_unlocked(2), "5.6 Slot 2 desbloqueado (Slot 1 + Greed Island)")
 	assert_test(HatsuProgressionManager.is_slot_unlocked(3), "5.7 Slot 3 desbloqueado (Slot 2 + Nível >= 800)")
 	assert_test(HatsuProgressionManager.is_slot_unlocked(4), "5.8 Slot 4 desbloqueado (Slot 3 + Nível >= 1000)")
 

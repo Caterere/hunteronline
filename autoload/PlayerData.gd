@@ -180,18 +180,34 @@ func is_greed_island_concluida() -> bool:
 
 
 func desbloquear_hatsu_creator() -> void:
-	# Sempre marca as flags — chamada explícita (Biscuit / fim da saga / debug).
+	# Hatsu Inicial (Slot 1) — Wing / Arena. Não força Slot 2.
 	hatsu_creation_unlocked = true
 	hatsu_desbloqueado = true
 	if HatsuProgressionManager != null and not HatsuProgressionManager.is_slot_unlocked(1):
-		# Força Slot 1: unlock_slot() exige story gate; aqui o desbloqueio já foi autorizado.
 		if HatsuProgressionManager.has_method("force_unlock_slot"):
 			HatsuProgressionManager.force_unlock_slot(1)
 		else:
 			var ok := HatsuProgressionManager.unlock_slot(1)
 			if not ok:
 				HatsuProgressionManager.unlocked_slots[1] = true
-	print("[PlayerData] 🥋 HATSU CREATOR DESBLOQUEADO PERMANENTEMENTE!")
+	print("[PlayerData] 🥋 HATSU INICIAL (Slot 1) DESBLOQUEADO!")
+	if SaveManager != null and SaveManager.has_method("salvar_jogo"):
+		SaveManager.salvar_jogo()
+
+
+func desbloquear_hatsu_avancado_biscuit() -> void:
+	# Slot 2 + votos avançados — marco Biscuit / Greed Island.
+	hatsu_creation_unlocked = true
+	hatsu_desbloqueado = true
+	if HatsuProgressionManager != null:
+		if not HatsuProgressionManager.is_slot_unlocked(1):
+			HatsuProgressionManager.force_unlock_slot(1)
+		if not HatsuProgressionManager.is_slot_unlocked(2):
+			if HatsuProgressionManager.has_method("force_unlock_slot"):
+				HatsuProgressionManager.force_unlock_slot(2)
+			else:
+				HatsuProgressionManager.unlock_slot(2)
+	print("[PlayerData] 🍪 HATSU AVANÇADO (Slot 2 + votos) DESBLOQUEADO!")
 	if SaveManager != null and SaveManager.has_method("salvar_jogo"):
 		SaveManager.salvar_jogo()
 
