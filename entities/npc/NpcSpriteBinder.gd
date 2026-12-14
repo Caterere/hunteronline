@@ -2,7 +2,7 @@ class_name NpcSpriteBinder
 extends RefCounted
 
 # ============================================================
-# Aplica folha 8dir PixelLab sem forçar player.png / tintas.
+# Aplica folha 8dir Style Lock B (procedural) sem forçar player.png.
 # ============================================================
 
 static func aplicar(node: Node, preferred_ids: Array = []) -> void:
@@ -25,6 +25,18 @@ static func aplicar(node: Node, preferred_ids: Array = []) -> void:
 		"leorio": "npc_leorio",
 		"hisoka": "npc_hisoka",
 		"chrollo": "npc_chrollo",
+		"biscuit": "npc_biscuit",
+		"netero": "npc_netero",
+		"ging": "npc_ging",
+		"hanzo": "npc_hanzo",
+		"pokkle": "npc_pokkle",
+		"ponzu": "npc_ponzu",
+		"menchi": "npc_menchi",
+		"buhara": "npc_buhara",
+		"bodoro": "npc_bodoro",
+		"illumi": "npc_gittarackur",
+		"gittarackur": "npc_gittarackur",
+		"tonpa": "npc_tonpa",
 		"melody": "npc_melody",
 		"battera": "npc_battera",
 		"tsezguerra": "npc_tsezguerra",
@@ -36,6 +48,8 @@ static func aplicar(node: Node, preferred_ids: Array = []) -> void:
 		"ferreiro": "npc_ferreiro_mestre",
 		"vendedor": "npc_vendedor_mercador",
 		"wing": "npc_instrutor_combate",
+		"zushi": "npc_discipulo_zushi",
+		"elena": "npc_recepcionista_elena",
 		"viajante calibracao": "npc_calibration_viajante_padokia",
 		"calibracao": "npc_calibration_viajante_padokia",
 		"herbalista": "npc_herbalista_floresta",
@@ -47,6 +61,9 @@ static func aplicar(node: Node, preferred_ids: Array = []) -> void:
 	for k in ALIASES.keys():
 		if k in n_low:
 			ids.append(ALIASES[k])
+	# Fallbacks canônicos / alias de gerador
+	if "wing" in n_low:
+		ids.append("npc_wing")
 
 	for asset_id in ids:
 		var path := "res://assets/sprites/characters/%s_8dir.png" % str(asset_id)
@@ -57,4 +74,5 @@ static func aplicar(node: Node, preferred_ids: Array = []) -> void:
 			spr.frame = 0
 			spr.position = Vector2(0, -17)
 			spr.modulate = Color.WHITE
+			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			return

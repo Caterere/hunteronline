@@ -240,13 +240,25 @@ func _aplicar_customizacao_visual() -> void:
 
 
 func _aplicar_style_lock_b_texture(sprite: Sprite2D) -> void:
-	## Usa sheet Style Lock B quando existir; variantes por hair_id/shirt_id do creator.
+	## Usa sheet Style Lock B (procedural ou variante) — mesmo padrão 64px para todos.
 	var hair_id := ""
 	var shirt_id := ""
+	var char_id := ""
 	if not PlayerData.character_appearance.is_empty():
 		hair_id = str(PlayerData.character_appearance.get("hair_id", ""))
 		shirt_id = str(PlayerData.character_appearance.get("shirt_id", ""))
+		char_id = str(PlayerData.character_appearance.get("character_id", ""))
 	var candidates: Array[String] = []
+	# Presets canônicos gerados sem PixelLab
+	var preset_map := {
+		"preset_gon": "gon",
+		"preset_killua": "killua",
+		"preset_kurapika": "kurapika",
+		"preset_leorio": "leorio",
+		"preset_hisoka": "hisoka",
+	}
+	if preset_map.has(char_id):
+		candidates.append("res://assets/sprites/characters/lock_b/procedural/%s_sheet.png" % preset_map[char_id])
 	if not hair_id.is_empty():
 		candidates.append("res://assets/sprites/characters/player_lock_b_%s.png" % hair_id)
 	if not shirt_id.is_empty():

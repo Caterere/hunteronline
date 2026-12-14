@@ -177,35 +177,71 @@ func atualizar_aparencia_completa() -> void:
 	if body_sprite == null:
 		return
 
-	_aplicar_variante_base_lock_b()
-
-	# Overlay de peças reais (Style Lock B) quando existirem
-	_aplicar_part_overlay("HairBack", appearance.hair_id, "hair_back")
-	_aplicar_part_overlay("HairFront", appearance.hair_id, "hair")
-	_aplicar_part_overlay("Shirt", appearance.shirt_id, "shirt")
-	_aplicar_part_overlay("Pants", appearance.pants_id, "pants")
-	_aplicar_part_overlay("Shoes", appearance.shoes_id, "shoes")
-	_aplicar_part_overlay("Jacket", appearance.jacket_id, "jacket")
-	_aplicar_part_overlay("Accessory", appearance.accessory_id, "accessory")
-	_aplicar_part_overlay("Weapon", appearance.weapon_id, "weapon")
+	var modular := _usar_pack_modular()
+	if modular:
+		_aplicar_base_modular()
+		_aplicar_part_overlay("Eyes", appearance.eyes_id, "eyes", appearance.eyes_color)
+		_aplicar_part_overlay("Pants", appearance.pants_id, "pants", appearance.pants_color)
+		_aplicar_part_overlay("Shoes", appearance.shoes_id, "shoes", appearance.shoes_color)
+		_aplicar_part_overlay("Shirt", appearance.shirt_id, "shirt", appearance.shirt_color)
+		_aplicar_part_overlay("Jacket", appearance.jacket_id, "jacket", appearance.jacket_color)
+		_aplicar_part_overlay("HairFront", appearance.hair_id, "hair", appearance.hair_color)
+		_aplicar_part_overlay("HairBack", appearance.hair_id, "hair_back", appearance.hair_color * Color(0.85, 0.85, 0.85, 1.0))
+		_aplicar_part_overlay("Accessory", appearance.accessory_id, "accessory", appearance.accessory_color)
+		_aplicar_part_overlay("Weapon", appearance.weapon_id, "weapon", Color.WHITE)
+		# Corpo modular já tem pele na textura — tint via modulate suave
+		body_sprite.modulate = appearance.skin_tone
+		if _color_material != null:
+			body_sprite.material = null
+	else:
+		_aplicar_variante_base_lock_b()
+		_aplicar_part_overlay("HairBack", appearance.hair_id, "hair_back")
+		_aplicar_part_overlay("HairFront", appearance.hair_id, "hair")
+		_aplicar_part_overlay("Shirt", appearance.shirt_id, "shirt")
+		_aplicar_part_overlay("Pants", appearance.pants_id, "pants")
+		_aplicar_part_overlay("Shoes", appearance.shoes_id, "shoes")
+		_aplicar_part_overlay("Jacket", appearance.jacket_id, "jacket")
+		_aplicar_part_overlay("Accessory", appearance.accessory_id, "accessory")
+		_aplicar_part_overlay("Weapon", appearance.weapon_id, "weapon")
+		if _color_material != null:
+			body_sprite.material = _color_material
+			_color_material.set_shader_parameter("hair_custom_color", appearance.hair_color)
+			_color_material.set_shader_parameter("clothes_custom_color", appearance.shirt_color)
+			_color_material.set_shader_parameter("skin_custom_color", appearance.skin_tone)
+			_color_material.set_shader_parameter("pants_custom_color", appearance.pants_color)
+			_color_material.set_shader_parameter("use_pants_color", true)
+			_color_material.set_shader_parameter("use_skin_tint", true)
 
 	if layers.has("EffectAura"):
 		layers["EffectAura"].visible = (appearance.effect_id != "none" and not str(appearance.effect_id).is_empty())
 		layers["EffectAura"].modulate = appearance.effect_color
 
-	if _color_material != null:
-		_color_material.set_shader_parameter("hair_custom_color", appearance.hair_color)
-		_color_material.set_shader_parameter("clothes_custom_color", appearance.shirt_color)
-		_color_material.set_shader_parameter("skin_custom_color", appearance.skin_tone)
-		_color_material.set_shader_parameter("pants_custom_color", appearance.pants_color)
-		_color_material.set_shader_parameter("use_pants_color", true)
-		_color_material.set_shader_parameter("use_skin_tint", true)
-
 	_atualizar_frames_todas_camadas()
 
 
+func _usar_pack_modular() -> bool:
+	return ResourceLoader.exists(PARTS_DIR + "body_body_male_01.png")
+
+
+func _aplicar_base_modular() -> void:
+	if body_sprite == null:
+		return
+	var body_path := PARTS_DIR + "body_%s.png" % appearance.body_id
+	if not ResourceLoader.exists(body_path):
+		body_path = PARTS_DIR + "body_body_male_01.png"
+	var tex := load(body_path) as Texture2D
+	if tex == null:
+		return
+	_inferir_grid(tex)
+	body_sprite.texture = tex
+	body_sprite.hframes = _hframes
+	body_sprite.vframes = _vframes
+	body_sprite.visible = true
+	body_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
 func _aplicar_variante_base_lock_b() -> void:
-	## Prefere sheet gerada por hair_id / shirt_id (variantes completas Lock B).
+	## Fallback: sheet completa Lock B / legado.
 	if appearance == null or body_sprite == null:
 		return
 	var candidates: Array[String] = [
@@ -228,18 +264,18 @@ func _aplicar_variante_base_lock_b() -> void:
 	body_sprite.texture = tex
 	body_sprite.hframes = _hframes
 	body_sprite.vframes = _vframes
+	body_sprite.modulate = Color.WHITE
 	body_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
-func _aplicar_part_overlay(layer_name: String, part_id: String, prefix: String) -> void:
+func _aplicar_part_overlay(layer_name: String, part_id: String, prefix: String, modulate_color: Color = Color.WHITE) -> void:
 	if not layers.has(layer_name):
 		return
 	var sp: Sprite2D = layers[layer_name]
-	if part_id.is_empty() or part_id == "none" or part_id.ends_with("_none"):
+	if part_id.is_empty() or part_id == "none" or part_id.ends_with("_none") or part_id == "hair_bald_01":
 		sp.visible = false
 		return
 	var path := PARTS_DIR + "%s_%s.png" % [prefix, part_id]
-	# Também aceita id cru: hair_gon_01.png
 	var alt := PARTS_DIR + "%s.png" % part_id
 	var tex: Texture2D = null
 	if ResourceLoader.exists(path):
@@ -248,7 +284,6 @@ func _aplicar_part_overlay(layer_name: String, part_id: String, prefix: String) 
 		tex = load(alt) as Texture2D
 	if tex != null:
 		sp.texture = tex
-		# Overlay 64x64 (1 frame) ou sheet multi-frame
 		if tex.get_width() <= 64 and tex.get_height() <= 64:
 			sp.hframes = 1
 			sp.vframes = 1
@@ -257,10 +292,9 @@ func _aplicar_part_overlay(layer_name: String, part_id: String, prefix: String) 
 			sp.hframes = _hframes
 			sp.vframes = _vframes
 		sp.visible = true
-		sp.modulate = Color.WHITE
+		sp.modulate = modulate_color
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	else:
-		# Sem sheet modular: não empilhar modulates no sprite base
 		sp.visible = false
 
 

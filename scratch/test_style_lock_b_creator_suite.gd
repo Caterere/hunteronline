@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Style Lock B + Character Creator visual smoke suite (headless)
+# Style Lock B modular + Character Creator suite (headless, no PixelLab)
 
 const CharacterAppearance = preload("res://entities/character_creator/CharacterAppearance.gd")
 const CharacterAssetDatabase = preload("res://entities/character_creator/CharacterAssetDatabase.gd")
@@ -17,7 +17,7 @@ func assert_true(cond: bool, msg: String) -> void:
 		passed += 1
 		print("  OK  ", msg)
 	else:
-		print("  FAIL", msg)
+		print("  FAIL ", msg)
 		push_error(msg)
 
 
@@ -26,10 +26,12 @@ func _init() -> void:
 
 
 func _run() -> void:
-	print("=== STYLE LOCK B + CREATOR SUITE ===")
+	print("=== STYLE LOCK B MODULAR + CREATOR SUITE ===")
 	_test_appearance_roundtrip()
-	_test_renderer_shader_path()
+	_test_modular_pack_exists()
+	_test_renderer_modular_layers()
 	_test_selection_ui_builds()
+	_test_hxh_cast_lock_b()
 	_test_validator_lock_flags()
 	print("=== RESULT %d/%d ===" % [passed, total])
 	quit(0 if passed == total else 1)
@@ -40,25 +42,42 @@ func _test_appearance_roundtrip() -> void:
 	var app: CharacterAppearance = CharacterAssetDatabase.obter_preset("KILLUA")
 	var d := app.to_dict()
 	assert_true(d.has("hair_id"), "dict has hair_id")
+	assert_true(d.has("eyes_id"), "dict has eyes_id")
 	var back: CharacterAppearance = CharacterAppearance.from_dict(d)
 	assert_true(back.hair_id == "hair_killua_01", "hair restored")
+	assert_true(back.eyes_id == "eyes_wide", "eyes restored")
 	assert_true(back.shirt_id == app.shirt_id, "shirt restored")
 
 
-func _test_renderer_shader_path() -> void:
-	print("-- renderer --")
+func _test_modular_pack_exists() -> void:
+	print("-- modular pack --")
+	assert_true(ResourceLoader.exists("res://assets/sprites/characters/parts/body_body_male_01.png"), "body part")
+	assert_true(ResourceLoader.exists("res://assets/sprites/characters/parts/hair_hair_gon_01.png"), "hair gon")
+	assert_true(ResourceLoader.exists("res://assets/sprites/characters/parts/eyes_eyes_wide.png"), "eyes wide")
+	assert_true(ResourceLoader.exists("res://assets/sprites/characters/parts/shirt_shirt_hunter_01.png"), "shirt hunter")
+	assert_true(ResourceLoader.exists("res://assets/sprites/characters/parts/pants_pants_hunter_01.png"), "pants hunter")
+	assert_true(ResourceLoader.exists("res://assets/sprites/characters/lock_b/procedural/gon_sheet.png"), "gon sheet")
+	assert_true(ResourceLoader.exists("res://assets/sprites/characters/lock_b/procedural/hisoka_sheet.png"), "hisoka sheet")
+
+
+func _test_renderer_modular_layers() -> void:
+	print("-- renderer modular --")
 	var root := Node2D.new()
 	get_root().add_child(root)
 	var rend: CharacterRenderer = CharacterRenderer.new()
 	root.add_child(rend)
-	# Force build if _ready deferred timing differs
 	if rend.body_sprite == null:
 		rend._construir_camadas_renderizacao()
-	var app: CharacterAppearance = CharacterAssetDatabase.obter_preset("GON")
+	var app: CharacterAppearance = CharacterAssetDatabase.obter_preset("KURAPIKA")
 	rend.set_appearance(app)
 	assert_true(rend.body_sprite != null, "body_sprite created")
 	assert_true(rend.body_sprite.visible, "body_sprite visible")
-	assert_true(rend.body_sprite.material is ShaderMaterial, "shader material applied")
+	assert_true(rend._usar_pack_modular(), "modular pack active")
+	assert_true(rend.layers.has("Eyes") and rend.layers["Eyes"].visible, "eyes layer visible")
+	assert_true(rend.layers.has("HairFront") and rend.layers["HairFront"].visible, "hair layer visible")
+	assert_true(rend.layers.has("Shirt") and rend.layers["Shirt"].visible, "shirt layer visible")
+	# Modular path tints via modulate (no base shader material)
+	assert_true(rend.body_sprite.material == null, "modular disables base shader")
 	rend.play_animation("walk")
 	rend.set_direction(1)
 	assert_true(rend.current_animation == "walk", "walk animation set")
@@ -73,6 +92,34 @@ func _test_selection_ui_builds() -> void:
 	assert_true(src.find("preview_renderer") >= 0, "preview_renderer wired")
 	assert_true(src.find("Style Lock B") >= 0, "Style Lock B mention in UI")
 	assert_true(src.find("character_appearance") >= 0, "persists character_appearance")
+	assert_true(src.find("EYE_STYLES") >= 0 or src.find("eyes") >= 0, "eyes selector present")
+	assert_true(src.find("picker_olhos") >= 0, "eye color picker")
+	assert_true(src.find("picker_calca") >= 0, "pants color picker")
+	assert_true(src.find("HISOKA") >= 0, "Hisoka preset button")
+
+
+func _test_hxh_cast_lock_b() -> void:
+	print("-- HxH cast Lock B sizes --")
+	var cast := [
+		"res://assets/sprites/characters/npc_gon_8dir.png",
+		"res://assets/sprites/characters/npc_killua_8dir.png",
+		"res://assets/sprites/characters/npc_kurapika_8dir.png",
+		"res://assets/sprites/characters/npc_leorio_8dir.png",
+		"res://assets/sprites/characters/npc_hisoka_8dir.png",
+		"res://assets/sprites/characters/npc_tonpa_8dir.png",
+		"res://assets/sprites/characters/enemy_candidato_exame_8dir.png",
+		"res://assets/sprites/characters/enemy_lutador_arena_8dir.png",
+		"res://assets/sprites/characters/enemy_boss_meruem_8dir.png",
+	]
+	for path in cast:
+		assert_true(ResourceLoader.exists(path), "exists %s" % path.get_file())
+		if not ResourceLoader.exists(path):
+			continue
+		var tex := load(path) as Texture2D
+		assert_true(tex != null, "loads %s" % path.get_file())
+		if tex == null:
+			continue
+		assert_true(tex.get_width() == 512 and tex.get_height() == 64, "Lock B 8dir 512x64 %s" % path.get_file())
 
 
 func _test_validator_lock_flags() -> void:
