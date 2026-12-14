@@ -573,6 +573,18 @@ static func aplicar_estilo_botao(btn: Button, cor_borda: Color = COLOR_BORDER_GR
 	btn.add_theme_color_override("font_color", Color(0.95, 0.88, 0.72, 1.0))
 	btn.add_theme_color_override("font_hover_color", COLOR_GOLD_LIGHT)
 	btn.add_theme_color_override("font_pressed_color", Color(1.0, 0.92, 0.70, 1.0))
+	_registrar_audio_botao(btn)
+
+
+static func _registrar_audio_botao(btn: BaseButton) -> void:
+	if btn == null or Engine.is_editor_hint():
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return
+	var am: Node = tree.root.get_node_or_null("AudioManager")
+	if am != null and am.has_method("registrar_botao_ui"):
+		am.call("registrar_botao_ui", btn)
 
 
 static func aplicar_estilo_botao_estado(btn: Button, estado: String) -> void:
