@@ -140,7 +140,8 @@ func _construir_ui() -> void:
 	# Painel Centralizado
 	painel_principal = PanelContainer.new()
 	painel_principal.custom_minimum_size = Vector2(250, 300)
-	painel_principal.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_principal(HunterUIStyle.COLOR_BORDER_GOLD, 4))
+	painel_principal.theme = HunterUIStyle.obter_hunter_theme()
+	painel_principal.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_hxh(HunterUIStyle.COLOR_HX_GOLD, 4))
 	center_container.add_child(painel_principal)
 
 	var margin := MarginContainer.new()
@@ -159,7 +160,7 @@ func _construir_ui() -> void:
 	lbl_titulo.text = "⏸️ JOGO PAUSADO"
 	lbl_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_titulo.add_theme_font_size_override("font_size", 11)
-	lbl_titulo.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_titulo.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_GOLD)
 	lbl_titulo.add_theme_color_override("font_shadow_color", Color.BLACK)
 	vbox.add_child(lbl_titulo)
 
@@ -168,19 +169,19 @@ func _construir_ui() -> void:
 	lbl_info_player.text = "👤 Hunter (Lv. 1)"
 	lbl_info_player.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_info_player.add_theme_font_size_override("font_size", 9)
-	lbl_info_player.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_info_player.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	vbox.add_child(lbl_info_player)
 
 	lbl_info_local = Label.new()
 	lbl_info_local.text = "📍 Local: Capital dos Hunters"
 	lbl_info_local.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_info_local.add_theme_font_size_override("font_size", 8)
-	lbl_info_local.add_theme_color_override("font_color", HunterUIStyle.COLOR_AURA_CYAN)
+	lbl_info_local.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_EMERALD)
 	vbox.add_child(lbl_info_local)
 
 	# Linha Divisoria
 	var sep := HSeparator.new()
-	sep.modulate = HunterUIStyle.COLOR_BORDER_SUBTLE
+	sep.modulate = HunterUIStyle.COLOR_HX_EMERALD
 	vbox.add_child(sep)
 
 	# 3. Botoes de Acao
@@ -201,14 +202,15 @@ func _construir_ui() -> void:
 	lbl_status_save.text = ""
 	lbl_status_save.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_status_save.add_theme_font_size_override("font_size", 8)
-	lbl_status_save.add_theme_color_override("font_color", HunterUIStyle.COLOR_HUNTER_GREEN_LIGHT)
+	lbl_status_save.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_EMERALD)
 	vbox.add_child(lbl_status_save)
 
 	# Painel de Áudio (submenu)
 	painel_audio = PanelContainer.new()
 	painel_audio.custom_minimum_size = Vector2(260, 220)
 	painel_audio.visible = false
-	painel_audio.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_principal(HunterUIStyle.COLOR_BORDER_GOLD, 4))
+	painel_audio.theme = HunterUIStyle.obter_hunter_theme()
+	painel_audio.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_hxh(HunterUIStyle.COLOR_HX_GOLD, 4))
 	center_container.add_child(painel_audio)
 	_construir_painel_audio(painel_audio)
 
@@ -229,19 +231,19 @@ func _construir_painel_audio(painel: PanelContainer) -> void:
 	lbl_titulo.text = "🔊 ÁUDIO"
 	lbl_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_titulo.add_theme_font_size_override("font_size", 11)
-	lbl_titulo.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_titulo.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	vbox.add_child(lbl_titulo)
 
 	lbl_track_atual = Label.new()
 	lbl_track_atual.text = "♪ —"
 	lbl_track_atual.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_track_atual.add_theme_font_size_override("font_size", 7)
-	lbl_track_atual.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_MUTED)
+	lbl_track_atual.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 	lbl_track_atual.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(lbl_track_atual)
 
 	var sep := HSeparator.new()
-	sep.modulate = HunterUIStyle.COLOR_BORDER_SUBTLE
+	sep.modulate = HunterUIStyle.COLOR_HX_EMERALD
 	vbox.add_child(sep)
 
 	slider_master = _criar_slider_volume(vbox, "Master", "master")
@@ -268,7 +270,7 @@ func _criar_slider_volume(parent: Node, titulo: String, canal: String) -> HSlide
 	lbl.text = titulo
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.add_theme_font_size_override("font_size", 8)
-	lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	header.add_child(lbl)
 
 	var lbl_val := Label.new()
@@ -276,7 +278,7 @@ func _criar_slider_volume(parent: Node, titulo: String, canal: String) -> HSlide
 	lbl_val.custom_minimum_size = Vector2(36, 0)
 	lbl_val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lbl_val.add_theme_font_size_override("font_size", 8)
-	lbl_val.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+	lbl_val.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 	header.add_child(lbl_val)
 
 	var slider := HSlider.new()
@@ -349,7 +351,11 @@ func _criar_botao(texto: String, parent: Node, callback: Callable) -> Button:
 	btn.text = texto
 	btn.add_theme_font_size_override("font_size", 8)
 	btn.custom_minimum_size = Vector2(0, 20)
-	HunterUIStyle.aplicar_estilo_botao(btn, HunterUIStyle.COLOR_BORDER_GREEN)
+	btn.add_theme_stylebox_override("normal", HunterUIStyle.criar_style_botao_hxh(false))
+	btn.add_theme_stylebox_override("hover", HunterUIStyle.criar_style_botao_hxh(true))
+	btn.add_theme_stylebox_override("pressed", HunterUIStyle.criar_style_botao_hxh(false))
+	btn.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
+	btn.add_theme_color_override("font_hover_color", HunterUIStyle.COLOR_HX_GOLD)
 	btn.pressed.connect(callback)
 	parent.add_child(btn)
 	return btn

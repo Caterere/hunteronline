@@ -197,6 +197,41 @@ static func obter_dados_visuais(personagem_id: String) -> Dictionary:
 	return CHARACTERS["gon"]
 
 
+static func resolver_id_falante(speaker: String) -> String:
+	var s := speaker.to_lower().strip_edges()
+	if s.is_empty():
+		return ""
+	for k in CHARACTERS.keys():
+		if s == k or s.contains(str(k)):
+			return str(k)
+	# Aliases comuns de diálogo
+	if "mestre wing" in s or s == "wing":
+		return "wing"
+	if "biscuit" in s or "bisky" in s:
+		return "biscuit"
+	if "hisoka" in s:
+		return "hisoka"
+	if "kurapika" in s:
+		return "kurapika"
+	if "killua" in s:
+		return "killua"
+	if "leorio" in s:
+		return "leorio"
+	if "netero" in s:
+		return "netero" if CHARACTERS.has("netero") else ""
+	if "gon" in s:
+		return "gon"
+	return ""
+
+
+static func obter_titulo_falante(speaker: String) -> String:
+	var id := resolver_id_falante(speaker)
+	if id.is_empty():
+		return ""
+	var data := obter_dados_visuais(id)
+	return str(data.get("titulo", ""))
+
+
 static func obter_retrato(personagem_id: String) -> Texture2D:
 	var id_limpo: String = personagem_id.to_lower().strip_edges()
 	var char_data := obter_dados_visuais(id_limpo)
