@@ -1099,8 +1099,13 @@ func _conectar_event_bus() -> void:
 
 func _exibir_toast_banner(mensagem: String, cor_borda: Color = Color.WHITE) -> void:
 	if AudioManager != null:
-		AudioManager.tocar_ui_click(true)
-	exibir_notificacao(mensagem)
+		# Erro (vermelho) vs sucesso/story — feedback sonoro distinto
+		var is_err := cor_borda.r > 0.7 and cor_borda.g < 0.55 and cor_borda.b < 0.55
+		if is_err and AudioManager.has_method("tocar_ui_error"):
+			AudioManager.tocar_ui_error()
+		else:
+			AudioManager.tocar_ui_click(true)
+	exibir_notificacao(mensagem, cor_borda)
 
 
 func _atualizar_hatsu_slots() -> void:
@@ -1287,7 +1292,7 @@ func _on_save_carregado(_slot: int) -> void:
 
 
 var _notif_stack_container: VBoxContainer = null
-var _toast_queue: Array[String] = []
+var _toast_queue: Array = [] ## Array de {texto, cor}
 var _toast_showing: bool = false
 var _toast_ultimo_texto: String = ""
 var _toast_ultimo_ms: int = 0
@@ -1319,7 +1324,7 @@ func _garantir_notif_stack() -> VBoxContainer:
 	return _notif_stack_container
 
 
-func exibir_notificacao(texto: String) -> void:
+func exibir_notificacao(texto: String, cor_borda: Color = Color(0.913725, 0.768627, 0.415686, 1.0)) -> void:
 	var msg := texto.strip_edges()
 	if msg.is_empty():
 		return
@@ -1328,12 +1333,14 @@ func exibir_notificacao(texto: String) -> void:
 	var agora := Time.get_ticks_msec()
 	if msg == _toast_ultimo_texto and (agora - _toast_ultimo_ms) < TOAST_DEDUPE_MS:
 		return
-	if not _toast_queue.is_empty() and _toast_queue[_toast_queue.size() - 1] == msg:
-		return
+	if not _toast_queue.is_empty():
+		var last = _toast_queue[_toast_queue.size() - 1]
+		if last is Dictionary and str(last.get("texto", "")) == msg:
+			return
 
 	if _toast_queue.size() >= TOAST_MAX_QUEUE:
 		_toast_queue.pop_front()
-	_toast_queue.append(msg)
+	_toast_queue.append({"texto": msg, "cor": cor_borda})
 	_tentar_mostrar_proximo_toast()
 
 
@@ -1349,7 +1356,9 @@ func _tentar_mostrar_proximo_toast() -> void:
 	for c in container.get_children():
 		c.queue_free()
 
-	var texto: String = _toast_queue.pop_front()
+	var entry = _toast_queue.pop_front()
+	var texto: String = str(entry.get("texto", "")) if entry is Dictionary else str(entry)
+	var cor_borda: Color = entry.get("cor", Color(0.913725, 0.768627, 0.415686, 1.0)) if entry is Dictionary else Color(0.913725, 0.768627, 0.415686, 1.0)
 	_toast_ultimo_texto = texto
 	_toast_ultimo_ms = Time.get_ticks_msec()
 	_toast_showing = true
@@ -1359,12 +1368,12 @@ func _tentar_mostrar_proximo_toast() -> void:
 	panel.custom_minimum_size = Vector2(170 * HUD_SCALE, 14 * HUD_SCALE)
 
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.08, 0.12, 0.95)
+	style.bg_color = Color(0.0666667, 0.0823529, 0.109804, 0.96) # HxH graphite
 	style.border_width_left = 1
 	style.border_width_top = 1
 	style.border_width_right = 1
 	style.border_width_bottom = 1
-	style.border_color = Color(0.95, 0.8, 0.25, 0.95)
+	style.border_color = cor_borda
 	style.corner_radius_top_left = 3
 	style.corner_radius_top_right = 3
 	style.corner_radius_bottom_right = 3
@@ -1385,12 +1394,11 @@ func _tentar_mostrar_proximo_toast() -> void:
 	notif.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notif.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	notif.add_theme_font_size_override("font_size", 5)
-	notif.add_theme_color_override("font_color", Color(1.0, 0.92, 0.5, 1.0))
+	notif.add_theme_color_override("font_color", Color(0.92, 0.93, 0.95, 1.0))
 	notif.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	notif.add_theme_constant_override("shadow_offset_x", 1)
 	notif.add_theme_constant_override("shadow_offset_y", 1)
 	margin.add_child(notif)
-
 	container.add_child(panel)
 	panel.modulate.a = 0.0
 

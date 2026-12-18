@@ -88,7 +88,10 @@ func _construir_ui() -> void:
 	btn_jornal.tooltip_text = "Abrir Jornal de Missões [J]"
 	HunterUIStyle.aplicar_fonte_pixel(btn_jornal, 7, HunterUIStyle.COLOR_GOLD_LIGHT)
 	btn_jornal.custom_minimum_size = Vector2(14, 13)
-	HunterUIStyle.aplicar_estilo_botao(btn_jornal, HunterUIStyle.COLOR_BORDER_GOLD)
+	btn_jornal.add_theme_stylebox_override("normal", HunterUIStyle.criar_style_botao_hxh(false))
+	btn_jornal.add_theme_stylebox_override("hover", HunterUIStyle.criar_style_botao_hxh(true))
+	btn_jornal.add_theme_stylebox_override("pressed", HunterUIStyle.criar_style_botao_hxh(false))
+	btn_jornal.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_GOLD)
 	btn_jornal.pressed.connect(_abrir_jornal)
 	hbox_header.add_child(btn_jornal)
 
@@ -96,7 +99,10 @@ func _construir_ui() -> void:
 	btn_toggle.text = "+"
 	HunterUIStyle.aplicar_fonte_pixel(btn_toggle, 7, HunterUIStyle.COLOR_GLASS_TEXT)
 	btn_toggle.custom_minimum_size = Vector2(13, 13)
-	HunterUIStyle.aplicar_estilo_botao(btn_toggle, HunterUIStyle.COLOR_BORDER_SUBTLE)
+	btn_toggle.add_theme_stylebox_override("normal", HunterUIStyle.criar_style_botao_hxh(false))
+	btn_toggle.add_theme_stylebox_override("hover", HunterUIStyle.criar_style_botao_hxh(true))
+	btn_toggle.add_theme_stylebox_override("pressed", HunterUIStyle.criar_style_botao_hxh(false))
+	btn_toggle.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 	btn_toggle.pressed.connect(_toggle_expandir)
 	hbox_header.add_child(btn_toggle)
 

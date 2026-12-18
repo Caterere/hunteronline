@@ -130,6 +130,8 @@ signal equipment_updated(slot: String, equipment_id: String)
 # 7. EVENTOS DE INTERFACE & NOTIFICAÇÕES
 # ------------------------------------------------------------
 signal toast_requested(message: String, color: Color)
+## Alias legado — vários sistemas ainda checam `has_signal("toast_enviado")`.
+signal toast_enviado(message: String, color: Color)
 signal dialogue_opened(speaker_name: String)
 signal dialogue_closed()
 signal menu_opened(menu_name: String)
@@ -156,3 +158,4 @@ func _ready() -> void:
 # Helper para emitir toasts visuais rapidamente
 func emit_toast(msg: String, color: Color = Color.WHITE) -> void:
 	toast_requested.emit(msg, color)
+	toast_enviado.emit(msg, color)

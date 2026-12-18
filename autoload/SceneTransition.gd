@@ -20,9 +20,18 @@ var overlay: ColorRect
 var banner_panel: PanelContainer
 var lbl_banner_titulo: Label
 var lbl_banner_subtitulo: Label
+var lbl_loading_tip: Label
 
 var em_transicao: bool = false
 var banner_tween: Tween = null
+
+const LOADING_TIPS: Array[String] = [
+	"Dica: [TAB] abre o Menu Hunter — Status, Nen e Hatsu.",
+	"Dica: Perfect Dodge no telegraph recarrega Aura.",
+	"Dica: Wing (Arena) libera Hatsu Inicial; Biscuit aprofunda votos.",
+	"Dica: [J] abre o Jornal de Missões / GPS de objetivos.",
+	"Dica: Ten → Ren → Zetsu na Constelação de Nen.",
+]
 
 const MAP_TITLES: Dictionary = {
 	"res://world/lobby.tscn": {
@@ -80,6 +89,34 @@ const MAP_TITLES: Dictionary = {
 	"res://world/maps/parallel_quest_arena.tscn": {
 		"titulo": "Fenda Temporal de Chrono",
 		"subtitulo": "Arena das Missões Paralelas"
+	},
+	"res://world/maps/estrada_padokia.tscn": {
+		"titulo": "Estrada de Padokia",
+		"subtitulo": "Rota de farm — Vila → Floresta"
+	},
+	"res://world/maps/floresta_vestigios.tscn": {
+		"titulo": "Floresta dos Vestígios",
+		"subtitulo": "Zona de exploração & sensores Nen"
+	},
+	"res://world/maps/dungeon_ruinas_zaban.tscn": {
+		"titulo": "Ruínas de Zaban",
+		"subtitulo": "Dungeon — Relíquias e armadilhas"
+	},
+	"res://world/maps/regiao_vale_padokia.tscn": {
+		"titulo": "Vale de Padokia",
+		"subtitulo": "Campo aberto — grind early"
+	},
+	"res://world/maps/vertical_slice_zaban.tscn": {
+		"titulo": "Vertical Slice Zaban",
+		"subtitulo": "Protótipo de densidade"
+	},
+	"res://ui/CharacterSelection/CharacterSelectionUI.tscn": {
+		"titulo": "Seleção de Caçador",
+		"subtitulo": "Slots · Criar · Continuar"
+	},
+	"res://ui/multiplayer/MultiplayerMenuUI.tscn": {
+		"titulo": "Rede Hunter",
+		"subtitulo": "Co-op LAN / Sessão"
 	}
 }
 
@@ -107,16 +144,30 @@ func _construir_ui() -> void:
 	banner_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.08, 0.14, 0.95)
+	style.bg_color = Color(0.0666667, 0.0823529, 0.109804, 0.96)
 	style.border_width_left = 1
 	style.border_width_top = 1
 	style.border_width_right = 1
 	style.border_width_bottom = 2
-	style.border_color = Color(1.0, 0.80, 0.25, 1.0)
+	style.border_color = Color(0.913725, 0.768627, 0.415686, 1.0) # HxH gold
 	style.corner_radius_bottom_left = 4
 	style.corner_radius_bottom_right = 4
 	banner_panel.add_theme_stylebox_override("panel", style)
 	add_child(banner_panel)
+
+	lbl_loading_tip = Label.new()
+	lbl_loading_tip.name = "LoadingTip"
+	lbl_loading_tip.visible = false
+	lbl_loading_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl_loading_tip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	lbl_loading_tip.offset_top = -28
+	lbl_loading_tip.offset_bottom = -8
+	lbl_loading_tip.offset_left = -160
+	lbl_loading_tip.offset_right = 160
+	lbl_loading_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_loading_tip.add_theme_font_size_override("font_size", 4)
+	lbl_loading_tip.add_theme_color_override("font_color", Color(0.62, 0.68, 0.74, 1.0))
+	add_child(lbl_loading_tip)
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 6)
@@ -168,8 +219,14 @@ func mudar_cena(caminho_cena: String, nome_mapa: String = "", subtitulo: String 
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 
 	# 1. Fade-out suave (Tela escurece)
+	if lbl_loading_tip != null:
+		lbl_loading_tip.text = LOADING_TIPS[randi() % LOADING_TIPS.size()]
+		lbl_loading_tip.visible = true
+		lbl_loading_tip.modulate.a = 0.0
 	var tween_out := create_tween()
 	tween_out.tween_property(overlay, "color:a", 1.0, duracao)
+	if lbl_loading_tip != null:
+		tween_out.parallel().tween_property(lbl_loading_tip, "modulate:a", 1.0, duracao * 0.8)
 	await tween_out.finished
 
 	# 2. Tocar música do novo mapa
@@ -193,7 +250,11 @@ func mudar_cena(caminho_cena: String, nome_mapa: String = "", subtitulo: String 
 	# 5. Fade-in suave (Tela clareia)
 	var tween_in := create_tween()
 	tween_in.tween_property(overlay, "color:a", 0.0, duracao)
+	if lbl_loading_tip != null:
+		tween_in.parallel().tween_property(lbl_loading_tip, "modulate:a", 0.0, duracao * 0.7)
 	await tween_in.finished
+	if lbl_loading_tip != null:
+		lbl_loading_tip.visible = false
 
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	em_transicao = false

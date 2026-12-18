@@ -986,7 +986,11 @@ func _jogar_multiplayer_com_slot(slot_idx: int) -> void:
 		return
 
 	PlayerData.is_character_ready = true
-	get_tree().change_scene_to_file("res://ui/multiplayer/MultiplayerMenuUI.tscn")
+	var trans_mp = get_node_or_null("/root/SceneTransition")
+	if trans_mp != null and trans_mp.has_method("mudar_cena"):
+		trans_mp.mudar_cena("res://ui/multiplayer/MultiplayerMenuUI.tscn", "Rede Hunter", "Co-op LAN / Sessão")
+	else:
+		get_tree().change_scene_to_file("res://ui/multiplayer/MultiplayerMenuUI.tscn")
 
 
 func _gerar_save_teste_lvl100() -> void:
