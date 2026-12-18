@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://ui/dialogue/VisualDialogueUI.gd" id="1_visdialogue"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue"]
-bg_color = Color(0.08, 0.1, 0.16, 0.96)
+bg_color = Color(0.0666667, 0.0823529, 0.109804, 0.96)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.95, 0.8, 0.2, 1)
+border_color = Color(0.913725, 0.768627, 0.415686, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
@@ -35,19 +35,15 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -165.0
-offset_top = -68.0
-offset_right = 165.0
+offset_left = -180.0
+offset_top = -78.0
+offset_right = 180.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/margin_left = 0
-theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 0
-theme_override_constants/margin_bottom = 0
 
 [node name="PanelContainer" type="PanelContainer" parent="ControlContainer/MarginContainer"]
-custom_minimum_size = Vector2(330, 60)
+custom_minimum_size = Vector2(360, 68)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
 
@@ -58,30 +54,49 @@ theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 4
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent"]
+[node name="HBoxMain" type="HBoxContainer" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent"]
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PortraitRect" type="TextureRect" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/HBoxMain"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/HBoxMain"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 1
 
-[node name="SpeakerLabel" type="Label" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/VBoxContainer"]
+[node name="SpeakerLabel" type="Label" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/HBoxMain/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
+theme_override_colors/font_color = Color(0.913725, 0.768627, 0.415686, 1)
 theme_override_font_sizes/font_size = 8
-text = "💬 FALANTE"
+text = "FALANTE"
 
-[node name="HSeparator" type="HSeparator" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/HBoxMain/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.180392, 0.768627, 0.713725, 1)
+theme_override_font_sizes/font_size = 5
+text = ""
+visible = false
+
+[node name="HSeparator" type="HSeparator" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/HBoxMain/VBoxContainer"]
 layout_mode = 2
 
-[node name="TextLabel" type="Label" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/VBoxContainer"]
+[node name="TextLabel" type="Label" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/HBoxMain/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.96, 0.95, 0.9, 1)
+theme_override_colors/font_color = Color(0.92, 0.93, 0.95, 1)
 theme_override_font_sizes/font_size = 7
 text = "Texto do diálogo de Hunter x Hunter..."
 autowrap_mode = 3
 
-[node name="IndicatorLabel" type="Label" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/VBoxContainer"]
+[node name="IndicatorLabel" type="Label" parent="ControlContainer/MarginContainer/PanelContainer/MarginContent/HBoxMain/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.25, 0.85, 1, 1)
+theme_override_colors/font_color = Color(0.180392, 0.768627, 0.713725, 1)
 theme_override_font_sizes/font_size = 7
 text = "▼ [E / Espaço]"
 horizontal_alignment = 2

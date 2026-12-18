@@ -59,6 +59,8 @@ var _player_cache: CharacterBody2D = null
 var _camera_original_zoom: Vector2 = Vector2.ONE
 var _camera_cache: Camera2D = null
 var _encerrado: bool = false
+var _bark_ja_tocado: bool = false
+var _usou_cinema_fx: bool = false
 
 
 static func interromper_sequencia_ativa(tree: SceneTree = null) -> void:
@@ -119,10 +121,32 @@ func _iniciar(tree: SceneTree, steps: Array[Dictionary], nome: String, callback_
 		StoryManager.set_pacing_state(StoryManager.StoryPacingState.CUTSCENE)
 
 	StoryCutsceneManager.em_cutscene = true
+	_bark_ja_tocado = false
+	_usou_cinema_fx = false
+	_ativar_cinema_story()
 	sequencia_iniciada.emit(_nome_sequencia)
 	print("[CutsceneSequenceRunner] 🎬 INICIANDO SEQUÊNCIA: %s (%d passos)" % [_nome_sequencia, _steps.size()])
 
 	_executar_proximo_passo(tree)
+
+
+func _ativar_cinema_story() -> void:
+	if CinematicManager == null:
+		return
+	_usou_cinema_fx = true
+	if CinematicManager.has_method("set_story_letterbox"):
+		CinematicManager.set_story_letterbox(true, true)
+	if CinematicManager.has_method("set_story_vignette"):
+		CinematicManager.set_story_vignette(true, 0.28)
+
+
+func _desativar_cinema_story() -> void:
+	if CinematicManager == null or not _usou_cinema_fx:
+		return
+	if CinematicManager.has_method("set_story_vignette"):
+		CinematicManager.set_story_vignette(false)
+	if CinematicManager.has_method("set_story_letterbox"):
+		CinematicManager.set_story_letterbox(false, true)
 
 
 func _executar_proximo_passo(tree: SceneTree) -> void:
@@ -244,6 +268,7 @@ func _executar_proximo_passo(tree: SceneTree) -> void:
 			var text: String = str(step.get("text", ""))
 			var bubble_target: Node2D = step.get("actor", null) as Node2D
 			var tempo_auto: float = float(step.get("auto_advance_seconds", 0.0))
+			_tocar_bark_primeira_fala(speaker)
 
 			var visual_diag = tree.get_first_node_in_group("visual_dialogue_ui")
 			var diag_box = tree.get_first_node_in_group("dialogue_box") as DialogueBox
@@ -394,10 +419,30 @@ func _executar_proximo_passo(tree: SceneTree) -> void:
 					var hud = tree.get_first_node_in_group("player_hud")
 					if hud != null and hud.has_method("piscar_tela"):
 						hud.piscar_tela(Color.WHITE, 0.2)
+				"fade_in", "fade_from_black":
+					if CinematicManager != null and CinematicManager.has_method("fade_tela"):
+						await CinematicManager.fade_tela(false, float(step.get("duration", 0.22)))
+						if not _pode_continuar():
+							return
+				"fade_out", "fade_to_black":
+					if CinematicManager != null and CinematicManager.has_method("fade_tela"):
+						await CinematicManager.fade_tela(true, float(step.get("duration", 0.22)))
+						if not _pode_continuar():
+							return
 				"manga_card":
 					var char_id: String = str(step.get("character", "hisoka"))
 					if CinematicManager != null:
-						CinematicManager.apresentar_personagem_manga(char_id)
+						# Splash manga exclusivo: pausa letterbox story pra não conflitar.
+						if CinematicManager.has_method("set_story_letterbox"):
+							CinematicManager.set_story_letterbox(false, false)
+						if CinematicManager.has_method("apresentar_personagem_manga"):
+							await CinematicManager.apresentar_personagem_manga(char_id)
+						elif CinematicManager.has_method("tocar_entrada_personagem"):
+							await CinematicManager.tocar_entrada_personagem(char_id)
+						if not _pode_continuar():
+							return
+						if CinematicManager.has_method("set_story_letterbox"):
+							CinematicManager.set_story_letterbox(true, true)
 			_avancar(tree)
 
 		StepType.SET_FLAG:
@@ -412,6 +457,24 @@ func _executar_proximo_passo(tree: SceneTree) -> void:
 			if callb is Callable and callb.is_valid():
 				callb.call()
 			_avancar(tree)
+
+
+func _tocar_bark_primeira_fala(speaker: String) -> void:
+	if _bark_ja_tocado:
+		return
+	_bark_ja_tocado = true
+	if AudioManager == null or not AudioManager.has_method("tocar_bark_mentor"):
+		return
+	var s := speaker.to_lower()
+	var mentor := ""
+	if "wing" in s:
+		mentor = "wing"
+	elif "biscuit" in s or "bisky" in s:
+		mentor = "biscuit"
+	elif "elena" in s:
+		mentor = "elena"
+	if not mentor.is_empty():
+		AudioManager.tocar_bark_mentor(mentor)
 
 
 func _esperar_confirmacao_dialogo(tree: SceneTree, diag_box: DialogueBox) -> void:
@@ -475,6 +538,8 @@ func _finalizar(tree: SceneTree) -> void:
 	# Restaurar estado da história para exploração
 	if StoryManager != null:
 		StoryManager.set_pacing_state(StoryManager.StoryPacingState.EXPLORATION)
+
+	_desativar_cinema_story()
 
 	StoryCutsceneManager.em_cutscene = false
 	em_execucao = false

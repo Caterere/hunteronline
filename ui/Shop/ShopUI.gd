@@ -66,19 +66,8 @@ func _construir_ui() -> void:
 	panel_main = PanelContainer.new()
 	panel_main.custom_minimum_size = Vector2(460, 260)
 	panel_main.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.08, 0.12, 0.96)
-	style.border_width_left = 1
-	style.border_width_top = 1
-	style.border_width_right = 1
-	style.border_width_bottom = 1
-	style.border_color = Color(1.0, 0.82, 0.2, 1.0)
-	style.corner_radius_top_left = 4
-	style.corner_radius_top_right = 4
-	style.corner_radius_bottom_right = 4
-	style.corner_radius_bottom_left = 4
-	panel_main.add_theme_stylebox_override("panel", style)
+	panel_main.theme = HunterUIStyle.obter_hunter_theme()
+	panel_main.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_hxh(HunterUIStyle.COLOR_HX_GOLD, 4))
 	add_child(panel_main)
 
 	var margin := MarginContainer.new()
@@ -99,7 +88,7 @@ func _construir_ui() -> void:
 	var lbl_titulo := Label.new()
 	lbl_titulo.text = "🏛️ LOJA DO VENDEDOR (JENNY)"
 	lbl_titulo.add_theme_font_size_override("font_size", 11)
-	lbl_titulo.add_theme_color_override("font_color", Color(1, 0.85, 0.25, 1))
+	lbl_titulo.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_GOLD)
 	hbox_header.add_child(lbl_titulo)
 
 	var spacer := Control.new()
@@ -108,12 +97,13 @@ func _construir_ui() -> void:
 
 	lbl_gold = Label.new()
 	lbl_gold.add_theme_font_size_override("font_size", 9)
-	lbl_gold.add_theme_color_override("font_color", Color(0.4, 0.9, 1, 1))
+	lbl_gold.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_EMERALD)
 	hbox_header.add_child(lbl_gold)
 	
 	tab_container = TabContainer.new()
 	tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tab_container.add_theme_font_size_override("font_size", 8)
+	HunterUIStyle.aplicar_estilo_tab_container_hxh(tab_container)
 	tab_container.tab_changed.connect(func(_tab): _atualizar_loja())
 	vbox_content.add_child(tab_container)
 	
@@ -137,7 +127,10 @@ func _construir_ui() -> void:
 	btn_fechar.text = "Fechar Loja [ESC]"
 	btn_fechar.add_theme_font_size_override("font_size", 8)
 	btn_fechar.custom_minimum_size = Vector2(0, 20)
-	HunterUIStyle.aplicar_estilo_botao(btn_fechar, HunterUIStyle.COLOR_BORDER_GREEN)
+	btn_fechar.add_theme_stylebox_override("normal", HunterUIStyle.criar_style_botao_hxh(false))
+	btn_fechar.add_theme_stylebox_override("hover", HunterUIStyle.criar_style_botao_hxh(true))
+	btn_fechar.add_theme_stylebox_override("pressed", HunterUIStyle.criar_style_botao_hxh(false))
+	btn_fechar.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	btn_fechar.pressed.connect(fechar)
 	vbox_content.add_child(btn_fechar)
 
@@ -178,7 +171,10 @@ func _preencher_lista(container: Control, itens: Array) -> void:
 		btn.add_theme_font_size_override("font_size", 8)
 		btn.custom_minimum_size = Vector2(0, 22)
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		HunterUIStyle.aplicar_estilo_botao(btn, HunterUIStyle.COLOR_BORDER_GREEN)
+		btn.add_theme_stylebox_override("normal", HunterUIStyle.criar_style_botao_hxh(false))
+		btn.add_theme_stylebox_override("hover", HunterUIStyle.criar_style_botao_hxh(true))
+		btn.add_theme_stylebox_override("pressed", HunterUIStyle.criar_style_botao_hxh(false))
+		btn.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 
 		btn.pressed.connect(func():
 			if Economy.comprar_item(info["id"], "associacao_hunter"):
@@ -193,7 +189,7 @@ func _preencher_venda(container: Control) -> void:
 		var lbl = Label.new()
 		lbl.text = "Inventário Vazio"
 		lbl.add_theme_font_size_override("font_size", 8)
-		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 		container.add_child(lbl)
 		return
 		
@@ -210,7 +206,10 @@ func _preencher_venda(container: Control) -> void:
 		btn.add_theme_font_size_override("font_size", 8)
 		btn.custom_minimum_size = Vector2(0, 22)
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		HunterUIStyle.aplicar_estilo_botao(btn, HunterUIStyle.COLOR_BORDER_GOLD)
+		btn.add_theme_stylebox_override("normal", HunterUIStyle.criar_style_botao_hxh(false))
+		btn.add_theme_stylebox_override("hover", HunterUIStyle.criar_style_botao_hxh(true))
+		btn.add_theme_stylebox_override("pressed", HunterUIStyle.criar_style_botao_hxh(false))
+		btn.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 
 		btn.pressed.connect(func():
 			if PlayerData.remover_item(item_id, 1):
