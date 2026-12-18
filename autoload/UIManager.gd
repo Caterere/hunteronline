@@ -205,9 +205,7 @@ func abrir_menu(menu_node: CanvasLayer, nome: String, aba_index: int = 0) -> voi
 func fechar_menu_atual() -> void:
 	if menu_atual_aberto != null:
 		var nome = nome_menu_atual
-		menu_atual_aberto.visible = false
-		if menu_atual_aberto.has_method("ao_fechar"):
-			menu_atual_aberto.ao_fechar()
+		var menu_ref = menu_atual_aberto
 		menu_atual_aberto = null
 		nome_menu_atual = ""
 		get_tree().paused = false
@@ -216,9 +214,19 @@ func fechar_menu_atual() -> void:
 		if input_ctx != null:
 			input_ctx.pop_context()
 
-		menu_fechado.emit(nome)
-		if EventBus != null:
-			EventBus.menu_closed.emit(nome)
+		var finish := func():
+			if menu_ref != null and is_instance_valid(menu_ref) and menu_ref.has_method("ao_fechar"):
+				menu_ref.ao_fechar()
+			menu_fechado.emit(nome)
+			if EventBus != null:
+				EventBus.menu_closed.emit(nome)
+
+		if menu_ref != null and is_instance_valid(menu_ref) and menu_ref.has_method("fechar_animado"):
+			menu_ref.fechar_animado(finish)
+		else:
+			if menu_ref != null and is_instance_valid(menu_ref):
+				menu_ref.visible = false
+			finish.call()
 
 
 # ============================================================

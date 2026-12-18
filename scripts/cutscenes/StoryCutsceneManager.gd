@@ -344,7 +344,9 @@ static func executar_wing_principios_nen(tree: SceneTree) -> void:
 
 	var passos: Array[Dictionary] = [
 		{"type": CutsceneSequenceRunner.StepType.LOCK_INPUT, "lock": true},
+		{"type": CutsceneSequenceRunner.StepType.EFFECT_FX, "effect": "fade_from_black", "duration": 0.18},
 		{"type": CutsceneSequenceRunner.StepType.CAMERA_ZOOM, "zoom": Vector2(1.28, 1.28), "duration": 0.4},
+		{"type": CutsceneSequenceRunner.StepType.EFFECT_FX, "effect": "manga_card", "character": "wing"},
 		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Mestre Wing", "text": "Olha pra mim. A água já te entregou — eu só confirmo. Essa aura é sua: %s." % afin_nome},
 		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Mestre Wing", "text": "Ten não é truque. É a pele que falta. Sem ele, o 200º te esmaga — e eu não quero ver você virar pó."},
 		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Mestre Wing", "text": "Ren enche o volume; Ten segura o vazamento. Os dois andam juntos no seu corpo."},
@@ -528,7 +530,9 @@ static func executar_biscuit_forja_hatsu(tree: SceneTree, callback_fim: Callable
 
 	var passos: Array[Dictionary] = [
 		{"type": CutsceneSequenceRunner.StepType.LOCK_INPUT, "lock": true},
+		{"type": CutsceneSequenceRunner.StepType.EFFECT_FX, "effect": "fade_from_black", "duration": 0.18},
 		{"type": CutsceneSequenceRunner.StepType.CAMERA_ZOOM, "zoom": Vector2(1.3, 1.3), "duration": 0.4},
+		{"type": CutsceneSequenceRunner.StepType.EFFECT_FX, "effect": "manga_card", "character": "biscuit"},
 		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Você sobreviveu a Greed Island. Seu Hatsu Inicial (Slot 1) já existe — agora lapidamos."},
 		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Slot [2] e votos avançados abrem hoje. Slots [3]–[4] vêm com nível 800 e 1000 — sem pressa falsa."},
 		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Canalize → impacto → residual. Aura cara. Mastery sobe no uso sério, não em farm de fraco."},

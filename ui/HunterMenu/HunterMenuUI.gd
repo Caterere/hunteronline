@@ -148,7 +148,10 @@ func _construir_ui() -> void:
 	tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tab_container.add_theme_font_size_override("font_size", 8)
 	HunterUIStyle.aplicar_estilo_tab_container_hxh(tab_container)
-	tab_container.tab_changed.connect(func(_idx): _atualizar_aba_atual())
+	tab_container.tab_changed.connect(func(_idx):
+		_crossfade_aba()
+		_atualizar_aba_atual()
+	)
 	vbox.add_child(tab_container)
 
 	_criar_aba_status()
@@ -171,12 +174,12 @@ func _criar_aba_status() -> void:
 
 	lbl_status_header = Label.new()
 	lbl_status_header.add_theme_font_size_override("font_size", 9)
-	lbl_status_header.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_status_header.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	tab_status.add_child(lbl_status_header)
 
 	lbl_status_attrs = Label.new()
 	lbl_status_attrs.add_theme_font_size_override("font_size", 8)
-	lbl_status_attrs.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_status_attrs.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	tab_status.add_child(lbl_status_attrs)
 
 
@@ -211,7 +214,7 @@ func _criar_aba_inventario() -> void:
 	inv_detalhes_label = Label.new()
 	inv_detalhes_label.text = "Selecione um item para ver stats, trade-offs e lore."
 	inv_detalhes_label.add_theme_font_size_override("font_size", 4)
-	inv_detalhes_label.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	inv_detalhes_label.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	inv_detalhes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inv_detalhes_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll_det.add_child(inv_detalhes_label)
@@ -381,7 +384,7 @@ func _criar_aba_criacao() -> void:
 	var lbl_n := Label.new()
 	lbl_n.text = "Nome: "
 	lbl_n.add_theme_font_size_override("font_size", 4)
-	lbl_n.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+	lbl_n.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 	hbox_nome.add_child(lbl_n)
 	edit_nome = LineEdit.new()
 	edit_nome.placeholder_text = "Digite o nome..."
@@ -397,7 +400,7 @@ func _criar_aba_criacao() -> void:
 	var lbl_pele := Label.new()
 	lbl_pele.text = "Pele:"
 	lbl_pele.add_theme_font_size_override("font_size", 4)
-	lbl_pele.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+	lbl_pele.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 	hbox_colors.add_child(lbl_pele)
 	picker_pele = ColorPickerButton.new()
 	picker_pele.color = Color(1.0, 0.88, 0.76)
@@ -407,7 +410,7 @@ func _criar_aba_criacao() -> void:
 	var lbl_cab := Label.new()
 	lbl_cab.text = "Cabelo:"
 	lbl_cab.add_theme_font_size_override("font_size", 4)
-	lbl_cab.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+	lbl_cab.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 	hbox_colors.add_child(lbl_cab)
 	picker_cabelo = ColorPickerButton.new()
 	picker_cabelo.color = Color.BLACK
@@ -417,7 +420,7 @@ func _criar_aba_criacao() -> void:
 	var lbl_rou := Label.new()
 	lbl_rou.text = "Roupa:"
 	lbl_rou.add_theme_font_size_override("font_size", 4)
-	lbl_rou.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+	lbl_rou.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 	hbox_colors.add_child(lbl_rou)
 	picker_roupa = ColorPickerButton.new()
 	picker_roupa.color = Color(0.2, 0.6, 0.3)
@@ -430,7 +433,7 @@ func _criar_aba_criacao() -> void:
 	var lbl_d := Label.new()
 	lbl_d.text = "Dificuldade: "
 	lbl_d.add_theme_font_size_override("font_size", 4)
-	lbl_d.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+	lbl_d.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 	hbox_diff.add_child(lbl_d)
 	opt_dificuldade = OptionButton.new()
 	opt_dificuldade.add_item("Fácil")
@@ -447,12 +450,12 @@ func _criar_aba_criacao() -> void:
 	lbl_potencial = Label.new()
 	lbl_potencial.text = "Potencial: 100%"
 	lbl_potencial.add_theme_font_size_override("font_size", 4)
-	lbl_potencial.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_potencial.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	hbox_pot.add_child(lbl_potencial)
 	var btn_roll := Button.new()
 	btn_roll.text = "🎲 Sortear Potencial"
 	btn_roll.add_theme_font_size_override("font_size", 4)
-	HunterUIStyle.aplicar_estilo_botao(btn_roll, HunterUIStyle.COLOR_BORDER_GREEN)
+	_estilo_botao_hxh(btn_roll)
 	btn_roll.pressed.connect(_on_roll_potencial_pressed)
 	hbox_pot.add_child(btn_roll)
 
@@ -464,14 +467,14 @@ func _criar_aba_criacao() -> void:
 	var btn_salvar := Button.new()
 	btn_salvar.text = "💾 Salvar & Aplicar Visual"
 	btn_salvar.add_theme_font_size_override("font_size", 4)
-	HunterUIStyle.aplicar_estilo_botao(btn_salvar, HunterUIStyle.COLOR_BORDER_GREEN)
+	_estilo_botao_hxh(btn_salvar)
 	btn_salvar.pressed.connect(_on_salvar_customizacao_pressed)
 	hbox_act.add_child(btn_salvar)
 
 	var btn_slots := Button.new()
 	btn_slots.text = "🔄 Trocar / Novo Slot"
 	btn_slots.add_theme_font_size_override("font_size", 4)
-	HunterUIStyle.aplicar_estilo_botao(btn_slots, Color(0.9, 0.3, 0.3, 0.9))
+	_estilo_botao_hxh(btn_slots)
 	btn_slots.pressed.connect(_on_abrir_menu_slots_pressed)
 	hbox_act.add_child(btn_slots)
 
@@ -764,7 +767,7 @@ func _atualizar_conteudo_inventario() -> void:
 		var lbl = Label.new()
 		lbl.text = "📦 Inventário Vazio"
 		lbl.add_theme_font_size_override("font_size", 4)
-		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_MUTED)
+		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 		inv_list_container.add_child(lbl)
 		if inv_detalhes_label != null:
 			inv_detalhes_label.text = "Seu alforje está vazio. Colete poções, equipamentos e relíquias pelo mundo."
@@ -782,7 +785,7 @@ func _atualizar_conteudo_inventario() -> void:
 		var sid := str(item_id)
 		var item: ItemData = ItemExplainKit.resolver_item(sid)
 		var p_item := PanelContainer.new()
-		p_item.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_interno(HunterUIStyle.COLOR_BORDER_SUBTLE, 2))
+		p_item.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_EMERALD, 2))
 
 		var m := MarginContainer.new()
 		m.add_theme_constant_override("margin_left", 4)
@@ -796,7 +799,7 @@ func _atualizar_conteudo_inventario() -> void:
 		btn.flat = true
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.add_theme_font_size_override("font_size", 4)
-		btn.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+		btn.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(_on_inventario_item_selecionado.bind(sid, qtd))
 		m.add_child(btn)
@@ -868,7 +871,7 @@ func _atualizar_conteudo_nen() -> void:
 		var lbl := Label.new()
 		lbl.text = "🥋 %s [Lv. %d]" % [t["nome"], lvl]
 		lbl.add_theme_font_size_override("font_size", 4)
-		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_AURA_CYAN if ativa else HunterUIStyle.COLOR_TEXT_PRIMARY)
+		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_AURA_CYAN if ativa else HunterUIStyle.COLOR_HX_TEXT)
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hbox.add_child(lbl)
 
@@ -876,7 +879,7 @@ func _atualizar_conteudo_nen() -> void:
 			var lbl_atv := Label.new()
 			lbl_atv.text = "⚡ ATIVA"
 			lbl_atv.add_theme_font_size_override("font_size", 3)
-			lbl_atv.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+			lbl_atv.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 			hbox.add_child(lbl_atv)
 
 		nen_list_container.add_child(card)
@@ -896,7 +899,7 @@ func _atualizar_conteudo_hatsu() -> void:
 		" (100% de Eficiência em todas as categorias)" if PlayerData.afinidade_nen == NenAffinityData.CategoriaAfinidade.ESPECIALIZACAO else ""
 	]
 	lbl_af.add_theme_font_size_override("font_size", 4)
-	lbl_af.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_af.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	hatsu_list_container.add_child(lbl_af)
 
 	# 2. Seção: 4 Slots de Combate Ativos
@@ -945,7 +948,7 @@ func _atualizar_conteudo_hatsu() -> void:
 		vb_s.add_child(lbl_nome_h)
 
 		if not is_unlocked:
-			p_slot.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_interno(Color(0.5, 0.2, 0.2, 0.8), 2))
+			p_slot.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(Color(0.85, 0.25, 0.25, 1.0), 2))
 			lbl_num.text = "🔒 [SLOT %d]" % slot_id
 			lbl_num.add_theme_color_override("font_color", Color(0.8, 0.35, 0.35, 1.0))
 			lbl_nome_h.text = "[ BLOQUEADO ]"
@@ -958,9 +961,9 @@ func _atualizar_conteudo_hatsu() -> void:
 			btn_req.pressed.connect(func(): _mostrar_requisitos_slot_menu(s_id_captured))
 			vb_s.add_child(btn_req)
 		elif h != null:
-			p_slot.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_interno(HunterUIStyle.COLOR_BORDER_GOLD, 2))
+			p_slot.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_GOLD, 2))
 			lbl_num.text = "✓ [SLOT %d]" % slot_id
-			lbl_num.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+			lbl_num.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 			lbl_nome_h.text = h.nome
 			lbl_nome_h.add_theme_color_override("font_color", Color.WHITE)
 
@@ -981,11 +984,11 @@ func _atualizar_conteudo_hatsu() -> void:
 			btn_deseq.pressed.connect(func(): _desequipar_slot_hatsu(cur_slot))
 			vb_s.add_child(btn_deseq)
 		else:
-			p_slot.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_interno(Color(0.2, 0.6, 0.35, 0.8), 2))
+			p_slot.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_EMERALD, 2))
 			lbl_num.text = "✓ [SLOT %d]" % slot_id
 			lbl_num.add_theme_color_override("font_color", Color(0.4, 1.0, 0.6, 1.0))
 			lbl_nome_h.text = "[ Vazio ]"
-			lbl_nome_h.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_MUTED)
+			lbl_nome_h.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 
 		hbox_slots.add_child(p_slot)
 
@@ -1005,12 +1008,12 @@ func _atualizar_conteudo_hatsu() -> void:
 
 	if todos_hatsus.is_empty():
 		var p_aviso := PanelContainer.new()
-		p_aviso.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_interno(HunterUIStyle.COLOR_BORDER_SUBTLE, 2))
+		p_aviso.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_EMERALD, 2))
 		var lbl_aviso := Label.new()
 		lbl_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl_aviso.add_theme_font_size_override("font_size", 4)
-		lbl_aviso.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_MUTED)
+		lbl_aviso.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 		lbl_aviso.text = "🔒 Nenhum Hatsu Forjado ainda!\nComplete o batismo de Nen com Mestre Wing na Arena Celestial para liberar o Hatsu Inicial (Slot 1). Biscuit lapida Slot 2 e votos após Greed Island."
 		p_aviso.add_child(lbl_aviso)
 		hatsu_list_container.add_child(p_aviso)
@@ -1020,7 +1023,7 @@ func _atualizar_conteudo_hatsu() -> void:
 			var ef: float = NenAffinityData.calcular_eficiencia_categoria(PlayerData.afinidade_nen, hatsu.categoria)
 
 			var p_item := PanelContainer.new()
-			p_item.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_interno(HunterUIStyle.COLOR_BORDER_SUBTLE, 2))
+			p_item.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_EMERALD, 2))
 			hatsu_list_container.add_child(p_item)
 
 			var hb_row := HBoxContainer.new()
@@ -1069,7 +1072,7 @@ func _atualizar_conteudo_hatsu() -> void:
 				extra_tag
 			]
 			lbl_stats.add_theme_font_size_override("font_size", 3)
-			lbl_stats.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+			lbl_stats.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 			vb_info.add_child(lbl_stats)
 
 			# Botões de Equipamento Rápido (1, 2, 3, 4)
@@ -1081,7 +1084,7 @@ func _atualizar_conteudo_hatsu() -> void:
 			var lbl_eq_prompt := Label.new()
 			lbl_eq_prompt.text = "Equipar:"
 			lbl_eq_prompt.add_theme_font_size_override("font_size", 3)
-			lbl_eq_prompt.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+			lbl_eq_prompt.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 			hb_btns.add_child(lbl_eq_prompt)
 
 			for s_idx in range(4):
@@ -1108,7 +1111,7 @@ func _atualizar_conteudo_hatsu() -> void:
 	lbl_forjar_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_forjar_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_forjar_hint.add_theme_font_size_override("font_size", 4)
-	lbl_forjar_hint.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_forjar_hint.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	lbl_forjar_hint.text = "Forjar Hatsu: [H] após o batismo de Nen com Wing (Slot 1).\nBiscuit (pós-GI) libera Slot 2 e votos. Aqui você só equipa/revisa."
 	hatsu_list_container.add_child(lbl_forjar_hint)
 
@@ -1139,7 +1142,7 @@ func _desequipar_slot_hatsu(slot: int) -> void:
 	if SaveManager != null:
 		SaveManager.salvar_jogo()
 	if EventBus != null:
-		EventBus.emit_toast("Desequipado do Slot %d." % (slot + 1), HunterUIStyle.COLOR_TEXT_SECONDARY)
+		EventBus.emit_toast("Desequipado do Slot %d." % (slot + 1), HunterUIStyle.COLOR_HX_TEXT_MUTED)
 
 
 func _abrir_criador_hatsu() -> void:
@@ -1265,13 +1268,13 @@ func _mostrar_requisitos_slot_menu(slot_id: int) -> void:
 		lbl_status.text = "Complete Greed Island e fale com Biscuit para liberar Slot 2 e votos avançados."
 	else:
 		lbl_status.text = "Continue sua evolução (nível + slot anterior) para desbloquear este slot."
-	lbl_status.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_status.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	vbox.add_child(lbl_status)
 
 	var btn_ok := Button.new()
 	btn_ok.text = "Entendido"
 	btn_ok.add_theme_font_size_override("font_size", 4)
-	HunterUIStyle.aplicar_estilo_botao(btn_ok, HunterUIStyle.COLOR_BORDER_GOLD)
+	_estilo_botao_hxh(btn_ok)
 	btn_ok.pressed.connect(func(): modal.queue_free())
 	vbox.add_child(btn_ok)
 
@@ -1428,6 +1431,9 @@ func _montar_cartao_licenca_hunter(tem_licenca: bool) -> PanelContainer:
 
 	var status_l := "PORTADOR OFICIAL" if tem_licenca else "CANDIDATO / NÃO LICENCIADO"
 	vb.add_child(_lbl_hx(status_l, HunterUIStyle.COLOR_HX_GOLD if tem_licenca else HunterUIStyle.COLOR_HX_TEXT_MUTED, 7))
+	var wm := _lbl_hx("ASSOC. HUNTER · DOC. OFICIAL · %s" % serial, Color(HunterUIStyle.COLOR_HX_EMERALD.r, HunterUIStyle.COLOR_HX_EMERALD.g, HunterUIStyle.COLOR_HX_EMERALD.b, 0.45), 5)
+	wm.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	vb.add_child(wm)
 	return pc
 
 
@@ -1451,10 +1457,24 @@ func _obter_textura_retrato_jogador() -> Texture2D:
 func _lbl_hx(texto: String, cor: Color, size: int) -> Label:
 	var lbl := Label.new()
 	lbl.text = texto
-	lbl.add_theme_font_size_override("font_size", size)
-	lbl.add_theme_color_override("font_color", cor)
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if size >= 10:
+		HunterUIStyle.aplicar_fonte_titulo(lbl, size, cor)
+	elif size >= 7:
+		HunterUIStyle.aplicar_fonte_licenca(lbl, size, cor)
+	else:
+		HunterUIStyle.aplicar_fonte_pixel(lbl, size, cor)
 	return lbl
+
+
+func _estilo_botao_hxh(btn: Button, hover_gold: bool = false) -> void:
+	if btn == null:
+		return
+	btn.add_theme_stylebox_override("normal", HunterUIStyle.criar_style_botao_hxh(false))
+	btn.add_theme_stylebox_override("hover", HunterUIStyle.criar_style_botao_hxh(true))
+	btn.add_theme_stylebox_override("pressed", HunterUIStyle.criar_style_botao_hxh(false))
+	btn.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_GOLD if hover_gold else HunterUIStyle.COLOR_HX_TEXT)
+	btn.add_theme_color_override("font_hover_color", HunterUIStyle.COLOR_HX_GOLD)
 
 
 func _atualizar_conteudo_associacao() -> void:
@@ -1477,6 +1497,10 @@ func _atualizar_conteudo_associacao() -> void:
 	hv.add_child(_lbl_hx("// HUNTER ASSOCIATION NET — TERMINAL SEGURO", HunterUIStyle.COLOR_HX_EMERALD, 9))
 	hv.add_child(_lbl_hx("Progresso de Sagas · Contratos · Bestiário de Campo", HunterUIStyle.COLOR_HX_TEXT_MUTED, 7))
 	associacao_host.add_child(hdr)
+	# Pulso único sutil no header do terminal (sem loop — evita stack a cada refresh)
+	var tw := create_tween()
+	tw.tween_property(hdr, "modulate", Color(1.08, 1.1, 1.08, 1.0), 0.45).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(hdr, "modulate", Color(1, 1, 1, 1), 0.55).set_trans(Tween.TRANS_SINE)
 
 	associacao_host.add_child(_secao_sagas_checklist())
 	associacao_host.add_child(_secao_contratos_ativos())
@@ -1722,7 +1746,7 @@ func _atualizar_conteudo_faccoes() -> void:
 	for f in faccoes:
 		var rep = ReputationSystem.obter_reputacao_str(f["id"])
 		var status_str = "Neutro"
-		var cor_status = HunterUIStyle.COLOR_TEXT_PRIMARY
+		var cor_status = HunterUIStyle.COLOR_HX_TEXT
 		if rep >= 500:
 			status_str = "Honrado (+20% Desconto na Loja)"
 			cor_status = HunterUIStyle.COLOR_HUNTER_GREEN_LIGHT
@@ -1734,7 +1758,7 @@ func _atualizar_conteudo_faccoes() -> void:
 			cor_status = HunterUIStyle.COLOR_HP_CRIMSON
 
 		var p_fac := PanelContainer.new()
-		p_fac.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_interno(HunterUIStyle.COLOR_BORDER_SUBTLE, 2))
+		p_fac.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_EMERALD, 2))
 		
 		var m := MarginContainer.new()
 		m.add_theme_constant_override("margin_left", 4)
@@ -1749,7 +1773,7 @@ func _atualizar_conteudo_faccoes() -> void:
 		var lbl := Label.new()
 		lbl.text = "🏛️ %s: %d" % [f["nome"], rep]
 		lbl.add_theme_font_size_override("font_size", 4)
-		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hbox.add_child(lbl)
 
@@ -1768,14 +1792,14 @@ func _atualizar_conteudo_faccoes() -> void:
 	var btn_mail := Button.new()
 	btn_mail.text = "✉️ Correio da Associação"
 	btn_mail.add_theme_font_size_override("font_size", 4)
-	HunterUIStyle.aplicar_estilo_botao(btn_mail, HunterUIStyle.COLOR_BORDER_GOLD)
+	_estilo_botao_hxh(btn_mail)
 	btn_mail.pressed.connect(func(): PauseMenuUI._abrir_correio_associacao())
 	hb_soc.add_child(btn_mail)
 
 	var btn_friends := Button.new()
 	btn_friends.text = "👥 Lista de Caçadores"
 	btn_friends.add_theme_font_size_override("font_size", 4)
-	HunterUIStyle.aplicar_estilo_botao(btn_friends, HunterUIStyle.COLOR_BORDER_GREEN)
+	_estilo_botao_hxh(btn_friends)
 	btn_friends.pressed.connect(_on_abrir_lista_cacadores_pressed)
 	hb_soc.add_child(btn_friends)
 
@@ -1786,7 +1810,7 @@ func _atualizar_conteudo_faccoes() -> void:
 			HunterFriendsSystem.incoming_requests.size(),
 		]
 		lbl_f.add_theme_font_size_override("font_size", 3)
-		lbl_f.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_MUTED)
+		lbl_f.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 		factions_list_container.add_child(lbl_f)
 
 
@@ -1824,7 +1848,7 @@ func _atualizar_conteudo_guia() -> void:
 
 	# Header Geral
 	var p_hdr := PanelContainer.new()
-	p_hdr.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_interno(HunterUIStyle.COLOR_BORDER_GOLD, 2))
+	p_hdr.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_GOLD, 2))
 	var m_hdr := MarginContainer.new()
 	m_hdr.add_theme_constant_override("margin_left", 6)
 	m_hdr.add_theme_constant_override("margin_right", 6)
@@ -1838,7 +1862,7 @@ func _atualizar_conteudo_guia() -> void:
 	var lbl_gh := Label.new()
 	lbl_gh.text = "📖 GUIA HUNTER & ENCICLOPÉDIA DE NEN"
 	lbl_gh.add_theme_font_size_override("font_size", 5)
-	lbl_gh.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+	lbl_gh.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	vb_hdr.add_child(lbl_gh)
 
 	var lbl_sub := Label.new()
@@ -1879,7 +1903,7 @@ func _atualizar_conteudo_guia() -> void:
 		var lbl_cat_title := Label.new()
 		lbl_cat_title.text = "▼ %s" % cat.to_upper()
 		lbl_cat_title.add_theme_font_size_override("font_size", 4)
-		lbl_cat_title.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_MUTED)
+		lbl_cat_title.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 		guide_list_container.add_child(lbl_cat_title)
 
 		for art in artigos_cat:
@@ -1887,7 +1911,7 @@ func _atualizar_conteudo_guia() -> void:
 			var desbloqueado = PlayerData.tem_conhecimento(id_art) if PlayerData != null else false
 
 			var p_art := PanelContainer.new()
-			p_art.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_interno(HunterUIStyle.COLOR_BORDER_GREEN if desbloqueado else HunterUIStyle.COLOR_BORDER_SUBTLE, 2))
+			p_art.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_EMERALD if desbloqueado else Color(HunterUIStyle.COLOR_HX_EMERALD.r, HunterUIStyle.COLOR_HX_EMERALD.g, HunterUIStyle.COLOR_HX_EMERALD.b, 0.35), 2))
 			var m_art := MarginContainer.new()
 			m_art.add_theme_constant_override("margin_left", 4)
 			m_art.add_theme_constant_override("margin_right", 4)
@@ -1902,10 +1926,10 @@ func _atualizar_conteudo_guia() -> void:
 			var lbl_t := Label.new()
 			if desbloqueado:
 				lbl_t.text = "%s %s" % [art.get("icone", "📄"), art.get("titulo", "Artigo")]
-				lbl_t.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+				lbl_t.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 			else:
 				lbl_t.text = "🔒 Conhecimento Oculto (%s)" % art.get("titulo", "???")
-				lbl_t.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_MUTED)
+				lbl_t.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 			lbl_t.add_theme_font_size_override("font_size", 4)
 			vb_art.add_child(lbl_t)
 
@@ -1913,7 +1937,7 @@ func _atualizar_conteudo_guia() -> void:
 				var lbl_c := Label.new()
 				lbl_c.text = art.get("conteudo", "")
 				lbl_c.add_theme_font_size_override("font_size", 3)
-				lbl_c.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+				lbl_c.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 				lbl_c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				vb_art.add_child(lbl_c)
 
@@ -1926,6 +1950,23 @@ func abrir() -> void:
 	_animar_abertura()
 	if TutorialManager != null:
 		TutorialManager.notificar_menu_aberto("HunterMenu")
+
+
+func ao_fechar() -> void:
+	# Hook do UIManager — anima se ainda visível; senão no-op.
+	pass
+
+
+func fechar_animado(callback: Callable = Callable()) -> void:
+	_animar_fechamento(callback)
+
+
+func _crossfade_aba() -> void:
+	if tab_container == null:
+		return
+	var tw := create_tween()
+	tab_container.modulate.a = 0.82
+	tw.tween_property(tab_container, "modulate:a", 1.0, 0.14).set_ease(Tween.EASE_OUT)
 
 
 func _animar_abertura() -> void:
@@ -1946,3 +1987,25 @@ func _animar_abertura() -> void:
 	_open_tween.tween_property(panel_main, "scale", Vector2.ONE, OPEN_TWEEN_SEC).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	if root_dim != null:
 		_open_tween.tween_property(root_dim, "modulate:a", 1.0, OPEN_TWEEN_SEC * 0.8)
+
+
+func _animar_fechamento(callback: Callable = Callable()) -> void:
+	if panel_main == null:
+		visible = false
+		if callback.is_valid():
+			callback.call()
+		return
+	if _open_tween != null and _open_tween.is_valid():
+		_open_tween.kill()
+	panel_main.pivot_offset = panel_main.size * 0.5
+	_open_tween = create_tween()
+	_open_tween.set_parallel(true)
+	_open_tween.tween_property(panel_main, "modulate:a", 0.0, OPEN_TWEEN_SEC * 0.85).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	_open_tween.tween_property(panel_main, "scale", Vector2(0.96, 0.96), OPEN_TWEEN_SEC * 0.85).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	if root_dim != null:
+		_open_tween.tween_property(root_dim, "modulate:a", 0.0, OPEN_TWEEN_SEC * 0.7)
+	_open_tween.chain().tween_callback(func():
+		visible = false
+		if callback.is_valid():
+			callback.call()
+	)

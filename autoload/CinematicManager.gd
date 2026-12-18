@@ -27,6 +27,10 @@ var color_accent: ColorRect
 var em_cutscene: bool = false
 var pulou_cutscene: bool = false
 var player_bloqueado: Node = null
+## Letterbox/vignette do StoryRunner (independente do splash manga exclusivo).
+var story_letterbox_ativo: bool = false
+var _vignette: ColorRect = null
+var _fade_rect: ColorRect = null
 
 # Catálogo Canônico de Perfis para Entradas de Mangá
 const PERFIS_MANGA: Dictionary = {
@@ -189,6 +193,20 @@ func _construir_elementos_ui() -> void:
 	bar_bottom.size = Vector2(640, 44)
 	add_child(bar_bottom)
 
+	_vignette = ColorRect.new()
+	_vignette.color = Color(0, 0, 0, 0)
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vignette.visible = false
+	add_child(_vignette)
+
+	_fade_rect = ColorRect.new()
+	_fade_rect.color = Color(0, 0, 0, 0)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade_rect.visible = false
+	add_child(_fade_rect)
+
 	# Painel do Splash Card de Entrada (Central Superior)
 	splash_panel = PanelContainer.new()
 	splash_panel.custom_minimum_size = Vector2(300, 48)
@@ -328,3 +346,82 @@ func _bloquear_jogador(bloquear: bool) -> void:
 		else:
 			var movement = p.get_node_or_null("PlayerMovement")
 			if movement != null: movement.set_process(true)
+
+
+## Alias canônico usado pelo CutsceneSequenceRunner (EFFECT_FX manga_card).
+func apresentar_personagem_manga(personagem_id: String, entidade_no: Node = null) -> void:
+	await tocar_entrada_personagem(personagem_id, entidade_no)
+
+
+## Letterbox leve para sequências do StoryRunner (sem splash / sem trava exclusiva).
+func set_story_letterbox(ativo: bool, animar: bool = true) -> void:
+	if bar_top == null or bar_bottom == null:
+		return
+	var vp_size: Vector2 = get_viewport().get_visible_rect().size if get_viewport() != null else Vector2(640, 360)
+	if vp_size.x <= 0.0:
+		vp_size = Vector2(640, 360)
+	var bar_h: float = clamp(vp_size.y * 0.10, 18.0, 40.0)
+	bar_top.size = Vector2(vp_size.x, bar_h)
+	bar_bottom.size = Vector2(vp_size.x, bar_h)
+
+	if ativo:
+		visible = true
+		story_letterbox_ativo = true
+		if splash_panel != null:
+			splash_panel.modulate.a = 0.0
+		if animar:
+			bar_top.position = Vector2(0, -bar_h)
+			bar_bottom.position = Vector2(0, vp_size.y)
+			var tw := create_tween().set_parallel(true)
+			tw.tween_property(bar_top, "position:y", 0.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			tw.tween_property(bar_bottom, "position:y", vp_size.y - bar_h, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		else:
+			bar_top.position = Vector2(0, 0)
+			bar_bottom.position = Vector2(0, vp_size.y - bar_h)
+	else:
+		story_letterbox_ativo = false
+		if animar and visible:
+			var tw_out := create_tween().set_parallel(true)
+			tw_out.tween_property(bar_top, "position:y", -bar_h - 8.0, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+			tw_out.tween_property(bar_bottom, "position:y", vp_size.y + 8.0, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+			await tw_out.finished
+		else:
+			bar_top.position = Vector2(0, -bar_h - 8.0)
+			bar_bottom.position = Vector2(0, vp_size.y + 8.0)
+		if not em_cutscene:
+			visible = false
+
+
+func set_story_vignette(ativo: bool, alpha: float = 0.32) -> void:
+	if _vignette == null:
+		return
+	if ativo:
+		visible = true
+		_vignette.visible = true
+		_vignette.color = Color(0, 0, 0, 0)
+		var tw := create_tween()
+		tw.tween_property(_vignette, "color:a", clampf(alpha, 0.0, 0.55), 0.3)
+	else:
+		if _vignette.visible:
+			var tw := create_tween()
+			tw.tween_property(_vignette, "color:a", 0.0, 0.22)
+			await tw.finished
+		_vignette.visible = false
+		if not em_cutscene and not story_letterbox_ativo:
+			visible = false
+
+
+func fade_tela(para_preto: bool, duracao: float = 0.22) -> void:
+	if _fade_rect == null:
+		return
+	visible = true
+	_fade_rect.visible = true
+	_fade_rect.color = Color(0, 0, 0, 0.0 if para_preto else 1.0)
+	var alvo: float = 1.0 if para_preto else 0.0
+	var tw := create_tween()
+	tw.tween_property(_fade_rect, "color:a", alvo, maxf(0.05, duracao))
+	await tw.finished
+	if not para_preto:
+		_fade_rect.visible = false
+		if not em_cutscene and not story_letterbox_ativo and (_vignette == null or not _vignette.visible):
+			visible = false
