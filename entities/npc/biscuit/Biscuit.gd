@@ -5,9 +5,8 @@ extends NPC
 # ============================================================
 #
 # Mestra de Hatsu de Shingen-ryu.
-# Desbloqueia e gerencia a criação de Hatsu para o jogador
-# exclusivamente após a conclusão da Saga de Greed Island.
-# Em GI mid-arc, libera Ko/Shu/Ken/Ryu sob pressão (StoryNenGate).
+# Slot 1 (Hatsu Inicial) vem do Wing/Arena; Biscuit libera Slot 2 + votos
+# após Greed Island (e exige Slot 1). Em GI mid-arc: Ko/Shu/Ken/Ryu (StoryNenGate).
 #
 # ============================================================
 

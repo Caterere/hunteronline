@@ -94,7 +94,7 @@ static func can_player_use_legendary(hatsu: HatsuData) -> Dictionary:
 		if not (PlayerData.hatsu_creation_unlocked or PlayerData.hatsu_desbloqueado):
 			return {
 				"allowed": false,
-				"reason": "🔒 Complete Greed Island / Biscuit — vow para Hatsus lendários.",
+				"reason": "🔒 Complete Greed Island / Biscuit (após Slot 1 do Wing) — vow para Hatsus lendários.",
 				"canon_id": cid
 			}
 	return {"allowed": true, "reason": "OK", "canon_id": cid}

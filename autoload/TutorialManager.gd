@@ -709,8 +709,12 @@ func disparar_tutorial_contextual(tipo: String) -> void:
 			PlayerData.desbloquear_conhecimento("perfect_dodge_maestria")
 			PlayerData.desbloquear_conhecimento("combate_basico")
 		"hatsu_desbloqueio":
-			titulo = "✨ CRIAÇÃO DE HATSU"
-			msg = "Biscuit liberou seu Hatsu! Crie a habilidade, equipe nos slots 1–4 e sinta o peso de cada afinidade em combate. Mastery sobe usando contra alvos reais."
+			titulo = "✨ HATSU — SLOT 2 & VOTOS"
+			msg = "Biscuit liberou Slot 2 e votos avançados! Refine o Hatsu Inicial, equipe nos slots e sinta o peso de cada afinidade. Mastery sobe usando contra alvos reais."
+			PlayerData.desbloquear_conhecimento("nen_tecnica_ko")
+		"hatsu_inicial_wing":
+			titulo = "✨ HATSU INICIAL (SLOT 1)"
+			msg = "Wing liberou seu Hatsu Inicial! Abra a forja [H], crie a técnica e equipe no Slot 1. Biscuit (após Greed Island) libera Slot 2 e votos."
 			PlayerData.desbloquear_conhecimento("nen_tecnica_ko")
 		"nen_arvore", "nen_tree":
 			if PlayerData == null or not PlayerData.despertou_nen:

@@ -188,10 +188,10 @@ func _construir_ui() -> void:
 	hbox_footer.add_child(lbl_footer_status)
 
 	btn_forjar_footer = Button.new()
-	btn_forjar_footer.text = "🍪 Só com Biscuit (saga)"
+	btn_forjar_footer.text = "Forja: [H] (após Wing)"
 	btn_forjar_footer.add_theme_font_size_override("font_size", 4)
 	btn_forjar_footer.disabled = true
-	btn_forjar_footer.tooltip_text = "Forjar Hatsu é exclusivo de Biscuit Krueger após o desbloqueio na saga."
+	btn_forjar_footer.tooltip_text = "Forje em [H] após o Hatsu Inicial com Wing. Biscuit (pós-GI) libera Slot 2 e votos."
 	hbox_footer.add_child(btn_forjar_footer)
 
 
@@ -481,8 +481,8 @@ func _atualizar_footer_timer() -> void:
 	if lbl_footer_status == null or btn_forjar_footer == null:
 		return
 	btn_forjar_footer.disabled = true
-	btn_forjar_footer.text = "🍪 Só com Biscuit (saga)"
-	lbl_footer_status.text = "Forjar Hatsu: exclusivo com Biscuit Krueger na saga. Aqui só equipa/revisa."
+	btn_forjar_footer.text = "Forja: [H] (após Wing)"
+	lbl_footer_status.text = "Forjar: [H] após Wing (Slot 1). Biscuit pós-GI = Slot 2/votos. Aqui só equipa/revisa."
 
 
 func _formatar_tempo(segundos: int) -> String:
@@ -537,7 +537,7 @@ func _mostrar_requisitos_slot(slot_id: int) -> void:
 	else:
 		diag = {
 			"can_unlock": false,
-			"required_level": 600 if slot_id == 2 else (800 if slot_id == 3 else 1000),
+			"required_level": 0 if slot_id <= 2 else (800 if slot_id == 3 else 1000),
 			"current_level": PlayerData.attributes.get("nivel", 1) if PlayerData != null else 1,
 			"required_slot": slot_id - 1,
 			"previous_slot_unlocked": false,
@@ -587,12 +587,12 @@ func _mostrar_requisitos_slot(slot_id: int) -> void:
 	vbox.add_child(lbl_reqs)
 
 	if slot_id == 1:
-		var gi_ok: bool = bool(diag.get("story_completed", false))
-		var lbl_gi := Label.new()
-		lbl_gi.text = "%s Concluir Saga de Greed Island (Arco 5)" % ("✓" if gi_ok else "✗")
-		lbl_gi.add_theme_font_size_override("font_size", 4)
-		lbl_gi.add_theme_color_override("font_color", Color(0.3, 1.0, 0.4) if gi_ok else Color(1.0, 0.4, 0.4))
-		vbox.add_child(lbl_gi)
+		var wing_ok: bool = bool(diag.get("story_completed", false))
+		var lbl_wing := Label.new()
+		lbl_wing.text = "%s Batismo de Nen — Mestre Wing (Arena / Saga 3)" % ("✓" if wing_ok else "✗")
+		lbl_wing.add_theme_font_size_override("font_size", 4)
+		lbl_wing.add_theme_color_override("font_color", Color(0.3, 1.0, 0.4) if wing_ok else Color(1.0, 0.4, 0.4))
+		vbox.add_child(lbl_wing)
 	else:
 		var prev_ok: bool = bool(diag.get("previous_slot_unlocked", false))
 		var lbl_prev := Label.new()
@@ -600,6 +600,13 @@ func _mostrar_requisitos_slot(slot_id: int) -> void:
 		lbl_prev.add_theme_font_size_override("font_size", 4)
 		lbl_prev.add_theme_color_override("font_color", Color(0.3, 1.0, 0.4) if prev_ok else Color(1.0, 0.4, 0.4))
 		vbox.add_child(lbl_prev)
+		if slot_id == 2:
+			var gi_ok: bool = bool(diag.get("story_completed", false))
+			var lbl_gi := Label.new()
+			lbl_gi.text = "%s Concluir Greed Island + Biscuit (Saga 5)" % ("✓" if gi_ok else "✗")
+			lbl_gi.add_theme_font_size_override("font_size", 4)
+			lbl_gi.add_theme_color_override("font_color", Color(0.3, 1.0, 0.4) if gi_ok else Color(1.0, 0.4, 0.4))
+			vbox.add_child(lbl_gi)
 
 	var req_lvl: int = int(diag.get("required_level", 0))
 	var cur_lvl: int = int(diag.get("current_level", 1))
@@ -615,9 +622,11 @@ func _mostrar_requisitos_slot(slot_id: int) -> void:
 	lbl_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_status.add_theme_font_size_override("font_size", 4)
 	if slot_id == 1:
-		lbl_status.text = "Conclua Greed Island e treine com Biscuit Krueger para manifestar seu primeiro Hatsu."
+		lbl_status.text = "Conclua o batismo de Nen com Mestre Wing na Arena Celestial para manifestar seu Hatsu Inicial (Slot 1)."
+	elif slot_id == 2:
+		lbl_status.text = "Complete Greed Island e fale com Biscuit para liberar Slot 2 e votos avançados."
 	else:
-		lbl_status.text = "Continue sua evolução para desbloquear este slot."
+		lbl_status.text = "Continue sua evolução (nível + slot anterior) para desbloquear este slot."
 	lbl_status.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8))
 	vbox.add_child(lbl_status)
 

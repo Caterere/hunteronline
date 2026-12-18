@@ -133,7 +133,7 @@ const SAGA_LEVEL_RANGES: Dictionary = {
 	2: Vector2i(8, 22),      # Montanha Kukuroo
 	3: Vector2i(15, 35),     # Arena Celestial (+ descoberta Nen / Hatsu Inicial)
 	4: Vector2i(30, 55),     # Yorknew City & Trupe Fantasma
-	5: Vector2i(50, 90),     # Greed Island (+ Hatsu / princípios)
+	5: Vector2i(50, 90),     # Greed Island (+ Slot 2 / votos Biscuit)
 	6: Vector2i(80, 160),    # Formigas Chimera
 	7: Vector2i(140, 220),   # Eleição Hunter & Alluka
 	8: Vector2i(200, 280),   # Continente Negro Expedição

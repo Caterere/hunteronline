@@ -358,12 +358,12 @@ func can_create_hatsu() -> Dictionary:
 	var cur_arch: int = archive.size()
 	var max_arch: int = HatsuConfig.MAX_ARCHIVE_SLOTS
 
-	# 1. Pré-requisito narrativo: Slot 1 desbloqueado com Biscuit pós-Greed Island
+	# 1. Pré-requisito narrativo: Slot 1 = Arena Celestial / Wing (Hatsu Inicial)
 	if not is_slot_unlocked(1):
 		return {
 			"can_create": false,
 			"reason": "SLOT_LOCKED",
-			"message": "🔒 FORJA BLOQUEADA: Conclua Greed Island e treine com Biscuit para desbloquear o Hatsu Slot 1.",
+			"message": "🔒 FORJA BLOQUEADA: Conclua o batismo de Nen com Mestre Wing na Arena Celestial para desbloquear o Hatsu Slot 1.",
 			"remaining_seconds": 0,
 			"cost_jenny": cost,
 			"archive_count": cur_arch,
