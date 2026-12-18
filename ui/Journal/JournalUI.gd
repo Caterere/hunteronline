@@ -51,7 +51,7 @@ func _construir_ui() -> void:
 
 	panel_main = PanelContainer.new()
 	panel_main.custom_minimum_size = Vector2(300, 175)
-	panel_main.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_principal(HunterUIStyle.COLOR_BORDER_GREEN, 4))
+	panel_main.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_hxh(HunterUIStyle.COLOR_HX_GOLD, 4))
 	center_container.add_child(panel_main)
 
 	var margin := MarginContainer.new()
@@ -82,7 +82,7 @@ func _construir_ui() -> void:
 	var lbl_hints := Label.new()
 	lbl_hints.text = "[Q/E] Abas  |  [ESC/J] Fechar"
 	lbl_hints.add_theme_font_size_override("font_size", 4)
-	lbl_hints.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_SECONDARY)
+	lbl_hints.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
 	hbox_header.add_child(lbl_hints)
 
 	tab_container = TabContainer.new()
@@ -230,7 +230,7 @@ func _atualizar_conteudo_enciclopedia() -> void:
 		var lbl_d := Label.new()
 		lbl_d.text = ent["desc"]
 		lbl_d.add_theme_font_size_override("font_size", 3)
-		lbl_d.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+		lbl_d.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 		lbl_d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vb.add_child(lbl_d)
 
@@ -267,7 +267,7 @@ func _atualizar_conteudo_wing() -> void:
 		var lbl := Label.new()
 		lbl.text = ("✅ " if lic["concluida"] else "🔒 ") + lic["texto"]
 		lbl.add_theme_font_size_override("font_size", 4)
-		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY if lic["concluida"] else HunterUIStyle.COLOR_TEXT_MUTED)
+		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT if lic["concluida"] else HunterUIStyle.COLOR_HX_TEXT_MUTED)
 		m.add_child(lbl)
 
 		wing_list_container.add_child(p_lic)
@@ -307,13 +307,13 @@ func _atualizar_conteudo_lore() -> void:
 		var lbl_t := Label.new()
 		lbl_t.text = item["titulo"]
 		lbl_t.add_theme_font_size_override("font_size", 4)
-		lbl_t.add_theme_color_override("font_color", HunterUIStyle.COLOR_GOLD_LIGHT)
+		lbl_t.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_GOLD)
 		vb.add_child(lbl_t)
 
 		var lbl_d := Label.new()
 		lbl_d.text = item["desc"]
 		lbl_d.add_theme_font_size_override("font_size", 3)
-		lbl_d.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY)
+		lbl_d.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 		lbl_d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vb.add_child(lbl_d)
 
@@ -343,7 +343,7 @@ func _atualizar_conteudo_conquistas() -> void:
 		var lbl = Label.new()
 		lbl.text = "🏆 Conquistas Desbloqueadas: %d" % AchievementSystem.conquistas_desbloqueadas.size()
 		lbl.add_theme_font_size_override("font_size", 4)
-		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_GOLD_LIGHT)
+		lbl.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_GOLD)
 		ach_list_container.add_child(lbl)
 		return
 
@@ -375,19 +375,19 @@ func _atualizar_conteudo_conquistas() -> void:
 		var lbl_n := Label.new()
 		lbl_n.text = ("🏆 " if desbloq else "🔒 ") + nome
 		lbl_n.add_theme_font_size_override("font_size", 4)
-		lbl_n.add_theme_color_override("font_color", HunterUIStyle.COLOR_GOLD_LIGHT if desbloq else HunterUIStyle.COLOR_TEXT_MUTED)
+		lbl_n.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_GOLD if desbloq else HunterUIStyle.COLOR_HX_TEXT_MUTED)
 		vb.add_child(lbl_n)
 
 		var lbl_d := Label.new()
 		lbl_d.text = desc
 		lbl_d.add_theme_font_size_override("font_size", 3)
-		lbl_d.add_theme_color_override("font_color", HunterUIStyle.COLOR_TEXT_PRIMARY if desbloq else HunterUIStyle.COLOR_TEXT_MUTED)
+		lbl_d.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT if desbloq else HunterUIStyle.COLOR_HX_TEXT_MUTED)
 		vb.add_child(lbl_d)
 
 		var lbl_st := Label.new()
 		lbl_st.text = "[DESBLOQUEADA]" if desbloq else "[BLOQUEADA]"
 		lbl_st.add_theme_font_size_override("font_size", 3)
-		lbl_st.add_theme_color_override("font_color", HunterUIStyle.COLOR_HUNTER_GREEN_LIGHT if desbloq else HunterUIStyle.COLOR_TEXT_MUTED)
+		lbl_st.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_EMERALD if desbloq else HunterUIStyle.COLOR_HX_TEXT_MUTED)
 		hbox.add_child(lbl_st)
 
 		ach_list_container.add_child(p_ach)

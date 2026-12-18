@@ -110,18 +110,8 @@ func _construir_ui() -> void:
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.position = Vector2(8, 6)
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.08, 0.12, 0.98)
-	style.border_width_left = 1
-	style.border_width_top = 1
-	style.border_width_right = 1
-	style.border_width_bottom = 1
-	style.border_color = Color(0.95, 0.78, 0.25, 1.0)
-	style.corner_radius_top_left = 4
-	style.corner_radius_top_right = 4
-	style.corner_radius_bottom_right = 4
-	style.corner_radius_bottom_left = 4
-	panel.add_theme_stylebox_override("panel", style)
+	panel.theme = HunterUIStyle.obter_hunter_theme()
+	panel.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_hxh(HunterUIStyle.COLOR_HX_GOLD, 4))
 	add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -198,18 +188,7 @@ func _construir_ui() -> void:
 	panel_detalhes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel_detalhes.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	
-	var style_det := StyleBoxFlat.new()
-	style_det.bg_color = Color(0.03, 0.04, 0.07, 0.9)
-	style_det.border_width_left = 1
-	style_det.border_width_top = 1
-	style_det.border_width_right = 1
-	style_det.border_width_bottom = 1
-	style_det.border_color = Color(0.3, 0.45, 0.65, 0.8)
-	style_det.corner_radius_top_left = 3
-	style_det.corner_radius_top_right = 3
-	style_det.corner_radius_bottom_right = 3
-	style_det.corner_radius_bottom_left = 3
-	panel_detalhes.add_theme_stylebox_override("panel", style_det)
+	panel_detalhes.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_EMERALD, 3))
 	hbox_content.add_child(panel_detalhes)
 
 	var margin_det := MarginContainer.new()

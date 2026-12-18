@@ -519,7 +519,11 @@ func _on_abrir_menu_slots_pressed() -> void:
 		SaveManager.salvar_jogo()
 	if UIManager != null:
 		UIManager.fechar_menu_atual()
-	get_tree().change_scene_to_file("res://ui/CharacterSelection/CharacterSelectionUI.tscn")
+	var trans = get_node_or_null("/root/SceneTransition")
+	if trans != null and trans.has_method("mudar_cena"):
+		trans.mudar_cena("res://ui/CharacterSelection/CharacterSelectionUI.tscn", "Seleção de Caçador", "Slots · Criar · Continuar")
+	else:
+		get_tree().change_scene_to_file("res://ui/CharacterSelection/CharacterSelectionUI.tscn")
 
 
 func _unhandled_input(event: InputEvent) -> void:

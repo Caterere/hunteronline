@@ -535,4 +535,8 @@ func _atualizar_label_status(msg: String, col: Color = Color.WHITE) -> void:
 
 
 func _on_back_pressed() -> void:
-	get_tree().change_scene_to_file("res://ui/CharacterSelection/CharacterSelectionUI.tscn")
+	var trans_back = get_node_or_null("/root/SceneTransition")
+	if trans_back != null and trans_back.has_method("mudar_cena"):
+		trans_back.mudar_cena("res://ui/CharacterSelection/CharacterSelectionUI.tscn", "Seleção de Caçador", "Slots · Criar · Continuar")
+	else:
+		get_tree().change_scene_to_file("res://ui/CharacterSelection/CharacterSelectionUI.tscn")

@@ -80,7 +80,7 @@ func _construir_ui() -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	panel.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_principal(HunterUIStyle.COLOR_BORDER_GOLD, 4))
+	panel.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_hxh(HunterUIStyle.COLOR_HX_GOLD, 4))
 	root.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -559,7 +559,7 @@ func _mostrar_requisitos_slot(slot_id: int) -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(240, 140)
-	panel.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_principal(HunterUIStyle.COLOR_BORDER_GOLD, 4))
+	panel.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_painel_hxh(HunterUIStyle.COLOR_HX_GOLD, 4))
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()

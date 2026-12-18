@@ -49,18 +49,7 @@ func _criar_overlay_tela() -> void:
 	# Alinhado a PlayerHUD / QuestHUD (viewport 960×540)
 	panel.scale = Vector2(1.0, 1.0)
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.04, 0.06, 0.10, 0.85)
-	style.border_width_left = 1
-	style.border_width_top = 1
-	style.border_width_right = 1
-	style.border_width_bottom = 1
-	style.border_color = Color(1.0, 0.8, 0.2, 0.9)
-	style.corner_radius_top_left = 3
-	style.corner_radius_top_right = 3
-	style.corner_radius_bottom_right = 3
-	style.corner_radius_bottom_left = 3
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", HunterUIStyle.criar_style_card_hxh(HunterUIStyle.COLOR_HX_GOLD, 3))
 	screen_edge_indicator.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -73,7 +62,7 @@ func _criar_overlay_tela() -> void:
 	lbl_target_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_target_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl_target_info.add_theme_font_size_override("font_size", HunterUIStyle.FONT_SIZE_MICRO)
-	lbl_target_info.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3, 1.0))
+	lbl_target_info.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_GOLD)
 	margin.add_child(lbl_target_info)
 
 
