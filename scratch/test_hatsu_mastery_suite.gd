@@ -27,16 +27,16 @@ func _ready() -> void:
 
 	PlayerData.reset()
 
-	# 1. Criação bloqueada antes de Greed Island
-	print("\n--- [TEST 1] Bloqueio Pré-Greed Island ---")
+	# 1. Criação bloqueada antes do Hatsu Inicial (Wing / Arena)
+	print("\n--- [TEST 1] Bloqueio Pré-Wing / Arena ---")
 	PlayerData.attributes["nivel"] = 1
 	StoryManager.current_saga = 1
 	var chk1: Dictionary = hpm.can_create_hatsu()
-	assert_test(not chk1["can_create"] and chk1["reason"] == "SLOT_LOCKED", "1. Criação bloqueada antes de Greed Island")
+	assert_test(not chk1["can_create"] and chk1["reason"] == "SLOT_LOCKED", "1. Criação bloqueada antes do Hatsu Inicial (Wing)")
 
-	# 2. Desbloquear Greed Island e criar 1º Hatsu
-	print("\n--- [TEST 2] Criação pós-Greed Island ---")
-	StoryManager.concluir_saga(5)
+	# 2. Desbloquear Slot 1 (Wing) e criar 1º Hatsu
+	print("\n--- [TEST 2] Criação pós-Wing / Slot 1 ---")
+	StoryManager.concluir_saga(3)
 	hpm.unlock_slot(1)
 	PlayerData.attributes["gold"] = 10000
 

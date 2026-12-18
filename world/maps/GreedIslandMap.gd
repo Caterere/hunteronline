@@ -158,7 +158,7 @@ func _popular_npcs_arco5() -> void:
 		if "npc_name" in biscuit_n:
 			biscuit_n.npc_name = "Mestra Biscuit Krueger"
 		if "fala_padrao" in biscuit_n:
-			biscuit_n.fala_padrao = "ORDEM: [G] Desfiladeiro → [KO] rochas → fale comigo de novo (Ko/Shu/Ken/Ryu). Sem pular. Hatsu só depois de zerar GI."
+			biscuit_n.fala_padrao = "ORDEM: [G] Desfiladeiro → [KO] rochas → fale comigo de novo (Ko/Shu/Ken/Ryu). Sem pular. Slot 2 + votos só depois de zerar GI."
 
 	# 4. Goreinu (Soufrabi)
 	if get_node_or_null("Goreinu") == null:

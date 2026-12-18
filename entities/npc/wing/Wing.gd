@@ -267,6 +267,8 @@ func _liberar_hatsu_inicial_wing() -> void:
 			HatsuProgressionManager.unlock_slot(1)
 	if EventBus != null and EventBus.has_method("emit_toast"):
 		EventBus.emit_toast("🥋 Hatsu Inicial liberado — forje em [H]", Color(0.45, 0.95, 1.0))
+	if TutorialManager != null and TutorialManager.has_method("disparar_tutorial_contextual"):
+		TutorialManager.disparar_tutorial_contextual("hatsu_inicial_wing")
 
 
 func _iniciar_treino(treino_id: String) -> void:

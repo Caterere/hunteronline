@@ -84,12 +84,12 @@ O combate de Hunter Online rejeita o modelo de "esmagamento descontrolado de tec
    - **Game Feel & Feedback:** Hit stop em acertos pesados, screenshake direcional e cancelamento defensivo por Dash.
 
 2. **Sistema de Hatsu (Skills Ativas 1 a 4 — Desbloqueio Progressivo & Maestria):**
-   - **Evolução Espiritual Narrativa:** O personagem inicia sem Hatsu. Os 4 slots são conquistados progressivamente:
-     - **Slot 1:** Conclusão da Saga de Greed Island (Arco 5) + Treinamento com Biscuit Krueger.
-     - **Slot 2:** Slot 1 Desbloqueado **E** Nível $\ge$ 600.
-     - **Slot 3:** Slot 2 Desbloqueado **E** Nível $\ge$ 800.
-     - **Slot 4:** Slot 3 Desbloqueado **E** Nível $\ge$ 1000 (Domínio Máximo dos 4 Slots).
-   - **Dependência Obrigatória em Cadeia (Anti-Bypass):** O nível isolado NUNCA desbloqueia slots. A cadeia de pré-requisitos é rigorosamente validada pelo `HatsuProgressionManager`.
+   - **Evolução Espiritual Narrativa:** O personagem inicia sem Hatsu. Os 4 slots são conquistados progressivamente (SSOT: `HatsuProgressionManager`):
+     - **Slot 1 (Hatsu Inicial):** Saga 3 — Arena Celestial / batismo de Nen com **Mestre Wing**.
+     - **Slot 2 + votos avançados:** Slot 1 **e** Saga 5 — Greed Island + **Biscuit Krueger**.
+     - **Slot 3:** Slot 2 **e** Nível $\ge$ 800.
+     - **Slot 4:** Slot 3 **e** Nível $\ge$ 1000 (domínio máximo dos 4 slots).
+   - **Dependência Obrigatória em Cadeia (Anti-Bypass):** O nível isolado NUNCA desbloqueia slots. A cadeia é validada pelo `HatsuProgressionManager`.
    - **Mastery Contínua (Nível 0 a 100):** Hatsu recém-criado nasce imperfeito (30% do poder). Através do uso em combate real, sobe até 100 de Mastery, atingindo 100% de dano base, -20% de custo de aura, -20% de recarga, +20% de alcance e o status de `★ MASTERED`. Proteção anti-farm zera XP em inimigos 30+ níveis abaixo.
    - **Hatsu Archive (12 Slots):** Repositório dedicado de habilidades do caçador, desacoplado dos 4 slots de combate ativos. A maestria conquistada é 100% permanente no Hatsu, mesmo quando guardado no Archive.
    - **Economia e Peso da Criação:** Forjar um Hatsu consome 5.000 Jenny e impõe cooldown de 30 minutos persistente via timestamp Unix, incentivando especialização e apego emocional em vez de refações impulsivas. Troca de slots em combate possui cooldown de 10 minutos.

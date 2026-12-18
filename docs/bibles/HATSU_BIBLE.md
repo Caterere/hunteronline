@@ -33,13 +33,13 @@ Os 4 Hatsu Slots NÃO são recompensas triviais por nível; eles representam a *
 ```text
 O PERSONAGEM COMEÇA SEM HATSU
             ↓
-   SAGA DE GREED ISLAND (ARCO 5) CONCLUÍDA
+   SAGA 3 — ARENA CELESTIAL + MESTRE WING
+   (batismo de Nen / flag wing_hatsu_inicial_unlocked)
             ↓
-  Treinamento & Iniciação com Mestra Biscuit Krueger
+    [HATSU SLOT 1 — HATSU INICIAL]
             ↓
-    [HATSU SLOT 1 DESBLOQUEADO]
-            ↓
-   Nível 600 + Slot 1 Desbloqueado
+   SAGA 5 — GREED ISLAND + BISCUIT
+   (Slot 1 obrigatório + votos avançados)
             ↓
     [HATSU SLOT 2 DESBLOQUEADO]
             ↓
@@ -54,10 +54,11 @@ O PERSONAGEM COMEÇA SEM HATSU
 
 ### Regras de Ouro e Cadeia Obrigatória (Anti-Bypass):
 1. **Dependência em Cadeia Estrita**: O nível do jogador sozinho **JAMAIS** desbloqueia um slot.
-   - Nível 600 sem Slot 1 = **Slot 2 LOCKED**.
+   - GI sem Slot 1 = **Slot 2 LOCKED**.
    - Nível 800 sem Slot 2 = **Slot 3 LOCKED**.
    - Nível 1000 sem Slot 3 = **Slot 4 LOCKED**.
-2. **Greed Island é o Marco Divisor (Slot 1)**: O jogador não pode criar, forjar, equipar ou usar Hatsu antes de concluir Greed Island e treinar com Biscuit Krueger.
+2. **Arena / Wing é o Marco Divisor (Slot 1)**: O jogador não cria, forja, equipe ou usa Hatsu antes do batismo de Nen com Wing na Arena Celestial. **Biscuit / GI** aprofunda (Slot 2 + votos), não substitui o Slot 1.
+3. **SSOT de runtime:** `autoload/HatsuProgressionManager.gd` (catálogo de slots + flags de história).
 3. **Desacoplamento entre Desbloqueio e Equipamento**:
    - `LOCKED`: Requisitos não cumpridos.
    - `UNLOCKED`: Slot aberto e vazio (`[ Vazio ]`).

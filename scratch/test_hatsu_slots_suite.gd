@@ -99,7 +99,8 @@ func _ready() -> void:
 	hpm.unlocked_slots = {1: true, 2: true, 3: true, 4: true}
 	PlayerData.hatsu_slots[3] = 0
 	hpm.revalidate_all_slots()
-	assert_test(not hpm.is_slot_unlocked(2) and not hpm.is_slot_unlocked(3) and not hpm.is_slot_unlocked(4), "12.2 Revalidação expurgou slots 2, 3 e 4 por falta de nível")
+	# Slot 2 é marco narrativo (GI), não nível — permanece se a saga 5 estiver ok.
+	assert_test(hpm.is_slot_unlocked(2) and not hpm.is_slot_unlocked(3) and not hpm.is_slot_unlocked(4), "12.2 Revalidação manteve Slot 2 (GI) e expurgou 3/4 por nível")
 	assert_test(PlayerData.hatsu_slots[3] == -1, "12.3 Hatsu desequipado de slot revogado")
 
 	print("\n============================================================")

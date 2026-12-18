@@ -62,7 +62,10 @@ Dois pilares:
 ### 4.2 Hatsu (skills ativas 1–4)
 - Teclas `1` `2` `3` `4`.
 - Gastam **aura**, têm cooldown e alcance.
-- Começam **travados**: o primeiro Hatsu só libera depois de Greed Island + treinamento com Biscuit; os próximos exigem o slot anterior **e** nível alto (cadeia obrigatória).
+- Começam **travados** (cadeia obrigatória, SSOT = `HatsuProgressionManager`):
+  - **Slot 1 (Hatsu Inicial):** Arena Celestial / batismo de Nen com **Mestre Wing** (Saga 3).
+  - **Slot 2 + votos avançados:** Slot 1 **e** Greed Island + **Biscuit** (Saga 5).
+  - **Slot 3 / 4:** slot anterior **e** nível **800** / **1000**.
 - Hatsu nasce fraco e fica forte com **maestria pelo uso real** em combate (não farmando inimigo muito abaixo do seu nível).
 - Há um arquivo com vários Hatsus guardados; só 4 entram nos slots de combate.
 

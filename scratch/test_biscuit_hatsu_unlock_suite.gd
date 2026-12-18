@@ -14,14 +14,14 @@ func _ready() -> void:
 	print("============================================================\n")
 
 	await _executar_teste("1. Novo Jogador — Greed Island Incompleta (Hatsu Bloqueado)", _teste_novo_jogador_bloqueado)
-	await _executar_teste("2. Jogador Conclui Greed Island — Desbloqueio Canônico", _teste_conclusao_greed_island)
+	await _executar_teste("2. Jogador com Slot 1 + GI — Biscuit abre menu (Slot 2)", _teste_conclusao_greed_island)
 	await _executar_teste("3. Save Nível 100 com Greed Island Incompleta — Hatsu Permanece Bloqueado", _teste_lv100_incompleto)
 	await _executar_teste("4. Save Nível 100 com Greed Island Concluída — Hatsu Desbloqueado", _teste_lv100_concluido)
 	await _executar_teste("5. Migração de Save Antigo Legado (Compatibilidade)", _teste_migracao_save_legado)
 	await _executar_teste("6. Persistência Atômica de Save / Load", _teste_persistencia_save_load)
 	await _executar_teste("7. Conclusão Repetida de Greed Island (Idempotência)", _teste_conclusao_repetida)
 	await _executar_teste("8. Instanciação e Abertura Segura do HatsuCreationUI pela Biscuit", _teste_biscuit_abrir_creator)
-	await _executar_teste("9. Source — forja íntima Slot 1 + Primer votos", _teste_source_forja_intima)
+	await _executar_teste("9. Source — forja íntima Slot 2/votos + Primer votos", _teste_source_forja_intima)
 
 	print("\n============================================================")
 	print("📊 RESULTADO DA SUÍTE BISCUIT & HATSU CREATOR:")
@@ -85,7 +85,12 @@ func _teste_conclusao_greed_island() -> bool:
 	PlayerData.reset()
 	PlayerData.arco_atual = 5
 	PlayerData.despertou_nen = true
+	# Slot 1 (Wing) + GI concluída + Slot 2 (Biscuit) — menu só abre com Slot 2 já liberado
 	PlayerData.desbloquear_hatsu_creator()
+	if StoryManager != null:
+		StoryManager.set_story_flag("greed_island_completed", true)
+		StoryManager.concluir_saga(5)
+	PlayerData.desbloquear_hatsu_avancado_biscuit()
 
 	if not PlayerData.hatsu_creation_unlocked:
 		print("  Erro: hatsu_creation_unlocked deveria ser true após desbloquear_hatsu_creator.")
@@ -93,6 +98,10 @@ func _teste_conclusao_greed_island() -> bool:
 
 	if not PlayerData.hatsu_desbloqueado:
 		print("  Erro: hatsu_desbloqueado deveria estar sincronizado como true.")
+		return false
+
+	if HatsuProgressionManager != null and not HatsuProgressionManager.is_slot_unlocked(2):
+		print("  Erro: Slot 2 deveria estar desbloqueado após desbloquear_hatsu_avancado_biscuit.")
 		return false
 
 	var biscuit_scn = load("res://entities/npc/biscuit/Biscuit.tscn")

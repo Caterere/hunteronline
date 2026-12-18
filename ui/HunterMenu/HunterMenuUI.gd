@@ -1014,7 +1014,7 @@ func _atualizar_conteudo_hatsu() -> void:
 		lbl_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl_aviso.add_theme_font_size_override("font_size", 4)
 		lbl_aviso.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT_MUTED)
-		lbl_aviso.text = "🔒 Nenhum Hatsu Forjado ainda!\nFale com Biscuit Krueger no Distrito dos Mestres (saga) para forjar seu primeiro Hatsu com Juramentos & Restrições."
+		lbl_aviso.text = "🔒 Nenhum Hatsu Forjado ainda!\nComplete o batismo de Nen com Mestre Wing na Arena Celestial para liberar o Hatsu Inicial (Slot 1). Biscuit lapida Slot 2 e votos após Greed Island."
 		p_aviso.add_child(lbl_aviso)
 		hatsu_list_container.add_child(p_aviso)
 	else:
@@ -1103,7 +1103,7 @@ func _atualizar_conteudo_hatsu() -> void:
 				btn_eq.pressed.connect(func(): _equipar_hatsu_no_slot(h_index, target_slot))
 				hb_btns.add_child(btn_eq)
 
-	# 4. Rodapé: forja de Hatsu é exclusiva da Biscuit (saga)
+	# 4. Rodapé: forja via [H] após Wing; Biscuit = Slot 2 / votos
 	var sep_footer := HSeparator.new()
 	hatsu_list_container.add_child(sep_footer)
 
@@ -1112,7 +1112,7 @@ func _atualizar_conteudo_hatsu() -> void:
 	lbl_forjar_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_forjar_hint.add_theme_font_size_override("font_size", 4)
 	lbl_forjar_hint.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
-	lbl_forjar_hint.text = "🍪 Forjar Hatsu: exclusivo com Biscuit Krueger (desbloqueio na saga).\nAqui você apenas equipa e revisa Hatsus já criados."
+	lbl_forjar_hint.text = "Forjar Hatsu: [H] após o batismo de Nen com Wing (Slot 1).\nBiscuit (pós-GI) libera Slot 2 e votos. Aqui você só equipa/revisa."
 	hatsu_list_container.add_child(lbl_forjar_hint)
 
 
@@ -1178,7 +1178,7 @@ func _mostrar_requisitos_slot_menu(slot_id: int) -> void:
 	else:
 		diag = {
 			"can_unlock": false,
-			"required_level": 600 if slot_id == 2 else (800 if slot_id == 3 else 1000),
+			"required_level": 0 if slot_id <= 2 else (800 if slot_id == 3 else 1000),
 			"current_level": PlayerData.attributes.get("nivel", 1) if PlayerData != null else 1,
 			"required_slot": slot_id - 1,
 			"previous_slot_unlocked": false,
@@ -1228,12 +1228,12 @@ func _mostrar_requisitos_slot_menu(slot_id: int) -> void:
 	vbox.add_child(lbl_reqs)
 
 	if slot_id == 1:
-		var gi_ok: bool = bool(diag.get("story_completed", false))
-		var lbl_gi := Label.new()
-		lbl_gi.text = "%s Concluir Saga de Greed Island (Arco 5)" % ("✓" if gi_ok else "✗")
-		lbl_gi.add_theme_font_size_override("font_size", 4)
-		lbl_gi.add_theme_color_override("font_color", Color(0.3, 1.0, 0.4) if gi_ok else Color(1.0, 0.4, 0.4))
-		vbox.add_child(lbl_gi)
+		var wing_ok: bool = bool(diag.get("story_completed", false))
+		var lbl_wing := Label.new()
+		lbl_wing.text = "%s Batismo de Nen — Mestre Wing (Arena / Saga 3)" % ("✓" if wing_ok else "✗")
+		lbl_wing.add_theme_font_size_override("font_size", 4)
+		lbl_wing.add_theme_color_override("font_color", Color(0.3, 1.0, 0.4) if wing_ok else Color(1.0, 0.4, 0.4))
+		vbox.add_child(lbl_wing)
 	else:
 		var prev_ok: bool = bool(diag.get("previous_slot_unlocked", false))
 		var lbl_prev := Label.new()
@@ -1241,6 +1241,13 @@ func _mostrar_requisitos_slot_menu(slot_id: int) -> void:
 		lbl_prev.add_theme_font_size_override("font_size", 4)
 		lbl_prev.add_theme_color_override("font_color", Color(0.3, 1.0, 0.4) if prev_ok else Color(1.0, 0.4, 0.4))
 		vbox.add_child(lbl_prev)
+		if slot_id == 2:
+			var gi_ok: bool = bool(diag.get("story_completed", false))
+			var lbl_gi := Label.new()
+			lbl_gi.text = "%s Concluir Greed Island + Biscuit (Saga 5)" % ("✓" if gi_ok else "✗")
+			lbl_gi.add_theme_font_size_override("font_size", 4)
+			lbl_gi.add_theme_color_override("font_color", Color(0.3, 1.0, 0.4) if gi_ok else Color(1.0, 0.4, 0.4))
+			vbox.add_child(lbl_gi)
 
 	var req_lvl: int = int(diag.get("required_level", 0))
 	var cur_lvl: int = int(diag.get("current_level", 1))
@@ -1256,9 +1263,11 @@ func _mostrar_requisitos_slot_menu(slot_id: int) -> void:
 	lbl_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_status.add_theme_font_size_override("font_size", 4)
 	if slot_id == 1:
-		lbl_status.text = "Conclua Greed Island e treine com Biscuit Krueger para manifestar seu primeiro Hatsu."
+		lbl_status.text = "Conclua o batismo de Nen com Mestre Wing na Arena Celestial para manifestar o Hatsu Inicial (Slot 1)."
+	elif slot_id == 2:
+		lbl_status.text = "Complete Greed Island e fale com Biscuit para liberar Slot 2 e votos avançados."
 	else:
-		lbl_status.text = "Continue sua evolução para desbloquear este slot."
+		lbl_status.text = "Continue sua evolução (nível + slot anterior) para desbloquear este slot."
 	lbl_status.add_theme_color_override("font_color", HunterUIStyle.COLOR_HX_TEXT)
 	vbox.add_child(lbl_status)
 

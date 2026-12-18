@@ -187,15 +187,13 @@ Os 4 Hatsu Slots NÃO são concedidos como simples desbloqueios por nível. Eles
 ```text
 O PERSONAGEM COMEÇA SEM HATSU
             ↓
-   SAGA DE GREED ISLAND (ARCO 5) CONCLUÍDA
+   SAGA 3 — ARENA CELESTIAL + MESTRE WING
             ↓
-  Treinamento & Iniciação com Mestra Biscuit Krueger
+    [HATSU SLOT 1 — HATSU INICIAL]
             ↓
-    [HATSU SLOT 1 DESBLOQUEADO]
+   SAGA 5 — GREED ISLAND + BISCUIT (+ Slot 1)
             ↓
-   Nível 600 + Slot 1 Desbloqueado
-            ↓
-    [HATSU SLOT 2 DESBLOQUEADO]
+    [HATSU SLOT 2 + VOTOS AVANÇADOS]
             ↓
    Nível 800 + Slot 2 Desbloqueado
             ↓
@@ -208,11 +206,11 @@ O PERSONAGEM COMEÇA SEM HATSU
 
 ### Regras de Ouro e Proteção Anti-Bypass:
 1. **Dependência em Cadeia Estrita**: O nível do jogador sozinho **NUNCA** desbloqueia um slot.
-   - Nível 600 sem Slot 1 = **Slot 2 LOCKED**.
+   - GI sem Slot 1 = **Slot 2 LOCKED**.
    - Nível 800 sem Slot 2 = **Slot 3 LOCKED**.
    - Nível 1000 sem Slot 3 = **Slot 4 LOCKED**.
-2. **Single Source of Truth**: A autoridade central `HatsuProgressionManager` gerencia e revalida todos os desbloqueios em runtime e no carregamento de saves.
-3. **Sem Teto Artificial de Level**: Nível 1000 é o requisito do Slot 4, mas níveis 1001, 1100, 1500, 2000+ continuam operando normalmente sem bloqueios.
+2. **Single Source of Truth**: `HatsuProgressionManager` gerencia e revalida desbloqueios (saga 3 → Slot 1; saga 5 → Slot 2; L800/L1000 → Slots 3/4).
+3. **Sem Teto Artificial de Level**: Nível 1000 é o requisito do Slot 4, mas níveis 1001+ continuam operando normalmente sem bloqueios.
 
 ---
 

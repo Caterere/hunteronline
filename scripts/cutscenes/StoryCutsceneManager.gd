@@ -515,7 +515,7 @@ static func executar_biscuit_pressao_ko(tree: SceneTree) -> void:
 
 
 # ------------------------------------------------------------
-# ARCO 5: BISCUIT — FORJA DO HATSU (SLOT 1)
+# ARCO 5: BISCUIT — SLOT 2 + VOTOS AVANÇADOS (após Hatsu Inicial do Wing)
 # ------------------------------------------------------------
 static func executar_biscuit_forja_hatsu(tree: SceneTree, callback_fim: Callable = Callable()) -> void:
 	if em_cutscene:
@@ -533,12 +533,12 @@ static func executar_biscuit_forja_hatsu(tree: SceneTree, callback_fim: Callable
 		{"type": CutsceneSequenceRunner.StepType.EFFECT_FX, "effect": "fade_from_black", "duration": 0.18},
 		{"type": CutsceneSequenceRunner.StepType.CAMERA_ZOOM, "zoom": Vector2(1.3, 1.3), "duration": 0.4},
 		{"type": CutsceneSequenceRunner.StepType.EFFECT_FX, "effect": "manga_card", "character": "biscuit"},
-		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Você sobreviveu a Greed Island. Sua aura não é mais pedra bruta — ainda tem arestas, mas aguenta o fogo."},
-		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Agora forjamos seu Hatsu. Slot [1] abre hoje. Os slots [2]–[4] vêm com nível e arco — sem pressa falsa."},
+		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Você sobreviveu a Greed Island. Seu Hatsu Inicial (Slot 1) já existe — agora lapidamos."},
+		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Slot [2] e votos avançados abrem hoje. Slots [3]–[4] vêm com nível 800 e 1000 — sem pressa falsa."},
 		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Canalize → impacto → residual. Aura cara. Mastery sobe no uso sério, não em farm de fraco."},
 		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Votos e juramentos: quanto mais severo o risco, maior o poder. O HUD mostra o tradeoff — leia antes de assinar com a alma."},
-		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Seu Hatsu é quem você é sob pressão. Não copie o Gon. Não copie a mim. Olha pra dentro e forja."},
-		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Quando estiver pronto, abra a criação. Eu fico aqui — e se a forja doer, você volta e conversa comigo."},
+		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Seu Hatsu é quem você é sob pressão. Não copie o Gon. Não copie a mim. Olha pra dentro e refine."},
+		{"type": CutsceneSequenceRunner.StepType.DIALOGUE, "speaker": "Biscuit Krueger", "text": "Quando estiver pronto, abra a criação [H]. Eu fico aqui — e se a forja doer, você volta e conversa comigo."},
 		{"type": CutsceneSequenceRunner.StepType.SET_FLAG, "flag": "cutscene_biscuit_forja_hatsu", "value": true},
 		{"type": CutsceneSequenceRunner.StepType.CAMERA_ZOOM, "zoom": Vector2(1.0, 1.0), "duration": 0.25},
 		{"type": CutsceneSequenceRunner.StepType.LOCK_INPUT, "lock": false},
@@ -547,7 +547,7 @@ static func executar_biscuit_forja_hatsu(tree: SceneTree, callback_fim: Callable
 	_iniciar_runner(tree, passos, "Biscuit_Forja_Hatsu", func():
 		em_cutscene = false
 		if EventBus != null:
-			EventBus.emit_toast("✨ Slot 1 — forje seu Hatsu", Color(1.0, 0.9, 0.35))
+			EventBus.emit_toast("✨ Slot 2 + votos — refine seu Hatsu com Biscuit", Color(1.0, 0.9, 0.35))
 		if callback_fim.is_valid():
 			callback_fim.call()
 	)
@@ -712,7 +712,7 @@ static func executar_tour_lobby_cutscene(tree: SceneTree, elena: NPC, _player: C
 		{"falante": "Recepcionista Elena", "texto": "🏛️ PRAÇA CENTRAL: Estátua do Presidente Netero (bênçãos) e o Quadro de Procurados."},
 		{"falante": "Recepcionista Elena", "texto": "⚒️ A OESTE (Distrito Comercial): Ferreiro, Comerciante e sua Casa Pessoal."},
 		{"falante": "Recepcionista Elena", "texto": "🏯 A LESTE: Torre Celestial e Examinador Chrono. A história continua com o Guia da História na praça."},
-		{"falante": "Recepcionista Elena", "texto": "🍪 Biscuit Krueger (Hatsu/Juramentos) só libera forja de Hatsu mais adiante na saga — não no início."},
+		{"falante": "Recepcionista Elena", "texto": "Hatsu Inicial vem com Wing na Arena. Biscuit (após Greed Island) libera Slot 2 e votos — não no início."},
 		{"falante": "Recepcionista Elena", "texto": "👉 GPS: primeiro Mestre Wing (norte). Depois do despertar, fale com o Guia da História na praça. Boa sorte!"}
 	]
 
